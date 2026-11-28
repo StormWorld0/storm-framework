@@ -45,7 +45,6 @@ def execute(options, net, log):
             log.prints("Str response    =>", result.str_bytes)
     except KeyboardInterrupt:
         log.printi("KeyboardInterrupt module detected")
-        pass
     except Exception as e:
         log.printw("Socket testing failed =>", e)
     finally:
