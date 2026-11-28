@@ -239,8 +239,6 @@ class CRSD:
                 }
 
             return res_dict, res_err
-        except KeyboardInterrupt:
-            return {"status": "INTER", "message": "KeyboardInterrupt detected"}, {}
         except (BrokenPipeError, OSError):
             pid.reap_zombie()
             return {
