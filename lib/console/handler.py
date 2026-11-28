@@ -32,6 +32,7 @@ def execute(cmd: str, args: list[str], ctx: "Context") -> bool:
             cmd.execute(args, ctx)
             return True
         except KeyboardInterrupt:
+            smf.printd("KeyboardInterrupt command handler detected", level="INFO")
             return True
         except Exception as e:
             smf.printf(f"[!]{CC.RED} Failed command =>{CC.RESET}", safe_cmd)
