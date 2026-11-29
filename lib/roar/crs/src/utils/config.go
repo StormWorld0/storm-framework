@@ -5,9 +5,9 @@ import (
 )
 
 // SessionManager thread-safe
-var ActiveSessions = sync.Map{} // map[string]string (net.Conn or FD)
-var SessionHosts = sync.Map{}   // map[string]string (Host)
-var ClientFD = sync.Map{}       // map[string]string (File Decriptor Client)
+var ActiveSessions = sync.Map{} // map[string]interface (net.Conn or FD)
+var SessionHosts = sync.Map{}   // map[string]interface (Host)
+var ClientFD = sync.Map{}       // map[string]interface (File Decriptor Client)
 
 // Store Mutex (Lock) per SessionID
 var SessionLocks sync.Map
