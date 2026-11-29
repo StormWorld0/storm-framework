@@ -30,6 +30,7 @@ def execute(options, net, log):
         log.prints("FD net.Socket        =>", sock.fileno())
         log.prints("Status FD net.Socket =>", sock.getbloking())
 
+        sock.settimeout(2)
         sock.connect((host, port))
 
         data = (
