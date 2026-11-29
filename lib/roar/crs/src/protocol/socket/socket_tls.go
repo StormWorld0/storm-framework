@@ -82,7 +82,8 @@ func handleUpgradeTLS(ctx *ExecutionContext) packet.ResponsePacket {
 	if err != nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "TLS Upgrade failed: " + err.Error()}
 	}
-	
-	ctx.SaveSession(tlsConn)
+
+	ctx.Conn = tlsConn
+	ctx.SaveSession(ctx.Conn)
 	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadata(0)}
 }
