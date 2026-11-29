@@ -45,8 +45,6 @@ def execute(options, net, log):
             return
 
         log.printw("Failed recvfrom =>", resp.message)
-    except KeyboardInterrupt:
-        pass
     except Exception as e:
         log.printw("Connection error", e)
     finally:
