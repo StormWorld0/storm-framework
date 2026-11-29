@@ -28,7 +28,7 @@ def execute(options, net, log):
         sock = net.Socket()
         sock.socket(fileno=_sock.detach())
         log.prints("FD net.Socket        =>", sock.fileno())
-        log.prints("Status FD net.Socket =>", sock.getbloking())
+        log.prints("Status FD net.Socket =>", sock.getblocking())
 
         sock.settimeout(2)
         sock.connect((host, port))
