@@ -63,7 +63,7 @@ class SocketFD:
             return self._sock_fd
         return -1
 
-    def getbloking(self) -> bool:
+    def getblocking(self) -> bool:
         """
         View FD status
         True if blocking and False if non-blocking
