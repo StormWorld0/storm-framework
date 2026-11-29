@@ -32,6 +32,7 @@ def execute(options, net, log):
         sock.socket(sock.AF_INET, sock.SOCK_STREAM)
         log.printi("File Decriptor =>", sock.fileno())
 
+        sock.settimeout(2)
         sock.connect((host, port))
         sock.sendall(data)
 
@@ -41,8 +42,6 @@ def execute(options, net, log):
             log.prints("Hex Bytes =>", resp.hex_bytes)
             log.prints("Int bytes =>", resp.int_bytes)
             log.prints("Str bytes =>", resp.str_bytes)
-    except KeyboardInterrupt:
-        pass
     except Exception as e:
         log.printw("Error Socket =>", e)
     finally:
