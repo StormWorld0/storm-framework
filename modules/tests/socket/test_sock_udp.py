@@ -53,27 +53,20 @@ def execute(options, net, log):
 
         log.printi("File Decriptor =>", sock.fileno())
 
-        # Connect to server
+        sock.settimeout(2)
         sock.connect((host, port))
 
-        # Global timeout
-        sock.settimeout(2.0)
-
-        # Send data
         result = sock.sendall(build_dns_query(host))
         if not result.ok:
             log.printw("DNS query failed =>", result.message)
             return
 
-        # Retrieve response Buffer
         result = sock.recv(4096)
         if result.ok:
             log.prints("Int Response       =>", result.int_bytes)
             log.prints("Raw Response       =>", result.raw_bytes)
             log.prints("Hex Response       =>", result.hex_bytes)
             log.prints("Str Response       =>", result.str_bytes)
-    except KeyboardInterrupt:
-        pass
     except Exception as e:
         log.printw("UDP DNS testing failed =>", e)
     finally:
