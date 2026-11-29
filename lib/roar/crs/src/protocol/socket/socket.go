@@ -38,16 +38,16 @@ func Socket(req packet.RequestPacket) packet.ResponsePacket {
 	ctx := NewExecutionContext(req)
 	defer ctx.Cleanup()
 
+	// Session Cleanup Execution
+	if ctx.Mode == "close" {
+		return ctx.CloseSession()
+	}
+
 	// Per-Session Locking to Prevent Race Conditions
 	if ctx.Req.SessionID != "" {
 		mu := utils.GetSessionLock(ctx.Req.SessionID)
 		mu.Lock()
 		defer mu.Unlock()
-	}
-
-	// Session Cleanup Execution
-	if ctx.Mode == "close" {
-		return ctx.CloseSession()
 	}
 
 	// clienFD Cleanup Execution
