@@ -35,6 +35,12 @@ var handlers = map[string]CommandHandler{
 
 // A socket is an entry point for executing a connection using POSIX-like primitive operations.
 func Socket(req packet.RequestPacket) packet.ResponsePacket {
+	// Validation to ensure the request carries the SessionsID
+	if ctx.Req.SessionID == "" {
+		return packet.ResponsePacket{Status: "S-ERROR", Message: "Did not find SessionsID in this Request"}
+	}
+
+	// Create a state context for global operations
 	ctx := NewExecutionContext(req)
 	defer ctx.Cleanup()
 
@@ -43,17 +49,16 @@ func Socket(req packet.RequestPacket) packet.ResponsePacket {
 		return ctx.CloseSession()
 	}
 
-	// Per-Session Locking to Prevent Race Conditions
-	if ctx.Req.SessionID != "" {
-		mu := utils.GetSessionLock(ctx.Req.SessionID)
-		mu.Lock()
-		defer mu.Unlock()
-	}
-
 	// clienFD Cleanup Execution
 	if ctx.Mode == "close-cfd" {
 		return ctx.CloseCFD()
 	}
+
+	// Per-Session Locking to Prevent Race Conditions
+	// Only locks on standard socket operation
+	mu := utils.GetSessionLock(ctx.Req.SessionID)
+	mu.Lock()
+	defer mu.Unlock()
 
 	// Load Active Session Data
 	if err := ctx.LoadSessionState(); err != nil {
