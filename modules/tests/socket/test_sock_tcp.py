@@ -47,3 +47,4 @@ def execute(options, net, log):
         log.printw("Socket testing failed =>", e)
     finally:
         sock.close(sock.fileno())
+        sock.close()
