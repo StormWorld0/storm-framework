@@ -43,8 +43,6 @@ def execute(options, net, log):
             log.prints("Hex response    =>", res.hex_bytes)
             log.prints("Raw response    =>", res.raw_bytes)
             log.prints("Str response    =>", res.str_bytes)
-    except KeyboardInterrupt:
-        pass
     except Exception as e:
         log.printw("Socket testing failed =>", e)
     finally:
