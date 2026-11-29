@@ -88,7 +88,9 @@ class SocketState:
     def _ensure_open(self, operation: str):
         """Prevents execution of operations on closed sessions."""
         if self._is_closed:
-            smf.printd(f"Cannot execute {operation}() on a closed Socket session", level="WARN")
+            smf.printd(
+                f"Cannot execute {operation}() on a closed Socket session", level="WARN"
+            )
             raise RuntimeError(
                 f"Cannot execute {operation}() on a closed Socket session."
             )
