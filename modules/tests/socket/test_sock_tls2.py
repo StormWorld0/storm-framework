@@ -87,7 +87,7 @@ def execute(options, net, log):
 
         log.printi(f"Connecting (plain TCP) ...")
         sock = net.Socket()
-        sock.create_connection((host, port))
+        sock.create_connection((host, port), timeout=2)
 
         log.printi("Perform a TLS handshake using wrap_socket...")
         ssl_ctx = _make_ssl_context(cert_tmp.name, key_tmp.name)
