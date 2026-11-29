@@ -21,6 +21,7 @@ def execute(options, net, log):
         sock.socket(sock.AF_INET, sock.SOCK_STREAM)
         log.printi("Socket created =>", sock.fileno())
 
+        sock.settimeout(2)
         sock.connect((host, port))
         log.printi("IP Local  =>", sock.getsockname())
         log.printi("IP Server =>", sock.getpeername())
@@ -43,8 +44,6 @@ def execute(options, net, log):
             log.prints("Hex response    =>", result.hex_bytes)
             log.prints("Raw response    =>", result.raw_bytes)
             log.prints("Str response    =>", result.str_bytes)
-    except KeyboardInterrupt:
-        log.printi("KeyboardInterrupt module detected")
     except Exception as e:
         log.printw("Socket testing failed =>", e)
     finally:
