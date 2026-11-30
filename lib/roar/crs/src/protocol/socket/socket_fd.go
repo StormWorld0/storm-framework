@@ -57,7 +57,35 @@ func handleFilenoClt(ctx *ExecutionContext) packet.ResponsePacket {
     
     ctx.SaveSessionCFD(ctx.CFD)
     return packet.ResponsePacket{Status: "SUCCESS", Data: map[string]interface{}{"client_uds": udsPath}}
-} 
+}
+
+
+
+func handleSetBlocking(ctx *ExecutionContext) packet.ResponsePacket {
+	if ctx.RawFD == -1 {
+		return packet.ResponsePacket{Status: "S-WARN", Message: "No client socket (FD) found. Call 'accept' first."}
+	}
+	fl, err := unix.FcntlInt(uintptr(ctx.RawFD), unix.F_GETFL, 0)
+	if err != nil {
+		return packet.ResponsePacket{Status: "S-ERROR", Message: err.Error()}
+	}
+	var next int
+	if nonblock {
+		next = fl | unix.O_NONBLOCK
+	} else {
+		next = fl &^ unix.O_NONBLOCK
+	}
+	if next == fl {
+		ctx.SaveSession(ctx.RawFD)
+		return packet.ResponsePacket{Status: "SUCCESS", Data: GenerateMetadataFD(ctx.RawFD, 0)}
+	}
+	_, err = unix.FcntlInt(uintptr(fd), unix.F_SETFL, next)
+	if err != nil {
+		return packet.ResponsePacket{Status: "S-ERROR", Message: "Setblocking failed: " + err.Error()}
+	}
+	ctx.SaveSession(ctx.RawFD)
+	return packet.ResponsePacket{Status: "SUCCESS", Data: GenerateMetadataFD(ctx.RawFD, 0)}
+}
 
 func handleGetBlocking(ctx *ExecutionContext) packet.ResponsePacket {
 	var sFD int = -1
