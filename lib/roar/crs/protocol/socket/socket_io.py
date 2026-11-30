@@ -21,7 +21,7 @@ class SocketIO:
         packet = IPCPayloadBuilder.build(
             state=self,
             data=data,
-            flag=flags,
+            flags=flags,
             mode="sendall",
         )
 
@@ -54,7 +54,7 @@ class SocketIO:
         packet = IPCPayloadBuilder.build(
             state=self,
             data=data,
-            flag=flags,
+            flags=flags,
             mode="send",
         )
 
@@ -75,7 +75,7 @@ class SocketIO:
         packet = IPCPayloadBuilder.build(
             state=self,
             buffer=buffer,
-            flag=flags,
+            flags=flags,
             mode="recv",
         )
 
@@ -100,7 +100,7 @@ class SocketIO:
             data=data,
             host=host,
             port=port,
-            flag=flags,
+            flags=flags,
             mode="sendto",
         )
 
@@ -121,7 +121,7 @@ class SocketIO:
         packet = IPCPayloadBuilder.build(
             state=self,
             buffer=buffer,
-            flag=flags,
+            flags=flags,
             mode="recvfrom",
         )
 
