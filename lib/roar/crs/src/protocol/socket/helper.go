@@ -120,3 +120,14 @@ func udsToFD(udsPath *string) int {
 	}
 	return -1
 }
+
+func checkStatusFD(fd int) (bool, error) {
+	if fd < 0 {
+		return false, unix.EBADF
+	}
+	fl, err := unix.FcntlInt(uintptr(fd), unix.F_GETFL, 0)
+	if err != nil {
+		return false, err
+	}
+	return (fl & unix.O_NONBLOCK) != 0, nil
+}
