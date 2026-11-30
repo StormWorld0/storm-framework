@@ -42,22 +42,23 @@ type RequestPacket struct {
 	
 	// General parameters
 	Timeout       float64           `json:"timeout,omitempty"`   // float / default
-	RawMode       bool              `json:"rawmode"`             // True / False
-	Redirect      bool              `json:"redirect"`            // True / False
-	Verify        bool              `json:"verify"`              // True / False
-	InfoTLS       bool              `json:"info_tls"`            // True / False
-	RateLimit     int               `json:"ratelimit"`           // 0 = Unlimited
-	Frl           int               `json:"frate"`               // Fallback Ratelimit if encounter WAF/429
-	Retry         int               `json:"retry"`               // Retry connection
+	RawMode       bool              `json:"rawmode,omitempty"`   // True / False
+	Redirect      bool              `json:"redirect,omitempty"`  // True / False
+	Verify        bool              `json:"verify,omitempty"`    // True / False
+	InfoTLS       bool              `json:"info_tls,omitempty"`  // True / False
+	RateLimit     int               `json:"ratelimit,omitempty"` // 0 = Unlimited
+	Frl           int               `json:"frate,omitempty"`     // Fallback Ratelimit if encounter WAF/429
+	Retry         int               `json:"retry,omitempty"`     // Retry connection
 	Encoding      string            `json:"encoding,omitempty"`  // Hex
-	Buffer        int               `json:"buffer"`              // Limit Read Buffer
+	Buffer        int               `json:"buffer,omitempty"`    // Limit Read Buffer
 	SessionID     string            `json:"session_id,omitempty"`// Session ID to use the same connection
-	KeepAlive     bool              `json:"keep-alive"`          // Keep-Alive to determine whether a stream connection is active or not.
+	KeepAlive     bool              `json:"keep-alive,omitempty"`// Keep-Alive to determine whether a stream connection is active or not.
 	CloseSess     bool              `json:"close-session"`       // Boolean to close active session.
-	Mode          string            `json:"mode"`                // To determine which mode you want to use.
+	Mode          string            `json:"mode,omitempty"`      // To determine which mode you want to use.
 	Data          string            `json:"data,omitempty"`      // This data is encoded to b64 and string before entering json
 	BackLog       int               `json:"backlog,omitempty"`   // Contains free integer numbers
 	File          string            `json:"file,omitempty"`      // Files in the form of video.mp4, foto.jpg, etc.
+	Bool          bool              `json:"bool,omitempty"`      // Accepts boolean True/False.
 	
 	// Custom TLS family
 	TLSKey        string            `json:"tls-key,omitempty"`   // TLSKey = Can path can raw pem
