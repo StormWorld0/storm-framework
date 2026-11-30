@@ -71,7 +71,7 @@ class SocketFD:
         self._ensure_open("getbloking")
         if not isinstance(flag, bool):
             raise TypeError("setblocking only accepts boolean")
-        
+
         packet = IPCPayloadBuilder.build(
             state=self,
             flag=flag,
@@ -80,7 +80,6 @@ class SocketFD:
 
         CRS.send(packet)
         return None
-        
 
     def getblocking(self) -> bool:
         """
