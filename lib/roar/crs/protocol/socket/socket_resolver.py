@@ -29,7 +29,7 @@ class SocketResolver:
             addr_fam=family,
             stype=type,
             sproto=proto,
-            flag=flags,
+            flags=flags,
             mode="getaddrinfo",
         )
 
@@ -55,7 +55,7 @@ class SocketResolver:
             port=port,
             flowinfo=flow,
             scopeid=scope,
-            flag=flags,
+            flags=flags,
             mode="getnameinfo",
         )
 
