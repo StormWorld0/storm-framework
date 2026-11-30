@@ -43,6 +43,7 @@ class SocketState:
         self.keepalive = True
         self.mode = "socket"
         self.infotls = False
+        self.flag = True
 
         # AF_* and SOCK_* and IPPROTO_*
         self.family = None
@@ -106,16 +107,17 @@ class IPCPayloadBuilder:
         port: int | None = None,
         serv: str | int | None = None,
         data: str | bytes = b"",
-        addr_fam: str | int | None = None,
-        stype: str | int | None = None,
-        sproto: str | int | None = None,
-        level: str | int | None = None,
-        name: str | int | None = None,
+        addr_fam: int | None = None,
+        stype: int | None = None,
+        sproto: int | None = None,
+        level: int | None = None,
+        name: int | None = None,
         value: int | None = None,
-        flag: str | int | None = None,
-        how: str | int | None = None,
+        flags: int | None = None,
+        how: int | None = None,
         backlog: int | None = None,
         file: str | None = None,
+        flag: bool | None = None,
         infotls: bool | None = None,
         verify: bool | None = None,
         cert: str | None = None,
@@ -150,7 +152,7 @@ class IPCPayloadBuilder:
             "opt-level": level,
             "opt-name": name,
             "opt-value": value if value is not None else state.value,
-            "flags": flag if flag is not None else state.flags,
+            "flags": flags if flags is not None else state.flags,
             "how": how if how is not None else state.how,
             "backlog": backlog if backlog is not None else state.backlog,
             "file": file if file is not None else state.file,
@@ -162,6 +164,7 @@ class IPCPayloadBuilder:
             "close-session": (
                 close_session if close_session is not None else state.close_session
             ),
+            "flag": flag if flag is not None else state.flag,
             "verify": verify if verify is not None else state.verify,
             "info_tls": infotls if infotls is not None else state.infotls,
             "tls-cert": cert,
