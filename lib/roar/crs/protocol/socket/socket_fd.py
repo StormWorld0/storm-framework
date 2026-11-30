@@ -63,6 +63,25 @@ class SocketFD:
             return self._sock_fd
         return -1
 
+    def setblocking(self, flag: bool) -> None:
+        """
+        Set FD status
+        True if blocking and False if non-blocking
+        """
+        self._ensure_open("getbloking")
+        if not isinstance(flag, bool):
+            raise TypeError("setblocking only accepts boolean")
+        
+        packet = IPCPayloadBuilder.build(
+            state=self,
+            flag=flag,
+            mode="setblocking",
+        )
+
+        CRS.send(packet)
+        return None
+        
+
     def getblocking(self) -> bool:
         """
         View FD status
@@ -71,7 +90,7 @@ class SocketFD:
         self._ensure_open("getbloking")
         packet = IPCPayloadBuilder.build(
             state=self,
-            mode="getbloking",
+            mode="getblocking",
         )
 
         resp = SocketResponse(CRS.send(packet))
