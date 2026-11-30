@@ -33,7 +33,7 @@ class ClientListener(
             state=self.state,
             cfd=self._cfd,
             data=data,
-            flag=flags,
+            flags=flags,
             mode="sendall",
         )
 
@@ -55,7 +55,7 @@ class ClientListener(
             state=self.state,
             cfd=self._cfd,
             data=data,
-            flag=flags,
+            flags=flags,
             mode="send",
         )
 
@@ -77,7 +77,7 @@ class ClientListener(
             state=self.state,
             cfd=self._cfd,
             buffer=buffer,
-            flag=flags,
+            flags=flags,
             mode="recv",
         )
 
@@ -103,7 +103,7 @@ class ClientListener(
             data=data,
             host=host,
             port=port,
-            flag=flags,
+            flags=flags,
             mode="sendto",
         )
 
@@ -125,7 +125,7 @@ class ClientListener(
             state=self.state,
             cfd=self._cfd,
             buffer=buffer,
-            flag=flags,
+            flags=flags,
             mode="recvfrom",
         )
 
