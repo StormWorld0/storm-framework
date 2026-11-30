@@ -70,7 +70,7 @@ func handleSetBlocking(ctx *ExecutionContext) packet.ResponsePacket {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: err.Error()}
 	}
 	var next int
-	if nonblock {
+	if ctx.Req.Bool {
 		next = fl | unix.O_NONBLOCK
 	} else {
 		next = fl &^ unix.O_NONBLOCK
