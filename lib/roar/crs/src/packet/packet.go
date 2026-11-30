@@ -58,7 +58,7 @@ type RequestPacket struct {
 	Data          string            `json:"data,omitempty"`      // This data is encoded to b64 and string before entering json
 	BackLog       int               `json:"backlog,omitempty"`   // Contains free integer numbers
 	File          string            `json:"file,omitempty"`      // Files in the form of video.mp4, foto.jpg, etc.
-	Bool          bool              `json:"bool,omitempty"`      // Accepts boolean True/False.
+	Flag          bool              `json:"flag,omitempty"`      // Accepts boolean True/False.
 	
 	// Custom TLS family
 	TLSKey        string            `json:"tls-key,omitempty"`   // TLSKey = Can path can raw pem
