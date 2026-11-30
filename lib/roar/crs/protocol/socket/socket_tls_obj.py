@@ -26,7 +26,7 @@ class ObjectTLS:
         packet = IPCPayloadBuilder.build(
             state=self.state,
             data=data,
-            flag=flags,
+            flags=flags,
             mode="sendall",
         )
 
@@ -47,7 +47,7 @@ class ObjectTLS:
         packet = IPCPayloadBuilder.build(
             state=self.state,
             data=data,
-            flag=flags,
+            flags=flags,
             mode="send",
         )
 
@@ -68,7 +68,7 @@ class ObjectTLS:
         packet = IPCPayloadBuilder.build(
             state=self.state,
             buffer=buffer,
-            flag=flags,
+            flags=flags,
             mode="recv",
         )
 
