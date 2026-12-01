@@ -6,6 +6,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
 	"golang.org/x/sys/unix"
 )
 
@@ -18,7 +19,6 @@ var (
 
 type watchEntry struct {
 	fd      int
-	gen     uint64
 	wantOut bool
 	readCh  chan struct{}
 	writeCh chan struct{}
@@ -27,10 +27,9 @@ type watchEntry struct {
 	closed  bool
 }
 
-func newWatchEntry(fd int, gen uint64) *watchEntry {
+func newWatchEntry(fd int) *watchEntry {
 	return &watchEntry{
 		fd:      fd,
-		gen:     gen,
 		readCh:  make(chan struct{}, 1),
 		writeCh: make(chan struct{}, 1),
 		errCh:   make(chan error, 1),
@@ -67,34 +66,11 @@ type Poller struct {
 
 	mu      sync.RWMutex
 	entries map[int]*watchEntry
-	genSeq  atomic.Uint64
 
 	wakeFlag atomic.Bool
 	closed   atomic.Bool
 	doneCh   chan struct{}
 }
-
-// StartWatch membuat Poller lokal, mendaftarkan fd, dan mengembalikan fungsi cleanup
-// yang menjalankan Unwatch(fd) lalu Close() dalam satu panggilan (aman untuk satu defer).
-func StartWatch(fd int) (*Poller, func(), error) {
-	p, err := NewPoller()
-	if err != nil {
-		return nil, nil, err
-	}
-
-	cleanup := func() {
-		_ = p.Unwatch(fd)
-		_ = p.Close()
-	}
-
-	if err := p.Watch(fd); err != nil {
-		_ = p.Close()
-		return nil, nil, err
-	}
-
-	return p, cleanup, nil
-}
-
 
 func NewPoller() (*Poller, error) {
 	epfd, err := unix.EpollCreate1(unix.EPOLL_CLOEXEC)
@@ -129,17 +105,6 @@ func NewPoller() (*Poller, error) {
 	return p, nil
 }
 
-
-// Konsisten memakai 32-bit atas dari gen (gen32) di kedua sisi (pack dan getEntry).
-func packFDGen(fd int, gen uint64) uint64 {
-	gen32 := uint32(gen >> 32)
-	return (uint64(gen32) << 32) | uint64(uint32(fd))
-}
-
-func unpackFDGen(raw uint64) (fd int, gen32 uint32) {
-	return int(uint32(raw)), uint32(raw >> 32)
-}
-
 func (p *Poller) baseEvents(wantOut bool) uint32 {
 	ev := uint32(unix.EPOLLIN | unix.EPOLLRDHUP | unix.EPOLLHUP | unix.EPOLLERR | unix.EPOLLET)
 	if wantOut {
@@ -157,8 +122,7 @@ func (p *Poller) Watch(fd int) error {
 		return ErrPollerClosed
 	}
 
-	gen := p.genSeq.Add(1)
-	entry := newWatchEntry(fd, gen)
+	entry := newWatchEntry(fd)
 
 	p.mu.Lock()
 	if p.closed.Load() {
@@ -175,7 +139,6 @@ func (p *Poller) Watch(fd int) error {
 	ev := unix.EpollEvent{
 		Events: p.baseEvents(false),
 		Fd:     int32(fd),
-		Data:   packFDGen(fd, gen),
 	}
 	if err := unix.EpollCtl(p.epfd, unix.EPOLL_CTL_ADD, fd, &ev); err != nil {
 		p.mu.Lock()
@@ -230,13 +193,11 @@ func (p *Poller) ArmWrite(fd int, enable bool) error {
 		return ErrFDClosedEv
 	}
 	entry.wantOut = enable
-	gen := entry.gen
 	entry.mu.Unlock()
 
 	ev := unix.EpollEvent{
 		Events: p.baseEvents(enable),
 		Fd:     int32(fd),
-		Data:   packFDGen(fd, gen),
 	}
 	if err := unix.EpollCtl(p.epfd, unix.EPOLL_CTL_MOD, fd, &ev); err != nil {
 		return err
@@ -354,17 +315,11 @@ func (p *Poller) drainWakeup() {
 	}
 }
 
-func (p *Poller) getEntry(fd int, gen32 uint32) (*watchEntry, bool) {
+func (p *Poller) getEntry(fd int) (*watchEntry, bool) {
 	p.mu.RLock()
 	entry, ok := p.entries[fd]
 	p.mu.RUnlock()
-	if !ok {
-		return nil, false
-	}
-	if uint32(entry.gen>>32) != gen32 {
-		return nil, false
-	}
-	return entry, true
+	return entry, ok
 }
 
 func (p *Poller) loop() {
@@ -393,8 +348,8 @@ func (p *Poller) loop() {
 				continue
 			}
 
-			fd, gen32 := unpackFDGen(ev.Data)
-			entry, ok := p.getEntry(fd, gen32)
+			fd := int(ev.Fd)
+			entry, ok := p.getEntry(fd)
 			if !ok {
 				continue
 			}
@@ -418,4 +373,25 @@ func (p *Poller) loop() {
 			}
 		}
 	}
+}
+
+// StartWatch membuat Poller lokal, mendaftarkan fd, dan mengembalikan fungsi cleanup
+// yang menjalankan Unwatch(fd) lalu Close() dalam satu panggilan.
+func StartWatch(fd int) (*Poller, func(), error) {
+	p, err := NewPoller()
+	if err != nil {
+		return nil, nil, err
+	}
+
+	cleanup := func() {
+		_ = p.Unwatch(fd)
+		_ = p.Close()
+	}
+
+	if err := p.Watch(fd); err != nil {
+		_ = p.Close()
+		return nil, nil, err
+	}
+
+	return p, cleanup, nil
 }
