@@ -90,7 +90,6 @@ func (ctx *ExecutionContext) LoadSessionState() error {
 	default:
 		return fmt.Errorf("corrupted session data")
 	}
-	return nil
 
 	isStsFD, err := checkStatusFD(ctx.RawFD)
 	if err != nil {
@@ -102,6 +101,7 @@ func (ctx *ExecutionContext) LoadSessionState() error {
 	} else {
 		ctx.Status = false // FD Blocking
 	}
+	return nil
 }
 
 // Save the ClientFD taken from the accept lintener
