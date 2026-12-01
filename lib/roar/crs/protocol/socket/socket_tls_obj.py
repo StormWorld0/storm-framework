@@ -147,7 +147,11 @@ class ObjectTLS:
         Disconnecting
 
         Closing Golang FD `close()`
-        Closing Golang and Python FD `close(fileno)`
+        Closing Golang FD and Python FD `close(fileno)`
+
+        Note: Once called, it cannot be called again.
+        If you previously used `close()` and the Python FD
+        is still active, close it manually with `closefd(fileno)`.
         """
         if self.state._is_closed:
             raise OSError("The socket is closed")
@@ -175,4 +179,33 @@ class ObjectTLS:
         )
         CRS.send(packet)
         self.state._is_closed = True
+        return None
+
+    def closefd(
+        self,
+        fileno: int,
+        **kwargs,
+    ) -> None:
+        """
+        Closing Python FDs
+
+        This function was created as an alternative
+        to be used if you previously called 'close()'
+        but the Python FD was still active.
+        But this can also be used without having to fill
+        in the Arguments from the object close(fileno)
+        """
+        if isinstance(fileno, bool):
+            return None
+        if not isinstance(fileno, int):
+            return None
+        if fileno < 0:
+            return None
+        if not fileno == self.state._sock_fd:
+            return None
+        self.state._sock_fd = -1
+        try:
+            return os.close(fileno)
+        except OSError:
+            return None
         return None
