@@ -93,7 +93,7 @@ func (ctx *ExecutionContext) LoadSessionState() error {
 
 	isStsFD, err := checkStatusFD(ctx.RawFD)
 	if err != nil {
-		ctx.Status = false // Fallback standar Blocking
+		return fmt.Errorf("Failed to check FD status: %w", err)
 	}
 	
 	if isStsFD {
