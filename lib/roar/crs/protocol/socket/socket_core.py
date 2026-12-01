@@ -145,6 +145,7 @@ class SocketCore:
         change ownership of Python FD
         and automatically close Golang FD!
         """
+        self._ensure_open("detach")
         if self._sock_fd == -1:
             value = self.fileno()
         else:
