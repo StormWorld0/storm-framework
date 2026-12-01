@@ -6,7 +6,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
 	"golang.org/x/sys/unix"
 )
 
@@ -53,6 +52,9 @@ func (w *watchEntry) notifyWrite() {
 }
 
 func (w *watchEntry) notifyErr(err error) {
+	if err == nil {
+		return
+	}
 	select {
 	case w.errCh <- err:
 	default:
@@ -161,7 +163,7 @@ func (p *Poller) Watch(fd int) error {
 	return nil
 }
 
-// Unwatch mencabut fd dari epoll. Panggil ini SEBELUM unix.Close(fd).
+// Unwatch mencabut fd dari epoll. Aman dipanggil berulang dan wajib dipanggil sebelum unix.Close(fd).
 func (p *Poller) Unwatch(fd int) error {
 	if fd < 0 {
 		return nil
@@ -294,12 +296,14 @@ func (p *Poller) Close() error {
 		_ = p.Unwatch(fd)
 	}
 
-	err1 := unix.Close(p.evfd)
-	err2 := unix.Close(p.epfd)
-	if err1 != nil {
-		return err1
+	var firstErr error
+	if err := unix.Close(p.evfd); err != nil && err != unix.EBADF && firstErr == nil {
+		firstErr = err
 	}
-	return err2
+	if err := unix.Close(p.epfd); err != nil && err != unix.EBADF && firstErr == nil {
+		firstErr = err
+	}
+	return firstErr
 }
 
 func (p *Poller) wakeup() {
