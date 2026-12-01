@@ -19,7 +19,6 @@ type ExecutionContext struct {
 	Conn        net.Conn
 	RawFD       int
 	CFD         int
-	Status      bool
 	IsReused    bool
 	KeepSession bool
 }
@@ -89,17 +88,6 @@ func (ctx *ExecutionContext) LoadSessionState() error {
 		ctx.IsReused = true
 	default:
 		return fmt.Errorf("corrupted session data")
-	}
-
-	isStsFD, err := checkStatusFD(ctx.RawFD)
-	if err != nil {
-		return fmt.Errorf("Failed to check FD status: %w", err)
-	}
-	
-	if isStsFD {
-		ctx.Status = true  // FD Non-blocking
-	} else {
-		ctx.Status = false // FD Blocking
 	}
 	return nil
 }
