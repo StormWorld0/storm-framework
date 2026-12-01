@@ -214,14 +214,14 @@ class SocketCore:
         return None
 
     def closefd(
-        self, 
+        self,
         fileno: int,
         **kwargs,
     ) -> None:
         """
         Closing Python FDs
 
-        This function was created as an alternative 
+        This function was created as an alternative
         to be used if you previously called 'close()'
         but the Python FD was still active.
         But this can also be used without having to fill
