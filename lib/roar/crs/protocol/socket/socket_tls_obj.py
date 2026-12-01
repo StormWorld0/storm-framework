@@ -161,7 +161,7 @@ class ObjectTLS:
                 return None
             if not isinstance(val, int):
                 return None
-            if val < 0:
+            if val <= 0:
                 return None
             if not val == self.state._sock_fd:
                 return None
@@ -199,7 +199,7 @@ class ObjectTLS:
             return None
         if not isinstance(fileno, int):
             return None
-        if fileno < 0:
+        if fileno <= 0:
             return None
         if not fileno == self.state._sock_fd:
             return None
