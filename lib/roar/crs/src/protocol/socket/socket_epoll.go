@@ -74,6 +74,28 @@ type Poller struct {
 	doneCh   chan struct{}
 }
 
+// StartWatch membuat Poller lokal, mendaftarkan fd, dan mengembalikan fungsi cleanup
+// yang menjalankan Unwatch(fd) lalu Close() dalam satu panggilan (aman untuk satu defer).
+func StartWatch(fd int) (*Poller, func(), error) {
+	p, err := NewPoller()
+	if err != nil {
+		return nil, nil, err
+	}
+
+	cleanup := func() {
+		_ = p.Unwatch(fd)
+		_ = p.Close()
+	}
+
+	if err := p.Watch(fd); err != nil {
+		_ = p.Close()
+		return nil, nil, err
+	}
+
+	return p, cleanup, nil
+}
+
+
 func NewPoller() (*Poller, error) {
 	epfd, err := unix.EpollCreate1(unix.EPOLL_CLOEXEC)
 	if err != nil {
@@ -106,6 +128,7 @@ func NewPoller() (*Poller, error) {
 	go p.loop()
 	return p, nil
 }
+
 
 // Konsisten memakai 32-bit atas dari gen (gen32) di kedua sisi (pack dan getEntry).
 func packFDGen(fd int, gen uint64) uint64 {
