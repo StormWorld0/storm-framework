@@ -172,7 +172,7 @@ class ClientListener(
                 return None
             if not isinstance(val, int):
                 return None
-            if val < 0:
+            if val <= 0:
                 return None
             if not val == self._local_client_fd:
                 return None
@@ -213,7 +213,7 @@ class ClientListener(
             return None
         if not isinstance(fileno, int):
             return None
-        if fileno < 0:
+        if fileno <= 0:
             return None
         if not fileno == self._local_client_fd:
             return None
