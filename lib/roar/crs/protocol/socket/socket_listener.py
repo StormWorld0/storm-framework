@@ -158,7 +158,11 @@ class ClientListener(
         Disconnecting Client Listener
 
         Closing Golang FD Client `close()`
-        Closing Golang and Python FD Client `close(fileno)`
+        Closing Golang FD Client and Python FD Client `close(fileno)`
+
+        Note: Once called, it cannot be called again.
+        If you previously used `close()` and the Python FD
+        is still active, close it manually with `closefd(fileno)`.
         """
         if self._is_closed_cfd:
             raise OSError("ClientFD has been closed")
@@ -189,4 +193,33 @@ class ClientListener(
 
         CRS.send(packet)
         self._is_closed_cfd = True
+        return None
+
+    def closefd(
+        self,
+        fileno: int,
+        **kwargs,
+    ) -> None:
+        """
+        Closing Python FD Client
+
+        This function was created as an alternative
+        to be used if you previously called 'close()'
+        but the Python FD Client was still active.
+        But this can also be used without having to fill
+        in the Arguments from the object close(fileno)
+        """
+        if isinstance(fileno, bool):
+            return None
+        if not isinstance(fileno, int):
+            return None
+        if fileno < 0:
+            return None
+        if not fileno == self._local_client_fd:
+            return None
+        self._local_client_fd = -1
+        try:
+            return os.close(fileno)
+        except OSError:
+            return None
         return None
