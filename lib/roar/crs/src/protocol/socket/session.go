@@ -19,6 +19,7 @@ type ExecutionContext struct {
 	Conn        net.Conn
 	RawFD       int
 	CFD         int
+	Status      bool
 	IsReused    bool
 	KeepSession bool
 }
