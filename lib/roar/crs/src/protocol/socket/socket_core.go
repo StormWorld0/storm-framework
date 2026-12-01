@@ -2,6 +2,7 @@ package socket
 
 import (
     "time"
+	"errors"
     "golang.org/x/sys/unix"
     "github.com/StormWorld0/storm-framework/lib/roar/crs/src/packet"
 )
@@ -105,25 +106,75 @@ func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: err.Error()}
 	}
 
-	errChan := make(chan error, 1)
-	go func() {
-		errChan <- unix.Connect(ctx.RawFD, sockAddr)
-	}()
+	if !ctx.Status {
+	    errChan := make(chan error, 1)
+	    go func() {
+		    errChan <- unix.Connect(ctx.RawFD, sockAddr)
+	    }()
 
-	var timeoutChan <-chan time.Time
-	if ctx.Timeout > 0 {
-		timeoutChan = time.After(ctx.Timeout)
-	}
+	    var timeoutChan <-chan time.Time
+	    if ctx.Timeout > 0 {
+		    timeoutChan = time.After(ctx.Timeout)
+	    }
 
-	select {
-	case err := <-errChan:
-		if err != nil {
+	    select {
+	    case err := <-errChan:
+		    if err != nil {
+			    return packet.ResponsePacket{Status: "S-ALERT", Message: "OS Connect failed: " + err.Error()}
+		    }
+	    case <-timeoutChan:
+		    return packet.ResponsePacket{Status: "S-ERROR", Message: "Connect timeout expired. Socket aborted."}
+	    }
+
+	    ctx.SaveSession(ctx.RawFD)
+	    return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(ctx.RawFD, 0)}
+    }
+	
+	// NON-BLOCKING BRANCH (ctx.Status == true)
+	err = unix.Connect(ctx.RawFD, sockAddr)
+	if err != nil {
+		if err != unix.EINPROGRESS && err != unix.EAGAIN && err != unix.EWOULDBLOCK {
 			return packet.ResponsePacket{Status: "S-ALERT", Message: "OS Connect failed: " + err.Error()}
 		}
-	case <-timeoutChan:
-		return packet.ResponsePacket{Status: "S-ERROR", Message: "Connect timeout expired. Socket aborted."}
-	}
 
+		poller, pErr := NewPoller()
+		if pErr != nil {
+			return packet.ResponsePacket{Status: "S-ERROR", Message: "Poller create failed: " + pErr.Error()}
+		}
+		defer func() { _ = poller.Close() }()
+
+		if wErr := poller.Watch(ctx.RawFD); wErr != nil {
+			return packet.ResponsePacket{Status: "S-ERROR", Message: "Epoll watch failed: " + wErr.Error()}
+		}
+		defer func() { _ = poller.Unwatch(ctx.RawFD) }()
+
+		if aErr := poller.ArmWrite(ctx.RawFD, true); aErr != nil {
+			return packet.ResponsePacket{Status: "S-ERROR", Message: "Epoll arm write failed: " + aErr.Error()}
+		}
+
+		timeout := ctx.Timeout
+		if timeout <= 0 {
+			timeout = 5 * time.Second
+		}
+
+		waitErr := poller.WaitWritable(ctx.RawFD, timeout)
+		_ = poller.ArmWrite(ctx.RawFD, false)
+
+		if waitErr != nil {
+			if errors.Is(waitErr, ErrWaitTimeout) {
+				return packet.ResponsePacket{Status: "S-ERROR", Message: "Connect timeout expired. Socket aborted."}
+			}
+			return packet.ResponsePacket{Status: "S-ERROR", Message: "Connect wait failed: " + waitErr.Error()}
+		}
+
+		soErr, gErr := unix.GetsockoptInt(ctx.RawFD, unix.SOL_SOCKET, unix.SO_ERROR)
+		if gErr != nil {
+			return packet.ResponsePacket{Status: "S-ERROR", Message: "Getsockopt SO_ERROR failed: " + gErr.Error()}
+		}
+		if soErr != 0 {
+			return packet.ResponsePacket{Status: "S-ALERT", Message: "OS Connect failed: " + unix.Errno(soErr).Error()}
+		}
+	}
 	ctx.SaveSession(ctx.RawFD)
 	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(ctx.RawFD, 0)}
 }
