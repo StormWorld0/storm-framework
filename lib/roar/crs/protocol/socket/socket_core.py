@@ -182,11 +182,11 @@ class SocketCore:
         Disconnecting
 
         Closing Golang FD `close()`
-        Closing Golang and Python FD `close(fileno)`
+        Closing Golang FD and Python FD `close(fileno)`
 
         Note: Once called, it cannot be called again.
-        If you previously used `close()` and the Python FD is still active,
-        close it manually with `os.close(fileno)`.
+        If you previously used `close()` and the Python FD 
+        is still active, close it manually with `closefd(fileno)`.
         """
         self._ensure_open("close")
 
