@@ -59,12 +59,12 @@ func Socket(req packet.RequestPacket) packet.ResponsePacket {
 	// Only locks on standard socket operation
 	mu := utils.GetSessionLock(ctx.Req.SessionID)
 	mu.Lock()
-	defer mu.Unlock()
 
 	// Load Active Session Data
 	if err := ctx.LoadSessionState(); err != nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: err.Error()}
 	}
+	mu.Unlock()
 
 	// Dispatcher Router
 	handler, exists := handlers[ctx.Mode]
