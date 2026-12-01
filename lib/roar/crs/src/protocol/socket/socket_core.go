@@ -137,16 +137,11 @@ func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 			return packet.ResponsePacket{Status: "S-ALERT", Message: "OS Connect failed: " + err.Error()}
 		}
 
-		poller, pErr := NewPoller()
+		poller, cleanup, pErr := StartWatch(ctx.RawFD)
 		if pErr != nil {
-			return packet.ResponsePacket{Status: "S-ERROR", Message: "Poller create failed: " + pErr.Error()}
+			return packet.ResponsePacket{Status: "S-ERROR", Message: "Epoll watch failed: " + pErr.Error()}
 		}
-		defer func() { _ = poller.Close() }()
-
-		if wErr := poller.Watch(ctx.RawFD); wErr != nil {
-			return packet.ResponsePacket{Status: "S-ERROR", Message: "Epoll watch failed: " + wErr.Error()}
-		}
-		defer func() { _ = poller.Unwatch(ctx.RawFD) }()
+		defer cleanup()
 
 		if aErr := poller.ArmWrite(ctx.RawFD, true); aErr != nil {
 			return packet.ResponsePacket{Status: "S-ERROR", Message: "Epoll arm write failed: " + aErr.Error()}
