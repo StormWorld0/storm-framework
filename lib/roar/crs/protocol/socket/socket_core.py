@@ -212,3 +212,32 @@ class SocketCore:
         CRS.send(packet)
         self._is_closed = True
         return None
+
+    def closefd(
+        self, 
+        fileno: int,
+        **kwargs,
+    ) -> None:
+        """
+        Closing Python FDs
+
+        This function was created as an alternative 
+        to be used if you previously called 'close()'
+        but the Python FD was still active.
+        But this can also be used without having to fill
+        in the Arguments from the object close(fileno)
+        """
+        if isinstance(fileno, bool):
+            return None
+        if not isinstance(fileno, int):
+            return None
+        if fileno < 0:
+            return None
+        if not fileno == self._sock_fd:
+            return None
+        self._sock_fd = -1
+        try:
+            return os.close(fileno)
+        except OSError:
+            return None
+        return None
