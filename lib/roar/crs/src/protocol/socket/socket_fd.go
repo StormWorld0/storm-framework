@@ -77,14 +77,14 @@ func handleSetBlocking(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 	if next == fl {
 		ctx.SaveSession(ctx.RawFD)
-		return packet.ResponsePacket{Status: "SUCCESS", Data: GenerateMetadataFD(ctx.RawFD, 0)}
+		return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(ctx.RawFD, 0)}
 	}
-	_, err = unix.FcntlInt(uintptr(fd), unix.F_SETFL, next)
+	_, err = unix.FcntlInt(uintptr(ctx.RawFD), unix.F_SETFL, next)
 	if err != nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Setblocking failed: " + err.Error()}
 	}
 	ctx.SaveSession(ctx.RawFD)
-	return packet.ResponsePacket{Status: "SUCCESS", Data: GenerateMetadataFD(ctx.RawFD, 0)}
+	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(ctx.RawFD, 0)}
 }
 
 func handleGetBlocking(ctx *ExecutionContext) packet.ResponsePacket {
