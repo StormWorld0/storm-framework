@@ -11,6 +11,7 @@ Testing Socket Server
     "License": "SMF License",
     "Date": "2026-09-17",
 }
+REQUIRED_OPTIONS = {"HOST": "", "PORT": ""}
 
 
 def execute(options, net, log):
@@ -22,7 +23,7 @@ def execute(options, net, log):
     s.setsockopt(s.SOL_SOCKET, s.SO_KEEPALIVE, 1)
     s.settimeout(2)
     s.connect((host, port))
-    log.printi(f"Zero window aktif di {host} : {port}")
+    log.printi(f"Target {host}:{port}")
 
     data = b"A" * 65536
     total = 0
@@ -34,6 +35,6 @@ def execute(options, net, log):
                 total += n
             except OSError:
                 return
-            log.prints("Sukses di kirim:", f"{total} bytes")
+            log.prints("Successfully send:", f"{total} bytes")
     finally:
         s.close()
