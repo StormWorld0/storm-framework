@@ -69,10 +69,10 @@ func ExecuteRead(conn net.Conn, readSize int, timeout time.Duration) ([]byte, in
 
 // --- READ/WRITE RawFD ---
 
-func ExecuteSend(fd int, data string, timeout time.Duration, flags int) error {
-	dataDec, err := base64.StdEncoding.DecodeString(data)
+func ExecuteSend(fd int, data string, timeout time.Duration, flags int) (int, error) {
+	buf, err := base64.StdEncoding.DecodeString(data)
 	if err != nil {
-		return fmt.Errorf("base64 decode failed: %w", err)
+		return 0, fmt.Errorf("base64 decode failed: %w", err)
 	}
 
 	if timeout > 0 {
@@ -85,14 +85,19 @@ func ExecuteSend(fd int, data string, timeout time.Duration, flags int) error {
 		}()
 	}
 	
-	err = unix.Send(fd, dataDec, flags)
-	return err
+	p0 = unsafe.Pointer(&buf[0])
+	r1, _, e1 := unix.Syscall6(unix.SYS_SENDTO, uintptr(fd), uintptr(p0), 
+								uintptr(len(buf)), uintptr(flags), 0, 0)
+	if e1 != 0 {
+		return 0, e1
+	}
+	return int(r1), e1
 }
 
-func ExecuteSendAll(fd int, data string, timeout time.Duration, flags int) error {
+func ExecuteSendAll(fd int, data string, timeout time.Duration, flags int) (int, error) {
 	buf, err := base64.StdEncoding.DecodeString(data)
 	if err != nil {
-		return fmt.Errorf("base64 decode failed: %w", err)
+		return 0, fmt.Errorf("base64 decode failed: %w", err)
 	}
 
 	if timeout > 0 {
@@ -117,27 +122,27 @@ func ExecuteSendAll(fd int, data string, timeout time.Duration, flags int) error
 			if e1 == unix.EINTR {
 				continue
 			}
-			return e1
+			return 0, e1
 		}
 		n += int(r1)
 	}
-	return nil
+	return n, nil
 }
 
-func ExecuteSendFile(outfd int, file string, timeout time.Duration) error {
+func ExecuteSendFile(outfd int, file string, timeout time.Duration) (int, error) {
 	if file == "" {
-		return nil
+		return 0, nil
 	}
 
 	f, err := os.Open(file)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	defer f.Close()
 
 	md, err := f.Stat()
 	if err != nil {
-		return err
+		return 0, err
 	}
 	fSize := md.Size() // int64
 
@@ -152,6 +157,7 @@ func ExecuteSendFile(outfd int, file string, timeout time.Duration) error {
 	}
 
 	var offset int64 = 0
+	var total int = 0
 	for offset < fSize {
 		remaining := fSize - offset
 		count := int(remaining)
@@ -163,13 +169,14 @@ func ExecuteSendFile(outfd int, file string, timeout time.Duration) error {
 			if e1 == unix.EINTR {
 				continue
 			}
-			return e1
+			return 0, e1
 		}
 		if n1 <= 0 {
 			break
 		}
+		total += int(n1)
 	}
-	return nil
+	return total, nil
 }
 
 
