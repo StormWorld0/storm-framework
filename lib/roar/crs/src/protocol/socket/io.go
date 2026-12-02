@@ -85,7 +85,7 @@ func ExecuteSend(fd int, data string, timeout time.Duration, flags int) (int, er
 		}()
 	}
 	
-	p0 = unsafe.Pointer(&buf[0])
+	p0 := unsafe.Pointer(&buf[0])
 	r1, _, e1 := unix.Syscall6(unix.SYS_SENDTO, uintptr(fd), uintptr(p0), 
 								uintptr(len(buf)), uintptr(flags), 0, 0)
 	if e1 != 0 {
