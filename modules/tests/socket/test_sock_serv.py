@@ -10,6 +10,7 @@ Testing Socket
     "Date": "2026-09-17",
 }
 
+
 def execute(options, net, log):
     s = net.Socket()
     s.socket(s.AF_INET, s.SOCK_STREAM)
