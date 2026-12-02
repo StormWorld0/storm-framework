@@ -220,7 +220,7 @@ class CRSD:
                 else:
                     # Loop completes without break => Timeout
                     return {
-                        "status": "ERROR",
+                        "status": "TIMEOUT",
                         "message": f"IPC Timeout ({req_timeout:.1f}s)",
                     }, {}
 
