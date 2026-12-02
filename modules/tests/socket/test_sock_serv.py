@@ -37,7 +37,8 @@ def execute(options, net, log):
                 while True:
                     time.sleep(5)
                     conn.send(b"")
-                    conn.recv(4096)
+                    r = conn.recv(4096)
+                    log.prints("Pesan diterima:", r.raw_bytes)
             except OSError:
                 log.printi(f"Klien lepas: {addr}")
                 conn.close()
