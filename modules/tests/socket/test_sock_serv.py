@@ -34,5 +34,6 @@ def execute(options, net, log):
                 total += 1
             except OSError:
                 return
+            log.prints("Sukses di kirim:", total)
     finally:
         s.close()
