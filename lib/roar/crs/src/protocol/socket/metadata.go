@@ -8,13 +8,13 @@ import (
 	ctls "github.com/StormWorld0/storm-framework/lib/roar/crs/src/tls"
 )
 
-func (ctx *ExecutionContext) GenerateMetadata(readBytes int) map[string]interface{} {
+func (ctx *ExecutionContext) GenerateMetadata(n int) map[string]interface{} {
 	meta := map[string]interface{}{
 		"is_reused":    ctx.IsReused,
 		"rtt_ms":       time.Since(ctx.StartTime).Milliseconds(),
 		"Cheked":       reflect.TypeOf(ctx.Conn).String(),
 		"isAlreadyTLS": strconv.FormatBool(ctls.IsUTLSConn(ctx.Conn)),
-		"read_bytes":   readBytes,
+		"int_bytes":    n,
 	}
 
 	if ctx.Req.InfoTLS {
