@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 	"unsafe"
+	"runtime"
 	"encoding/base64"
 	"golang.org/x/sys/unix"
 )
@@ -84,12 +85,19 @@ func ExecuteSend(fd int, data string, timeout time.Duration, flags int) (int, er
 		    unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
 		}()
 	}
+
+	var bufPtr uintptr
+	if len(buf) > 0 {
+		bufPtr = uintptr(unsafe.Pointer(&buf[0]))
+	}
 	
-	p0 := unsafe.Pointer(&buf[0])
-	r1, _, e1 := unix.Syscall6(unix.SYS_SENDTO, uintptr(fd), uintptr(p0), 
+	r1, _, e1 := unix.Syscall6(unix.SYS_SENDTO, uintptr(fd), bufPtr, 
 								uintptr(len(buf)), uintptr(flags), 0, 0)
-	if e1 != 0 {
-		return 0, e1
+	if e1 != 0 { 
+		return 0, e1 
+	}
+	if len(buf) > 0 {
+		runtime.KeepAlive(buf) 
 	}
 	return int(r1), e1
 }
