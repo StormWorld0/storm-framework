@@ -30,10 +30,10 @@ def execute(options, net, log):
         while True:
             time.sleep(1)
             try:
-                r = s.send(data)
-                total += r
+                n = s.send(data)
+                total += n
             except OSError:
                 return
-            log.prints("Sukses di kirim:", total)
+            log.prints("Sukses di kirim:", f"{total} bytes")
     finally:
         s.close()
