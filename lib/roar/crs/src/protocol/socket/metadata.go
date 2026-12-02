@@ -24,12 +24,12 @@ func (ctx *ExecutionContext) GenerateMetadata(n int) map[string]interface{} {
 	return meta
 }
 
-func (ctx *ExecutionContext) GenerateMetadataFD(fd int, readBytes int) map[string]interface{} {
+func (ctx *ExecutionContext) GenerateMetadataFD(fd int, n int) map[string]interface{} {
 	meta := map[string]interface{}{
 		"is_reused":    ctx.IsReused,
 		"rtt_ms":       time.Since(ctx.StartTime).Milliseconds(),
 		"Cheked":       "RawSocket",
-		"read_bytes":   readBytes,
+		"int_bytes":    n,
 	}
 
 	// Get Original RTT from Linux Kernel TCP Stack (TCP_INFO)
