@@ -20,16 +20,18 @@ class ExceptionGate:
         "ALERT": CRSRuntimeError,
         "BROKEN": CRSBrokenError,
         "ERROR": CRSException,
-        "INTER": CRSKeyboardInterrupt,
-        "S-ALERT": SocketConnectionRefused,
-        "S-TIMEOUT": SocketTimeout,
-        "S-ERROR": SocketError,
-        "S-WARN": SocketValueError,
-        "H-TIMEOUT": HttpTimeout,
-        "H-ERROR": HttpError,
+        "TIMEOUT": TimeoutError,
+        "INTER": KeyboardInterrupt,
+        
+        "S-ALERT": ConnectionRefusedError,
+        "S-TIMEOUT": TimeoutError,
+        "S-ERROR": OSError,
+        "S-WARN": ValueError,
+        "H-TIMEOUT": TimeoutError,
+        "H-ERROR": OSError,
     }
 
-    TWO_ARG_STATUSES: frozenset[str] = frozenset({"ALERT", "BROKEN", "ERROR", "INTER"})
+    TWO_ARG_STATUSES: frozenset[str] = frozenset({"ALERT", "BROKEN", "ERROR"})
 
     @classmethod
     def gate_item(cls, item: Mapping[str, Any]) -> None:
