@@ -26,7 +26,8 @@ class SocketIO:
         )
 
         resp = CRS.send(packet)
-        return SocketResponse(resp)
+        r = SocketResponse(resp)
+        return r.int_bytes
 
     def sendfile(self, file: str) -> SocketResponse:
         """Sending files"""
@@ -38,7 +39,8 @@ class SocketIO:
         )
 
         resp = CRS.send(packet)
-        return SocketResponse(resp)
+        r = SocketResponse(resp)
+        return r.int_bytes
 
     def send(
         self,
@@ -59,7 +61,8 @@ class SocketIO:
         )
 
         resp = CRS.send(packet)
-        return SocketResponse(resp)
+        r = SocketResponse(resp)
+        return r.int_bytes
 
     def recv(
         self,
