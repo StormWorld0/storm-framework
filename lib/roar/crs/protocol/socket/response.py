@@ -62,7 +62,7 @@ class SocketResponse:
     @property
     def int_bytes(self) -> int:
         """Returns raw bytes as a number"""
-        return self._data.get("read_bytes", 0)
+        return self._data.get("int_bytes", 0)
 
     @property
     def remote_ip(self) -> tuple[str, int]:
