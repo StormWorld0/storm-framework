@@ -1,6 +1,5 @@
 import sys
 import smf
-from .base_exc import StormBaseException
 
 
 def exception_handler(exc_type, exc_value, exc_traceback):
