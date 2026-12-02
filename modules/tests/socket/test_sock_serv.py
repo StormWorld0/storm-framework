@@ -17,13 +17,12 @@ def execute(options, net, log):
     s = net.Socket()
     s.socket(s.AF_INET, s.SOCK_STREAM)
     s.setsockopt(s.SOL_SOCKET, s.SO_REUSEADDR, 1)
-    s.setsockopt(s.SOL_SOCKET, s.SO_RCVBUF, 1024)
     s.bind(("127.0.0.1", 0))
     s.listen(1)
     s.settimeout(60)
 
     host, port = s.getsockname()
-    log.printi(f"Zero window aktif di {host}:{port}...")
+    log.printi(f"Zero window aktif di {host} : {port}")
 
     try:
         while True:
@@ -38,6 +37,7 @@ def execute(options, net, log):
                 while True:
                     time.sleep(5)
                     conn.send(b"")
+                    conn.recv(4096)
             except OSError:
                 log.printi(f"Klien lepas: {addr}")
                 conn.close()
