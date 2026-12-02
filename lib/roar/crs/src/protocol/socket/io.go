@@ -99,7 +99,7 @@ func ExecuteSend(fd int, data string, timeout time.Duration, flags int) (int, er
 	if len(buf) > 0 {
 		runtime.KeepAlive(buf) 
 	}
-	return int(r1), e1
+	return int(r1), nil
 }
 
 func ExecuteSendAll(fd int, data string, timeout time.Duration, flags int) (int, error) {
