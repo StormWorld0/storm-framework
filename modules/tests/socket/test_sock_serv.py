@@ -14,33 +14,25 @@ Testing Socket Server
 
 
 def execute(options, net, log):
+    host = options.get("HOST")
+    port = options.get("PORT")
+    
     s = net.Socket()
     s.socket(s.AF_INET, s.SOCK_STREAM)
-    s.setsockopt(s.SOL_SOCKET, s.SO_REUSEADDR, 1)
-    s.bind(("127.0.0.1", 0))
-    s.listen(1)
-    s.settimeout(60)
-
-    host, port = s.getsockname()
+    s.setsockopt(s.SOL_SOCKET, s.SO_KEEPALIVE, 1)
+    s.settimeout(2)
+    s.connect((host, port))
     log.printi(f"Zero window aktif di {host} : {port}")
 
+    data = b"\n" * 65536
+    total = 0
     try:
         while True:
+            time.sleep(1)
             try:
-                conn, addr = s.accept()
-            except TimeoutError:
-                continue
-
-            log.printi(f"Klien nyangkut: {addr}")
-
-            try:
-                while True:
-                    time.sleep(5)
-                    conn.send(b"")
-                    r = conn.recv(4096)
-                    log.prints("Pesan diterima:", r.raw_bytes)
+                s.send(data)
+                total += 1
             except OSError:
-                log.printi(f"Klien lepas: {addr}")
-                conn.close()
+                return
     finally:
         s.close()
