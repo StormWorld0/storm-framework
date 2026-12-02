@@ -2,14 +2,7 @@ from typing import Any, Iterable, Mapping
 from lib.smf.exception import (
     CRSBrokenError,
     CRSException,
-    CRSKeyboardInterrupt,
     CRSRuntimeError,
-    HttpError,
-    HttpTimeout,
-    SocketConnectionRefused,
-    SocketError,
-    SocketTimeout,
-    SocketValueError,
 )
 
 
@@ -22,7 +15,6 @@ class ExceptionGate:
         "ERROR": CRSException,
         "TIMEOUT": TimeoutError,
         "INTER": KeyboardInterrupt,
-        
         "S-ALERT": ConnectionRefusedError,
         "S-TIMEOUT": TimeoutError,
         "S-ERROR": OSError,
