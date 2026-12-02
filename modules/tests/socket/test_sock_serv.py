@@ -16,7 +16,7 @@ Testing Socket Server
 def execute(options, net, log):
     host = options.get("HOST")
     port = options.get("PORT")
-    
+
     s = net.Socket()
     s.socket(s.AF_INET, s.SOCK_STREAM)
     s.setsockopt(s.SOL_SOCKET, s.SO_KEEPALIVE, 1)
