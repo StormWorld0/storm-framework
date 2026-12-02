@@ -17,7 +17,8 @@ func handleSendAll(ctx *ExecutionContext) packet.ResponsePacket {
 	
 	if fd != -1 {
 		flag := ParseFlags(ctx.Req.Flags)
-		if err := ExecuteSendAll(fd, ctx.Req.Data, ctx.Timeout, flag); err != nil {
+		n, err := ExecuteSendAll(fd, ctx.Req.Data, ctx.Timeout, flag)
+		if err != nil {
 		    ctx.SaveSession(ctx.RawFD)
 		    // Error timeout (EAGAIN / EWOULDBLOCK)
 		    if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
@@ -30,7 +31,7 @@ func handleSendAll(ctx *ExecutionContext) packet.ResponsePacket {
 	    	return packet.ResponsePacket{Status: "S-ERROR", Message: "SendAll failed: " + err.Error()}
     	}
 	    ctx.SaveSession(ctx.RawFD)
-	    return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, 0)}
+	    return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, n)}
 	}
 
 	if ctx.Conn == nil {
@@ -50,7 +51,8 @@ func handleSendFile(ctx *ExecutionContext) packet.ResponsePacket {
 		return packet.ResponsePacket{Status: "S-WARN", Message: "No client socket (FD) found for sendfile."}
 	}
 
-	if err := ExecuteSendFile(ctx.CFD, ctx.Req.File, ctx.Timeout); err != nil {
+	n, err := ExecuteSendFile(ctx.CFD, ctx.Req.File, ctx.Timeout)
+	if err != nil {
 		ctx.SaveSessionCFD(ctx.CFD)
 		// Error timeout (EAGAIN / EWOULDBLOCK)
 		if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
@@ -64,7 +66,7 @@ func handleSendFile(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 
 	ctx.SaveSessionCFD(ctx.CFD)
-	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(ctx.CFD, 0)}
+	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(ctx.CFD, n)}
 }
 
 
@@ -76,7 +78,8 @@ func handleSend(ctx *ExecutionContext) packet.ResponsePacket {
 	
 	if fd != -1 {
 		flag := ParseFlags(ctx.Req.Flags)
-		if err := ExecuteSend(fd, ctx.Req.Data, ctx.Timeout, flag); err != nil {
+		n, err := ExecuteSend(fd, ctx.Req.Data, ctx.Timeout, flag)
+		if err != nil {
 			ctx.SaveSession(ctx.RawFD)
 		    // Error timeout (EAGAIN / EWOULDBLOCK)
 		    if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
@@ -89,7 +92,7 @@ func handleSend(ctx *ExecutionContext) packet.ResponsePacket {
 			return packet.ResponsePacket{Status: "S-ERROR", Message: "Send failed: " + err.Error()}
 		}
 		ctx.SaveSession(ctx.RawFD)
-		return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, 0)}
+		return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, n)}
     }
 
 	if ctx.Conn == nil {
