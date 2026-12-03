@@ -52,7 +52,7 @@ func htons(p int) uint16 {
 	binary.BigEndian.PutUint16(b[:], uint16(p))
 	return *(*uint16)(unsafe.Pointer(&b[0]))
 }
-func saAddr(sa unix.Sockaddr) (addrPtr uintptr, addrLen uint32, keepAliveObj any, err error) {
+func parseStAddr(sa unix.Sockaddr) (addrPtr uintptr, addrLen uint32, keepAliveObj any, err error) {
 	switch v := sa.(type) {
 	case nil:
 		return 0, 0, nil, nil
@@ -83,7 +83,7 @@ func ntohs(p uint16) int {
 	binary.NativeEndian.PutUint16(b[:], p)
 	return int(binary.BigEndian.Uint16(b[:]))
 }
-func parseRecvAddr(raw *unix.RawSockaddrAny, addrLen uint32) (unix.Sockaddr, error) {
+func parseRfAddr(raw *unix.RawSockaddrAny, addrLen uint32) (unix.Sockaddr, error) {
 	if addrLen == 0 {
 		return nil, nil
 	}
