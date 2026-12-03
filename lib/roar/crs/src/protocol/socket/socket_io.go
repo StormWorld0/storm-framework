@@ -138,7 +138,6 @@ func handleRecv(ctx *ExecutionContext) packet.ResponsePacket {
 		ctx.SaveSession(ctx.RawFD)
 	    meta := ctx.GenerateMetadataFD(fd, n)
 	    meta["raw_bytes"] = base64.StdEncoding.EncodeToString(buffer[:n])
-	    meta["hex_bytes"] = hex.EncodeToString(buffer[:n])
     	return packet.ResponsePacket{Status: "SUCCESS", Data: meta}
 	}
 
@@ -167,7 +166,6 @@ func handleRecv(ctx *ExecutionContext) packet.ResponsePacket {
 	ctx.SaveSession(ctx.Conn)
 	meta := ctx.GenerateMetadata(n)
 	meta["raw_bytes"] = base64.StdEncoding.EncodeToString(buffer[:n])
-	meta["hex_bytes"] = hex.EncodeToString(buffer[:n])
 	return packet.ResponsePacket{Status: "SUCCESS", Data: meta}
 }
 
@@ -244,7 +242,6 @@ func handleRecvFrom(ctx *ExecutionContext) packet.ResponsePacket {
 	ctx.SaveSession(ctx.RawFD)
 	meta := ctx.GenerateMetadataFD(fd, n)
 	meta["raw_bytes"] = base64.StdEncoding.EncodeToString(buffer[:n])
-	meta["hex_bytes"] = hex.EncodeToString(buffer[:n])
 	meta["remote_ip"] = formatSockaddr(sa)
 	return packet.ResponsePacket{Status: "SUCCESS", Data: meta}
 }
