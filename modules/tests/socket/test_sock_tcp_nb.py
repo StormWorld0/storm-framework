@@ -33,9 +33,9 @@ def execute(options, net, log):
             f"\r\n"
         )
 
-        result = sock.send(data)
-        if not result.ok:
-            log.printw("Send failed =>", result.message)
+        res = sock.send(data)
+        if not res:
+            log.printw("Send failed =>", res)
             return
 
         result = sock.recv(1024)
