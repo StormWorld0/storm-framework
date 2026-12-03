@@ -2,7 +2,6 @@ package socket
 
 import (
     "io"
-    "encoding/hex"
     "encoding/base64"
     "golang.org/x/sys/unix"
     "github.com/StormWorld0/storm-framework/lib/roar/crs/src/packet"
