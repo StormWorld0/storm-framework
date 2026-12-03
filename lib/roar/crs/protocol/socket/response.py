@@ -15,7 +15,7 @@ class SocketResponse:
         self._status: str = raw_response.get("status", "UNKNOWN")
         self._message: str = raw_response.get("message", "UNKNOWN")
         self._data: Dict[str, Any] = raw_response.get("data", {})
-        swlf._bytes: bytes = b""
+        self._bytes: bytes = b""
 
     @property
     def ok(self) -> bool:
