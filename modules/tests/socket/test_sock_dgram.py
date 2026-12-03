@@ -29,13 +29,13 @@ def execute(options, net, log):
         # Send datagram
         resp = sock.sendto(dns_query, (host, port))
         if not resp:
-            log.printw("Failed sendto")
+            log.printw("Failed sendto =>", resp)
             return
+        log.printi("Data sent =>", f"{resp} bytes")
 
         # Get response Buffer and remote IP
         resp = sock.recvfrom(1024)
         if resp.ok:
-            log.printi("File Descriptor =>", sock.fileno())
             log.printi("Remote IP    =>", resp.remote_ip)
             log.printi()
             log.prints("Raw Bytes    =>", resp.raw_bytes)
@@ -48,4 +48,4 @@ def execute(options, net, log):
     except Exception as e:
         log.printw("Connection error", e)
     finally:
-        sock.close(sock.fileno())
+        sock.close()
