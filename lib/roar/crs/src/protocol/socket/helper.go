@@ -47,12 +47,11 @@ func resolveSockAddr(req packet.RequestPacket) (unix.Sockaddr, error) {
 }
 
 
-func htons(p uint16) uint16 {
+func htons(p int) uint16 {
 	var b [2]byte
 	binary.BigEndian.PutUint16(b[:], uint16(p))
 	return *(*uint16)(unsafe.Pointer(&b[0]))
 }
-
 
 func saAddr(sa unix.Sockaddr) (addrPtr uintptr, addrLen uint32, keepAliveObj any, err error) {
 	switch v := sa.(type) {
