@@ -14,9 +14,8 @@ class SocketResponse:
         self.raw_response = raw_response
         self._status: str = raw_response.get("status", "UNKNOWN")
         self._message: str = raw_response.get("message", "UNKNOWN")
-
-        # Retrieve the "Data" payload from the response
         self._data: Dict[str, Any] = raw_response.get("data", {})
+        swlf._bytes: bytes = b""
 
     @property
     def ok(self) -> bool:
@@ -39,11 +38,13 @@ class SocketResponse:
         raw_val = self._data.get("raw_bytes")
 
         if isinstance(raw_val, bytes):
+            self._bytes = raw_val
             return raw_val
 
         if isinstance(raw_val, str) and raw_val:
             try:
-                return base64.b64decode(raw_val)
+                self._bytes = base64.b64decode(raw_val)
+                return self._bytes
             except Exception:
                 return raw_val.encode("utf-8")
 
@@ -52,12 +53,12 @@ class SocketResponse:
     @property
     def str_bytes(self) -> str:
         """Returns raw bytes as a string"""
-        return self.raw_bytes.decode("utf-8", errors="ignore")
+        return self.self._bytes.decode("utf-8", errors="ignore")
 
     @property
     def hex_bytes(self) -> str:
         """Returns raw bytes in HEX format"""
-        return self._data.get("hex_bytes", "")
+        return self.self._bytes.hex()
 
     @property
     def int_bytes(self) -> int:
