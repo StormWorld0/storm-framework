@@ -22,7 +22,6 @@ class ClientListener(
         self,
         data: bytes,
         flags: int | None = None,
-        **kwargs,
     ) -> SocketResponse:
         """Sending all data"""
         self._ensure_open("sendall")
@@ -44,7 +43,6 @@ class ClientListener(
         self,
         data: bytes,
         flags: int | None = None,
-        **kwargs,
     ) -> SocketResponse:
         """Sending data"""
         self._ensure_open("send")
@@ -66,7 +64,6 @@ class ClientListener(
         self,
         buffer: int,
         flags: int | None = None,
-        **kwargs,
     ) -> SocketResponse:
         """Taking Buffer"""
         self._ensure_open("recv")
@@ -89,7 +86,6 @@ class ClientListener(
         data: bytes,
         address: tuple[str, int],
         flags: int | None = None,
-        **kwargs,
     ) -> SocketResponse:
         """Send datagram along with Host & Port"""
         self._ensure_open("sendto")
@@ -111,10 +107,9 @@ class ClientListener(
         return SocketResponse(resp)
 
     def recvfrom(
-        self,
-        buffer: int,
+        self, 
+        buffer: int, 
         flags: int | None = None,
-        **kwargs,
     ) -> SocketResponse:
         """Taking Buffer"""
         self._ensure_open("recvfrom")
@@ -132,11 +127,7 @@ class ClientListener(
         resp = CRS.send(packet)
         return SocketResponse(resp)
 
-    def shutdown(
-        self,
-        how: int,
-        **kwargs,
-    ) -> None:
+    def shutdown(self, how: int) -> None:
         """Closing read/write"""
         self._ensure_open("shutdown")
         packet = IPCPayloadBuilder.build(
@@ -149,11 +140,7 @@ class ClientListener(
         CRS.send(packet)
         return None
 
-    def close(
-        self,
-        fileno: int | None = None,
-        **kwargs,
-    ) -> None:
+    def close(self, fileno: int | None = None) -> None:
         """
         Disconnecting Client Listener
 
@@ -191,15 +178,11 @@ class ClientListener(
             mode="close-cfd",
         )
 
-        CRS.send(packet)
         self._is_closed_cfd = True
+        CRS.send(packet)
         return None
 
-    def closefd(
-        self,
-        fileno: int,
-        **kwargs,
-    ) -> None:
+    def closefd(self) -> None:
         """
         Closing Python FD Client
 
@@ -209,17 +192,12 @@ class ClientListener(
         But this can also be used without having to fill
         in the Arguments from the object close(fileno)
         """
-        if isinstance(fileno, bool):
-            return None
-        if not isinstance(fileno, int):
-            return None
-        if fileno < 0:
-            return None
-        if not fileno == self._local_client_fd:
+        fd = self._local_client_fd
+        if fd < 0:
             return None
         self._local_client_fd = -1
         try:
-            return os.close(fileno)
+            return os.close(fd)
         except OSError:
             return None
         return None
