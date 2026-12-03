@@ -21,7 +21,7 @@ def execute(options, net, log):
     sock = net.Socket()
     try:
         # Socket Allocation
-        sock.socket(sock.AF_INET6, sock.SOCK_DGRAM)
+        sock.socket(sock.AF_INET, sock.SOCK_DGRAM)
 
         # Global timeout
         sock.settimeout(2.0)
