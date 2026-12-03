@@ -46,13 +46,12 @@ func resolveSockAddr(req packet.RequestPacket) (unix.Sockaddr, error) {
 	return nil, fmt.Errorf("no matching IP address found for target family")
 }
 
-
+// --- Helper for Sendto ---
 func htons(p int) uint16 {
 	var b [2]byte
 	binary.BigEndian.PutUint16(b[:], uint16(p))
 	return *(*uint16)(unsafe.Pointer(&b[0]))
 }
-
 func saAddr(sa unix.Sockaddr) (addrPtr uintptr, addrLen uint32, keepAliveObj any, err error) {
 	switch v := sa.(type) {
 	case nil:
@@ -76,6 +75,44 @@ func saAddr(sa unix.Sockaddr) (addrPtr uintptr, addrLen uint32, keepAliveObj any
 		return 0, 0, nil, fmt.Errorf("unsupported sockaddr type %T", sa)
 	}
 }
+
+
+// --- Helper for Recvfrom ---
+func ntohs(p uint16) int {
+	var b [2]byte
+	binary.NativeEndian.PutUint16(b[:], p)
+	return int(binary.BigEndian.Uint16(b[:]))
+}
+func parseRecvAddr(raw *unix.RawSockaddrAny, addrLen uint32) (unix.Sockaddr, error) {
+	if addrLen == 0 {
+		return nil, nil
+	}
+
+	switch raw.Addr.Family {
+	case unix.AF_INET:
+		if addrLen < uint32(unix.SizeofSockaddrInet4) {
+			return nil, fmt.Errorf("short sockaddr_in length: %d", addrLen)
+		}
+		raw4 := (*unix.RawSockaddrInet4)(unsafe.Pointer(raw))
+		return &unix.SockaddrInet4{
+			Port: ntohs(raw4.Port),
+			Addr: raw4.Addr,
+		}, nil
+	case unix.AF_INET6:
+		if addrLen < uint32(unix.SizeofSockaddrInet6) {
+			return nil, fmt.Errorf("short sockaddr_in6 length: %d", addrLen)
+		}
+		raw6 := (*unix.RawSockaddrInet6)(unsafe.Pointer(raw))
+		return &unix.SockaddrInet6{
+			Port:   ntohs(raw6.Port),
+			Addr:   raw6.Addr,
+			ZoneId: raw6.Scope_id,
+		}, nil
+	default:
+		return nil, fmt.Errorf("unsupported received address family: %d", raw.Addr.Family)
+	}
+}
+
 
 
 func udsToFD(udsPath *string) int {
