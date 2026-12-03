@@ -15,7 +15,20 @@ class SocketResponse:
         self._status: str = raw_response.get("status", "UNKNOWN")
         self._message: str = raw_response.get("message", "UNKNOWN")
         self._data: Dict[str, Any] = raw_response.get("data", {})
-        self._bytes: bytes = b""
+        self._bytes: bytes = self._dec_data()
+
+    def _dec_data(self) -> bytes:
+        raw_val = self._data.get("raw_bytes")
+        
+        if isinstance(raw_val, bytes):
+            return raw_val
+
+        if isinstance(raw_val, str) and raw_val:
+            try:
+                return base64.b64decode(raw_val)
+            except Exception:
+                return raw_val.encode("utf-8")
+        return b""
 
     @property
     def ok(self) -> bool:
@@ -35,20 +48,7 @@ class SocketResponse:
     @property
     def raw_bytes(self) -> bytes:
         """Returns pure raw bytes"""
-        raw_val = self._data.get("raw_bytes")
-
-        if isinstance(raw_val, bytes):
-            self._bytes = raw_val
-            return raw_val
-
-        if isinstance(raw_val, str) and raw_val:
-            try:
-                self._bytes = base64.b64decode(raw_val)
-                return self._bytes
-            except Exception:
-                return raw_val.encode("utf-8")
-
-        return b""
+        return self._bytes
 
     @property
     def str_bytes(self) -> str:
