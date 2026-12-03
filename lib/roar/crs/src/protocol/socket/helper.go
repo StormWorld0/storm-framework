@@ -49,7 +49,7 @@ func resolveSockAddr(req packet.RequestPacket) (unix.Sockaddr, error) {
 
 func htons(p uint16) uint16 {
 	var b [2]byte
-	binary.BigEndian.PutUint16(b[:], p)
+	binary.BigEndian.PutUint16(b[:], uintptr(p))
 	return *(*uint16)(unsafe.Pointer(&b[0]))
 }
 
