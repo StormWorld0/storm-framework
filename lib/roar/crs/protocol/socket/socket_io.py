@@ -11,8 +11,7 @@ class SocketIO:
         self,
         data: bytes,
         flags: int | None = None,
-        **kwargs,
-    ) -> SocketResponse:
+    ) -> int:
         """Sending all data"""
         self._ensure_open("sendall")
         if flags is not None:
@@ -29,7 +28,7 @@ class SocketIO:
         r = SocketResponse(resp)
         return r.int_bytes
 
-    def sendfile(self, file: str) -> SocketResponse:
+    def sendfile(self, file: str) -> int:
         """Sending files"""
         self._ensure_open("sendfile")
         packet = IPCPayloadBuilder.build(
@@ -46,8 +45,7 @@ class SocketIO:
         self,
         data: bytes,
         flags: int | None = None,
-        **kwargs,
-    ) -> SocketResponse:
+    ) -> int:
         """Sending data"""
         self._ensure_open("send")
         if flags is not None:
@@ -68,7 +66,6 @@ class SocketIO:
         self,
         buffer: int,
         flags: int | None = None,
-        **kwargs,
     ) -> SocketResponse:
         """Taking Buffer"""
         self._ensure_open("recv")
@@ -90,7 +87,6 @@ class SocketIO:
         data: bytes,
         address: tuple[str, int],
         flags: int | None = None,
-        **kwargs,
     ) -> SocketResponse:
         """Send datagram along with Host & Port"""
         self._ensure_open("sendto")
@@ -114,7 +110,6 @@ class SocketIO:
         self,
         buffer: int,
         flags: int | None = None,
-        **kwargs,
     ) -> SocketResponse:
         """Taking Buffer"""
         self._ensure_open("recvfrom")
