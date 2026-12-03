@@ -107,8 +107,8 @@ class ClientListener(
         return SocketResponse(resp)
 
     def recvfrom(
-        self, 
-        buffer: int, 
+        self,
+        buffer: int,
         flags: int | None = None,
     ) -> SocketResponse:
         """Taking Buffer"""
