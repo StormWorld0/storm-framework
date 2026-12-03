@@ -22,7 +22,7 @@ class ClientListener(
         self,
         data: bytes,
         flags: int | None = None,
-    ) -> SocketResponse:
+    ) -> int:
         """Sending all data"""
         self._ensure_open("sendall")
         if flags is not None:
@@ -37,13 +37,14 @@ class ClientListener(
         )
 
         resp = CRS.send(packet)
-        return SocketResponse(resp)
+        r = SocketResponse(resp)
+        return r.int_bytes
 
     def send(
         self,
         data: bytes,
         flags: int | None = None,
-    ) -> SocketResponse:
+    ) -> int:
         """Sending data"""
         self._ensure_open("send")
         if flags is not None:
@@ -58,7 +59,8 @@ class ClientListener(
         )
 
         resp = CRS.send(packet)
-        return SocketResponse(resp)
+        r = SocketResponse(resp)
+        return r.int_bytes
 
     def recv(
         self,
@@ -151,8 +153,7 @@ class ClientListener(
         If you previously used `close()` and the Python FD
         is still active, close it manually with `closefd(fileno)`.
         """
-        if self._is_closed_cfd:
-            raise OSError("ClientFD has been closed")
+        self._ensure_open("close")
 
         def closefd(val) -> None:
             if isinstance(val, bool):
