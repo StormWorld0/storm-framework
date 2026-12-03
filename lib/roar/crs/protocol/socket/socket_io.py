@@ -104,7 +104,8 @@ class SocketIO:
         )
 
         resp = CRS.send(packet)
-        return SocketResponse(resp)
+        r = SocketResponse(resp)
+        return r.int_bytes
 
     def recvfrom(
         self,
