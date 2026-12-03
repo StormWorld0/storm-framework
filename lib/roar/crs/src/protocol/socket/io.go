@@ -188,7 +188,7 @@ func ExecuteSendFile(outfd int, file string, timeout time.Duration) (int, error)
 }
 
 
-func ExecuteSendTo(fd int, data string, sa unix.Sockaddr, timeout time.Duration, flags int) (int, error) {
+func ExecuteSendToSyscall6(fd int, data string, sa unix.Sockaddr, timeout time.Duration, flags int) (int, error) {
 	buf, err := base64.StdEncoding.DecodeString(data)
 	if err != nil {
 		return 0, fmt.Errorf("base64 decode failed: %w", err)
@@ -204,7 +204,7 @@ func ExecuteSendTo(fd int, data string, sa unix.Sockaddr, timeout time.Duration,
 		}()
 	}
 
-	addrPtr, addrLen, keepAddr, err := saAddr(sa)
+	addrPtr, addrLen, keepAddr, err := parseStAddr(sa)
 	if err != nil {
 		return 0, err
 	}
@@ -233,7 +233,7 @@ func ExecuteSendTo(fd int, data string, sa unix.Sockaddr, timeout time.Duration,
 }
 
 
-func ExecuteRecvFrom(fd int, readSize int, timeout time.Duration, flag int) ([]byte, int, unix.Sockaddr, *[]byte, error) {
+func ExecuteRecvFromSyscall6(fd int, readSize int, timeout time.Duration, flag int) ([]byte, int, unix.Sockaddr, *[]byte, error) {
 	if readSize <= 0 {
 		readSize = 4096
 	}
@@ -244,20 +244,54 @@ func ExecuteRecvFrom(fd int, readSize int, timeout time.Duration, flag int) ([]b
 	if readSize == 4096 {
 		bufPtr = bufferPool.Get().(*[]byte)
 		buffer = *bufPtr
+		if cap(buffer) < 4096 {
+			buffer = make([]byte, 4096)
+			*bufPtr = buffer
+		} else {
+			buffer = buffer[:4096]
+		}
 	} else {
 		buffer = make([]byte, readSize)
 	}
-	
+
 	if timeout > 0 {
 		tv := unix.NsecToTimeval(timeout.Nanoseconds())
 		unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_RCVTIMEO, &tv)
 
 		defer func() {
 			zeroTv := unix.Timeval{Sec: 0, Usec: 0}
-		    unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_RCVTIMEO, &zeroTv)
+			unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_RCVTIMEO, &zeroTv)
 		}()
 	}
 
-	n, sa, err := unix.Recvfrom(fd, buffer, flag)
-	return buffer, n, sa, bufPtr, err
+	var bufAddr uintptr
+	if len(buffer) > 0 {
+		bufAddr = uintptr(unsafe.Pointer(&buffer[0]))
+	}
+
+	var raw unix.RawSockaddrAny
+	addrLen := uint32(unsafe.Sizeof(raw))
+	addrPtr := uintptr(unsafe.Pointer(&raw))
+	lenPtr := uintptr(unsafe.Pointer(&addrLen))
+
+	r1, _, e1 := unix.Syscall6(unix.SYS_RECVFROM, uintptr(fd), bufAddr, 
+							   uintptr(len(buffer)), uintptr(flag), addrPtr, lenPtr)
+
+	if len(buffer) > 0 {
+		runtime.KeepAlive(buffer)
+	}
+	runtime.KeepAlive(&raw)
+	runtime.KeepAlive(&addrLen)
+
+	if e1 != 0 {
+		return buffer, 0, nil, bufPtr, e1
+	}
+
+	n := int(r1)
+	sa, err := parseRfAddr(&raw, addrLen)
+	if err != nil {
+		return buffer, n, nil, bufPtr, err
+	}
+	return buffer, n, sa, bufPtr, nil
 }
+
