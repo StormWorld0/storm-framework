@@ -13,7 +13,6 @@ class SocketTLS:
         key: str,
         ca: str | None = None,
         verify: bool = True,
-        **kwargs,
     ) -> tuple[object | None, object]:
         """
         Upgrade connection to TLS/SSL
