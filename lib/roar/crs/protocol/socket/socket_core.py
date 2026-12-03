@@ -18,7 +18,6 @@ class SocketCore:
         type: int = 1,
         proto: int = 0,
         fileno: int | None = None,
-        **kwargs,
     ) -> Self:
         """Open Socket"""
         self._ensure_open("socket")
@@ -42,11 +41,7 @@ class SocketCore:
         CRS.send(packet)
         return self
 
-    def bind(
-        self,
-        address: tuple[str, int],
-        **kwargs,
-    ) -> None:
+    def bind(self, address: tuple[str, int]) -> None:
         """Binding local connection"""
         self._ensure_open("bind")
         host, port, _, _ = parse_addr(address)
@@ -61,11 +56,7 @@ class SocketCore:
         CRS.send(packet)
         return None
 
-    def listen(
-        self,
-        backlog: int,
-        **kwargs,
-    ) -> None:
+    def listen(self, backlog: int) -> None:
         """Waiting for incoming connection"""
         self._ensure_open("listen")
         packet = IPCPayloadBuilder.build(
@@ -77,10 +68,7 @@ class SocketCore:
         resp = CRS.send(packet)
         return None
 
-    def accept(
-        self,
-        **kwargs,
-    ) -> tuple[object, tuple[str, int]] | None:
+    def accept(self) -> tuple[object, tuple[str, int]] | None:
         """Retrieving Incoming Connections"""
         self._ensure_open("accept")
         packet = IPCPayloadBuilder.build(
@@ -96,11 +84,7 @@ class SocketCore:
             return None, None
         return ClientListener(self, cfd), r.remote_ip
 
-    def connect(
-        self,
-        address: tuple[str, int],
-        **kwargs,
-    ) -> None:
+    def connect(self, address: tuple[str, int]) -> None:
         """Open Connection"""
         self._ensure_open("connect")
         host, port, _, _ = parse_addr(address)
@@ -119,7 +103,6 @@ class SocketCore:
         self,
         address: tuple[str, int],
         timeout: float | int | None = None,
-        **kwargs,
     ) -> Self:
         """Creating a TCP Stream connection"""
         self._ensure_open("create")
@@ -158,11 +141,7 @@ class SocketCore:
             raise ValueError("No FD, run 'socket' first before taking over FD.")
         return value
 
-    def shutdown(
-        self,
-        how: int,
-        **kwargs,
-    ) -> None:
+    def shutdown(self, how: int) -> None:
         """Closing read/write"""
         self._ensure_open("shutdown")
         packet = IPCPayloadBuilder.build(
@@ -174,11 +153,7 @@ class SocketCore:
         CRS.send(packet)
         return None
 
-    def close(
-        self,
-        fileno: int | None = None,
-        **kwargs,
-    ) -> None:
+    def close(self, fileno: int | None = None) -> None:
         """
         Disconnecting
 
@@ -210,15 +185,11 @@ class SocketCore:
             closefd(fileno)
 
         packet = IPCPayloadBuilder.build(state=self, mode="close", close_session=True)
-        CRS.send(packet)
         self._is_closed = True
+        CRS.send(packet)
         return None
 
-    def closefd(
-        self,
-        fileno: int,
-        **kwargs,
-    ) -> None:
+    def closefd(self) -> None:
         """
         Closing Python FDs
 
@@ -228,13 +199,8 @@ class SocketCore:
         But this can also be used without having to fill
         in the Arguments from the object close(fileno)
         """
-        if isinstance(fileno, bool):
-            return None
-        if not isinstance(fileno, int):
-            return None
-        if fileno < 0:
-            return None
-        if not fileno == self._sock_fd:
+        fd = self._sock_fd
+        if fd < 0:
             return None
         self._sock_fd = -1
         try:
