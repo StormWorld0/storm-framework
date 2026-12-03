@@ -41,8 +41,8 @@ def execute(options, net, log):
         )
 
         resp = sock.sendall(data)
-        if not resp.ok:
-            log.printw("Failed to send data =>", resp.message)
+        if not resp:
+            log.printw("Failed to send data =>", resp)
             return
 
         resp = sock.recv(1029)
