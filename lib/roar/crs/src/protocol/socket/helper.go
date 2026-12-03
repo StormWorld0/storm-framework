@@ -6,6 +6,7 @@ import (
 	"unsafe"
 	"strconv"
 	"strings"
+	"encoding/binary"
 	"golang.org/x/sys/unix"
 	"github.com/StormWorld0/storm-framework/lib/roar/crs/src/packet"
 )
@@ -45,6 +46,36 @@ func resolveSockAddr(req packet.RequestPacket) (unix.Sockaddr, error) {
 	return nil, fmt.Errorf("no matching IP address found for target family")
 }
 
+
+func htons(p int) uint16 {
+	var b [2]byte
+	binary.BigEndian.PutUint16(b[:], uint16(p))
+	return *(*uint16)(unsafe.Pointer(&b[0]))
+}
+
+func saAddr(sa unix.Sockaddr) (addrPtr uintptr, addrLen unix.Socklen, keepAliveObj any, err error) {
+	switch v := sa.(type) {
+	case nil:
+		return 0, 0, nil, nil
+	case *unix.SockaddrInet4:
+		raw := unix.RawSockaddrInet4{
+			Family: unix.AF_INET,
+			Port:   htons(v.Port),
+			Addr:   v.Addr,
+		}
+		return uintptr(unsafe.Pointer(&raw)), unix.Socklen(unix.SizeofSockaddrInet4), &raw, nil
+	case *unix.SockaddrInet6:
+		raw := unix.RawSockaddrInet6{
+			Family:   unix.AF_INET6,
+			Port:     htons(v.Port),
+			Addr:     v.Addr,
+			Scope_id: v.ZoneId,
+		}
+		return uintptr(unsafe.Pointer(&raw)), unix.Socklen(unix.SizeofSockaddrInet6), &raw, nil
+	default:
+		return 0, 0, nil, fmt.Errorf("unsupported sockaddr type %T", sa)
+	}
+}
 
 
 func udsToFD(udsPath *string) int {
