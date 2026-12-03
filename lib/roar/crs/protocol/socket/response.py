@@ -10,11 +10,11 @@ class SocketResponse:
     Provides Type-Safety, Property Access, and Lazy Decoding.
     """
 
-    def __init__(self, raw_response: Dict[str, Any]):
+    def __init__(self, raw_response: dict[str, Any]):
         self.raw_response = raw_response
         self._status: str = raw_response.get("status", "UNKNOWN")
         self._message: str = raw_response.get("message", "UNKNOWN")
-        self._data: Dict[str, Any] = raw_response.get("data", {})
+        self._data: dict[str, Any] = raw_response.get("data", {})
         self._bytes: bytes = self._dec_data()
 
     def _dec_data(self) -> bytes:
@@ -122,9 +122,14 @@ class SocketResponse:
         return (host, serv)
 
     @property
-    def rtt_ms(self) -> int:
+    def rtt_ms(self) -> float:
         """Round Trip Time in milliseconds"""
         return self._data.get("rtt_ms", 0)
+
+    @property
+    def kernel_rtt_ms(self) -> float:
+        """Round Trip Time for Kernel in milliseconds"""
+        return self._data.get("kernel_rtt_ms", 0)
 
     @property
     def is_reused(self) -> bool:
@@ -132,8 +137,8 @@ class SocketResponse:
         return self._data.get("is_reused", False)
 
     @property
-    def checked_type(self) -> str:
-        """Go interface reflection type (reflect.TypeOf(conn).String())"""
+    def check_type(self) -> str:
+        """Interface reflection type"""
         return self._data.get("Cheked", "")
 
     @property
@@ -143,7 +148,7 @@ class SocketResponse:
         return val.lower() == "true"
 
     @property
-    def tls(self) -> Optional[TLSMetadata]:
+    def tls(self) -> TLSMetadata | None:
         """TLSMetadata object if info_tls is available, otherwise None."""
         tls_data = self._data.get("info_tls")
         if tls_data and isinstance(tls_data, dict):
@@ -160,8 +165,8 @@ class SocketResponse:
         return iter(self.addrinfo)
 
     def __bool__(self):
-        """Allows syntax: if r.ok:"""
+        """Allows syntax: if ok:"""
         return self.ok
 
     def __repr__(self):
-        return f"<SocketResponse Status={self.status} Read={self.int_bytes}b RTT={self.rtt_ms}ms>"
+        return f"<SocketResponse Status={self.status} Type={self.checked_type} RTT={self.rtt_ms}ms>"
