@@ -30,7 +30,7 @@ func resolveSockAddr(req packet.RequestPacket) (unix.Sockaddr, error) {
 	afInt := ParseAF(req.AF)
 	for _, ip := range ips {
 		if afInt == unix.AF_INET6 {
-			if ip6 := ip.To16(); ip6 != nil {
+			if ip6 := ip.To16(); ip6 != nil && ip.To4() == nil {
 				var addr16 [16]byte
 				copy(addr16[:], ip6)
 				return &unix.SockaddrInet6{Port: ports, Addr: addr16}, nil
