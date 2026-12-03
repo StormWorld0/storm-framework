@@ -7,7 +7,7 @@ from ...endpoint import CRS
 class ListenFD:
     """Special class instance from Accept function"""
 
-    def fileno(self, **kwargs) -> int:
+    def fileno(self) -> int:
         """
         Retrieving Client Socket FD using `SCM_RIGHTS`
         and save the fd to the local state cache for further use.
@@ -37,7 +37,7 @@ class ListenFD:
 class SocketFD:
     """Special class inherited from Socket"""
 
-    def fileno(self, **kwargs) -> int:
+    def fileno(self) -> int:
         """
         Retrieving the FD of a Python prose table with `SCM_RIGHTS`
         and save the fd locally for future use!
