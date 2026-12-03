@@ -214,7 +214,7 @@ func ExecuteSendTo(fd int, data string, sa unix.Sockaddr, timeout time.Duration,
 	}
 	var lenPtr uintptr
 	if addrPtr != 0 {
-		lenPtr = uintptr(unsafe.Pointer(&addrLen))
+		lenPtr = uintptr(addrLen)
 	}
 
 	r1, _, e1 := unix.Syscall6(unix.SYS_SENDTO, uintptr(fd), bufPtr, 
@@ -225,9 +225,6 @@ func ExecuteSendTo(fd int, data string, sa unix.Sockaddr, timeout time.Duration,
 	}
 	if keepAddr != nil {
 		runtime.KeepAlive(keepAddr)
-	}
-	if lenPtr != 0 {
-		runtime.KeepAlive(&addrLen)
 	}
 	if e1 != 0 {
 		return 0, e1
