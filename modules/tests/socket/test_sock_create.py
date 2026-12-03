@@ -33,8 +33,8 @@ def execute(options, net, log):
 
         sock.settimeout(1.0)
         res = sock.send(data)
-        if not res.ok:
-            log.printw("Send failed =>", res.message)
+        if not res:
+            log.printw("Send failed")
             return
 
         res = sock.recv(1024)
