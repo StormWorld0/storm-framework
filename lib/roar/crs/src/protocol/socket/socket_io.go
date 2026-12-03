@@ -185,8 +185,8 @@ func handleSendTo(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 
 	flag := ParseFlags(ctx.Req.Flags)
-	
-	if err := ExecuteSendTo(fd, ctx.Req.Data, sockAddr, ctx.Timeout, flag); err != nil {
+	n, err := ExecuteSendTo(fd, ctx.Req.Data, sockAddr, ctx.Timeout, flag)
+	if err != nil {
 		ctx.SaveSession(ctx.RawFD)
 		// Error timeout (EAGAIN / EWOULDBLOCK)
 		if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
@@ -202,7 +202,7 @@ func handleSendTo(ctx *ExecutionContext) packet.ResponsePacket {
 	ctx.SaveSession(ctx.RawFD)
 	return packet.ResponsePacket{
 		Status: "SUCCESS", 
-		Data: ctx.GenerateMetadataFD(fd, 0),
+		Data: ctx.GenerateMetadataFD(fd, n),
 	}
 }
 
