@@ -19,7 +19,7 @@ class SocketResponse:
 
     def _dec_data(self) -> bytes:
         raw_val = self._data.get("raw_bytes")
-        
+
         if isinstance(raw_val, bytes):
             return raw_val
 
