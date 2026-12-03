@@ -28,8 +28,8 @@ def execute(options, net, log):
 
         # Send datagram
         resp = sock.sendto(dns_query, (host, port))
-        if not resp.ok:
-            log.printw("Failed sendto =>", resp.message)
+        if not resp:
+            log.printw("Failed sendto")
             return
 
         # Get response Buffer and remote IP
