@@ -188,24 +188,53 @@ func ExecuteSendFile(outfd int, file string, timeout time.Duration) (int, error)
 }
 
 
-func ExecuteSendTo(fd int, data string, sa unix.Sockaddr, timeout time.Duration, flag int) error {
-	dataDec, err := base64.StdEncoding.DecodeString(data)
+func ExecuteSendTo(fd int, data string, sa unix.Sockaddr, timeout time.Duration, flags int) (int, error) {
+	buf, err := base64.StdEncoding.DecodeString(data)
 	if err != nil {
-		return fmt.Errorf("base64 decode failed: %w", err)
+		return 0, fmt.Errorf("base64 decode failed: %w", err)
 	}
-	
+
 	if timeout > 0 {
 		tv := unix.NsecToTimeval(timeout.Nanoseconds())
 		unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
 
 		defer func() {
 			zeroTv := unix.Timeval{Sec: 0, Usec: 0}
-		    unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
+			unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
 		}()
 	}
 
-	return unix.Sendto(fd, dataDec, flag, sa)
+	addrPtr, addrLen, keepAddr, err := saAddr(sa)
+	if err != nil {
+		return 0, err
+	}
+	var bufPtr uintptr
+	if len(buf) > 0 {
+		bufPtr = uintptr(unsafe.Pointer(&buf[0]))
+	}
+	var lenPtr uintptr
+	if addrPtr != 0 {
+		lenPtr = uintptr(unsafe.Pointer(&addrLen))
+	}
+
+	r1, _, e1 := unix.Syscall6(unix.SYS_SENDTO, uintptr(fd), bufPtr, 
+							   uintptr(len(buf)), uintptr(flags), addrPtr, lenPtr)
+
+	if len(buf) > 0 {
+		runtime.KeepAlive(buf)
+	}
+	if keepAddr != nil {
+		runtime.KeepAlive(keepAddr)
+	}
+	if lenPtr != 0 {
+		runtime.KeepAlive(&addrLen)
+	}
+	if e1 != 0 {
+		return 0, e1
+	}
+	return int(r1), nil
 }
+
 
 func ExecuteRecvFrom(fd int, readSize int, timeout time.Duration, flag int) ([]byte, int, unix.Sockaddr, *[]byte, error) {
 	if readSize <= 0 {
