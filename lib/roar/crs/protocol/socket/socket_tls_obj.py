@@ -13,8 +13,8 @@ class ObjectTLS:
         self.state = state
 
     def sendall(
-        self, 
-        data: bytes, 
+        self,
+        data: bytes,
         flags: int | None = None,
     ) -> int:
         """Sending all data"""
@@ -34,8 +34,8 @@ class ObjectTLS:
         return r.int_bytes
 
     def send(
-        self, 
-        data: bytes, 
+        self,
+        data: bytes,
         flags: int | None = None,
     ) -> int:
         """Sending data"""
@@ -55,8 +55,8 @@ class ObjectTLS:
         return r.int_bytes
 
     def recv(
-        self, 
-        buffer: int, 
+        self,
+        buffer: int,
         flags: int | None = None,
     ) -> SocketResponse:
         """Taking Buffer"""
