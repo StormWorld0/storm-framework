@@ -13,11 +13,10 @@ class ObjectTLS:
         self.state = state
 
     def sendall(
-        self,
-        data: bytes,
+        self, 
+        data: bytes, 
         flags: int | None = None,
-        **kwargs,
-    ) -> SocketResponse:
+    ) -> int:
         """Sending all data"""
         self.state._ensure_open("sendall")
         if flags is not None:
@@ -31,14 +30,14 @@ class ObjectTLS:
         )
 
         resp = CRS.send(packet)
-        return SocketResponse(resp)
+        r = SocketResponse(resp)
+        return r.int_bytes
 
     def send(
-        self,
-        data: bytes,
+        self, 
+        data: bytes, 
         flags: int | None = None,
-        **kwargs,
-    ) -> SocketResponse:
+    ) -> int:
         """Sending data"""
         self.state._ensure_open("send")
         if flags is not None:
@@ -52,13 +51,13 @@ class ObjectTLS:
         )
 
         resp = CRS.send(packet)
-        return SocketResponse(resp)
+        r = SocketResponse(resp)
+        return r.int_bytes
 
     def recv(
-        self,
-        buffer: int,
+        self, 
+        buffer: int, 
         flags: int | None = None,
-        **kwargs,
     ) -> SocketResponse:
         """Taking Buffer"""
         self.state._ensure_open("recv")
@@ -80,7 +79,6 @@ class ObjectTLS:
         level: int,
         name: int,
         value: int | None = None,
-        **kwargs,
     ) -> None:
         """Socket Options Configuration"""
         self.state._ensure_open("setsockopt")
@@ -95,12 +93,7 @@ class ObjectTLS:
         CRS.send(packet)
         return None
 
-    def getsockopt(
-        self,
-        level: int,
-        name: int,
-        **kwargs,
-    ) -> int:
+    def getsockopt(self, level: int, name: int) -> int:
         """Getting socket options"""
         self.state._ensure_open("getsockopt")
         packet = IPCPayloadBuilder.build(
@@ -114,7 +107,7 @@ class ObjectTLS:
         r = SocketResponse(resp)
         return r._data.get("val_opt", -1)
 
-    def getsockname(self, **kwargs) -> tuple[str, int]:
+    def getsockname(self) -> tuple[str, int]:
         """Get local socket IP"""
         self.state._ensure_open("getsockname")
         packet = IPCPayloadBuilder.build(
@@ -126,7 +119,7 @@ class ObjectTLS:
         response = SocketResponse(resp)
         return response.local_ip
 
-    def getpeername(self, **kwargs) -> tuple[str, int]:
+    def getpeername(self) -> tuple[str, int]:
         """Get socket server IP"""
         self.state._ensure_open("getpeername")
         packet = IPCPayloadBuilder.build(
@@ -138,11 +131,7 @@ class ObjectTLS:
         response = SocketResponse(resp)
         return response.remote_ip
 
-    def close(
-        self,
-        fileno: int | None = None,
-        **kwargs,
-    ) -> None:
+    def close(self, fileno: int | None = None) -> None:
         """
         Disconnecting
 
@@ -153,8 +142,7 @@ class ObjectTLS:
         If you previously used `close()` and the Python FD
         is still active, close it manually with `closefd(fileno)`.
         """
-        if self.state._is_closed:
-            raise OSError("The socket is closed")
+        self.state._ensure_open("close")
 
         def closefd(val) -> None:
             if isinstance(val, bool):
@@ -177,15 +165,11 @@ class ObjectTLS:
         packet = IPCPayloadBuilder.build(
             state=self.state, mode="close", close_session=True
         )
-        CRS.send(packet)
         self.state._is_closed = True
+        CRS.send(packet)
         return None
 
-    def closefd(
-        self,
-        fileno: int,
-        **kwargs,
-    ) -> None:
+    def closefd(self) -> None:
         """
         Closing Python FDs
 
@@ -195,17 +179,12 @@ class ObjectTLS:
         But this can also be used without having to fill
         in the Arguments from the object close(fileno)
         """
-        if isinstance(fileno, bool):
-            return None
-        if not isinstance(fileno, int):
-            return None
-        if fileno < 0:
-            return None
-        if not fileno == self.state._sock_fd:
+        fd = self.state._sock_fd
+        if fd < 0:
             return None
         self.state._sock_fd = -1
         try:
-            return os.close(fileno)
+            return os.close(fd)
         except OSError:
             return None
         return None
