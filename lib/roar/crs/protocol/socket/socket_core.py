@@ -204,7 +204,7 @@ class SocketCore:
             return None
         self._sock_fd = -1
         try:
-            return os.close(fileno)
+            return os.close(fd)
         except OSError:
             return None
         return None
