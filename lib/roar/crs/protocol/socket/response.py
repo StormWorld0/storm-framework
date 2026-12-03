@@ -53,12 +53,12 @@ class SocketResponse:
     @property
     def str_bytes(self) -> str:
         """Returns raw bytes as a string"""
-        return self.self._bytes.decode("utf-8", errors="ignore")
+        return self._bytes.decode("utf-8", errors="ignore")
 
     @property
     def hex_bytes(self) -> str:
         """Returns raw bytes in HEX format"""
-        return self.self._bytes.hex()
+        return self._bytes.hex()
 
     @property
     def int_bytes(self) -> int:
