@@ -15,7 +15,6 @@ class SocketResolver:
         type: int | None = None,
         proto: int | None = None,
         flags: int | None = None,
-        **kwargs,
     ) -> list[tuple]:
         """Get IP address and Port information"""
         self._ensure_open("getaddrinfo")
@@ -41,7 +40,6 @@ class SocketResolver:
         self,
         address: tuple[str, int, int, int],
         flags: int | None = None,
-        **kwargs,
     ) -> tuple[str, str]:
         """Get Hostname and service from (IP, PORT)"""
         self._ensure_open("getnameinfo")
@@ -63,7 +61,7 @@ class SocketResolver:
         response = SocketResponse(resp)
         return response.nameinfo
 
-    def getsockname(self, **kwargs) -> tuple[str, int]:
+    def getsockname(self) -> tuple[str, int]:
         """Get local socket IP"""
         self._ensure_open("getsockname")
         packet = IPCPayloadBuilder.build(
@@ -75,7 +73,7 @@ class SocketResolver:
         response = SocketResponse(resp)
         return response.local_ip
 
-    def getpeername(self, **kwargs) -> tuple[str, int]:
+    def getpeername(self) -> tuple[str, int]:
         """Get socket server IP"""
         self._ensure_open("getpeername")
         packet = IPCPayloadBuilder.build(
