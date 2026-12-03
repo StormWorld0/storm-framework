@@ -114,7 +114,7 @@ func handleRecv(ctx *ExecutionContext) packet.ResponsePacket {
 	
     if fd != -1 {
 		flag := ParseFlags(ctx.Req.Flags)
-		buffer, n, _, bufPtr, err := ExecuteRecvFrom(fd, ctx.Req.Buffer, ctx.Timeout, flag)
+		buffer, n, _, bufPtr, err := ExecuteRecvFromSyscall6(fd, ctx.Req.Buffer, ctx.Timeout, flag)
 	    defer ReleaseBuffer(bufPtr)
 
 		if err != nil {
@@ -185,7 +185,7 @@ func handleSendTo(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 
 	flag := ParseFlags(ctx.Req.Flags)
-	n, err := ExecuteSendTo(fd, ctx.Req.Data, sockAddr, ctx.Timeout, flag)
+	n, err := ExecuteSendToSyscall6(fd, ctx.Req.Data, sockAddr, ctx.Timeout, flag)
 	if err != nil {
 		ctx.SaveSession(ctx.RawFD)
 		// Error timeout (EAGAIN / EWOULDBLOCK)
@@ -219,7 +219,7 @@ func handleRecvFrom(ctx *ExecutionContext) packet.ResponsePacket {
 
 	flag := ParseFlags(ctx.Req.Flags)
 	
-	buffer, n, sa, bufPtr, err := ExecuteRecvFrom(fd, ctx.Req.Buffer, ctx.Timeout, flag)
+	buffer, n, sa, bufPtr, err := ExecuteRecvFromSyscall6(fd, ctx.Req.Buffer, ctx.Timeout, flag)
 	defer ReleaseBuffer(bufPtr)
 	
 	if err != nil {
