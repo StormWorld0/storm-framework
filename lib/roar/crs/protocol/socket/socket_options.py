@@ -12,7 +12,6 @@ class SocketOptions:
         level: int,
         name: int,
         value: int | None = None,
-        **kwargs,
     ) -> None:
         """Socket Options Configuration"""
         self._ensure_open("setsockopt")
@@ -27,12 +26,7 @@ class SocketOptions:
         CRS.send(packet)
         return None
 
-    def getsockopt(
-        self,
-        level: int,
-        name: int,
-        **kwargs,
-    ) -> int:
+    def getsockopt(self, level: int, name: int,) -> int:
         """Getting socket options"""
         self._ensure_open("getsockopt")
         packet = IPCPayloadBuilder.build(
