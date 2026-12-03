@@ -19,10 +19,8 @@ class SocketResponse:
 
     def _dec_data(self) -> bytes:
         raw_val = self._data.get("raw_bytes")
-
         if isinstance(raw_val, bytes):
             return raw_val
-
         if isinstance(raw_val, str) and raw_val:
             try:
                 return base64.b64decode(raw_val)
