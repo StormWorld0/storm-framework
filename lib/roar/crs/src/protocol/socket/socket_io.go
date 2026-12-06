@@ -50,7 +50,7 @@ func handleSendAll(ctx *ExecutionContext) packet.ResponsePacket {
 
 func handleSendFile(ctx *ExecutionContext) packet.ResponsePacket {
 	if ctx.CFD == -1 {
-		return packet.ResponsePacket{Status: "S-WARN", Message: "No client socket (FD) found for sendfile."}
+		return packet.ResponsePacket{Status: "S-VALERR", Message: "No client socket (FD) found for sendfile."}
 	}
 
 	n, err := ExecuteSendFile(ctx.CFD, ctx.Req.File, ctx.Timeout)
@@ -188,7 +188,7 @@ func handleSendTo(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 	
 	if fd == -1 {
-		return packet.ResponsePacket{Status: "S-WARN", Message: "No raw socket (FD) found for sendto."}
+		return packet.ResponsePacket{Status: "S-VALERR", Message: "No raw socket (FD) found for sendto."}
 	}
 
 	sockAddr, err := resolveSockAddr(ctx.Req)
@@ -229,7 +229,7 @@ func handleRecvFrom(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 	
 	if fd == -1 {
-		return packet.ResponsePacket{Status: "S-WARN", Message: "No raw socket (FD) found for recvfrom."}
+		return packet.ResponsePacket{Status: "S-VALERR", Message: "No raw socket (FD) found for recvfrom."}
 	}
 
 	flag := ParseFlags(ctx.Req.Flags)
