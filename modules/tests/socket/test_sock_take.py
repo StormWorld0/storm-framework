@@ -21,14 +21,15 @@ def execute(options, net, log):
     try:
         _sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         _sock.setblocking(False)
-        log.printi("FD socket        =>", _sock.fileno())
-        log.printi("Status FD socket =>", _sock.getblocking())
+        log.printi("FD socket                 =>", _sock.fileno())
+        log.printi("Status FD Blocking socket =>", _sock.getblocking())
         log.printi()
 
         sock = net.Socket()
         sock.socket(fileno=_sock.detach())
-        log.prints("FD net.Socket        =>", sock.fileno())
-        log.prints("Status FD net.Socket =>", sock.getblocking())
+        sock.setblocking(True)
+        log.prints("FD net.Socket                 =>", sock.fileno())
+        log.prints("Status FD Blocking net.Socket =>", sock.getblocking())
 
         sock.settimeout(2)
         sock.connect((host, port))
