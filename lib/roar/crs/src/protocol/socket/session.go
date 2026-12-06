@@ -95,7 +95,7 @@ func (ctx *ExecutionContext) LoadSessionState() error {
 	if ctx.RawFD != -1 {
 		v, e := checkStatusFD(ctx.RawFD)
 		if e != nil {
-			return fmt.Errorf("failed to check fd status")
+			return nil
 		}
 		if v {
 			ctx.StatusNB = true
