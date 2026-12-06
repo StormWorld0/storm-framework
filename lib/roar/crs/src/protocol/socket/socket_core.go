@@ -118,7 +118,11 @@ func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 	select {
 	case err := <-errChan:
 		if err != nil {
-			return packet.ResponsePacket{Status: "S-CRE", Message: "Connect failed: " + err.Error()}
+			unix.Close(fd)
+			if err == unix.ECONNREFUSED {
+				return packet.ResponsePacket{Status: "S-CRE", Message: "Connection refused: " + err.Error()}
+			}
+			return packet.ResponsePacket{Status: "S-ERROR", Message: "Connection failed: " + err.Error()}
 		}
 	case <-timeoutChan:
 		return packet.ResponsePacket{Status: "S-TIMEOUT", Message: "Failed to connect due to timeout"}
@@ -160,11 +164,14 @@ func handleCreate(ctx *ExecutionContext) packet.ResponsePacket {
 	case err := <-errChan:
 		if err != nil {
 			unix.Close(fd)
-			return packet.ResponsePacket{Status: "S-ALERT", Message: "OS Connect failed: " + err.Error()}
+			if err == unix.ECONNREFUSED {
+				return packet.ResponsePacket{Status: "S-CRE", Message: "Connection refused: " + err.Error()}
+			}
+			return packet.ResponsePacket{Status: "S-ERROR", Message: "Connection failed: " + err.Error()}
 		}
 	case <-timeoutChan:
 		unix.Close(fd)
-		return packet.ResponsePacket{Status: "S-ERROR", Message: "Connect timeout expired. Socket aborted."}
+		return packet.ResponsePacket{Status: "S-TIMEOUT", Message: "Failed to connect due to timeout"}
 	}
 
 	ctx.SaveSession(fd)
