@@ -28,7 +28,7 @@ func handleSendAll(ctx *ExecutionContext) packet.ResponsePacket {
 				        Data:    ctx.GenerateMetadataFD(fd, 0),
 		    	    }
 				}
-				return packet.ResponsePacket{Status: "S-BlockingIO", Message: err.Error()}
+				return packet.ResponsePacket{Status: "S-EGEB", Message: err.Error()}
 	    	}
 	    	return packet.ResponsePacket{Status: "S-ERROR", Message: "SendAll failed: " + err.Error()}
     	}
@@ -65,7 +65,7 @@ func handleSendFile(ctx *ExecutionContext) packet.ResponsePacket {
 				    Data:    ctx.GenerateMetadataFD(ctx.CFD, 0),
 		        }
 			}
-			return packet.ResponsePacket{Status: "S-BlockingIO", Message: err.Error()}
+			return packet.ResponsePacket{Status: "S-EGEB", Message: err.Error()}
 	    }
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Sendfile failed: " + err.Error()}
 	}
@@ -95,7 +95,7 @@ func handleSend(ctx *ExecutionContext) packet.ResponsePacket {
 				        Data:    ctx.GenerateMetadataFD(fd, 0),
 			        }
 				}
-				return packet.ResponsePacket{Status: "S-BlockingIO", Message: err.Error()}
+				return packet.ResponsePacket{Status: "S-EGEB", Message: err.Error()}
 		    }
 			return packet.ResponsePacket{Status: "S-ERROR", Message: "Send failed: " + err.Error()}
 		}
@@ -137,7 +137,7 @@ func handleRecv(ctx *ExecutionContext) packet.ResponsePacket {
 				        Data:    ctx.GenerateMetadataFD(fd, 0),
 			        }
 				}
-				return packet.ResponsePacket{Status: "S-BlockingIO", Message: err.Error()}
+				return packet.ResponsePacket{Status: "S-EGEB", Message: err.Error()}
 		    }
 			return packet.ResponsePacket{Status: "S-ERROR", Message: "Recv failed: " + err.Error()}
 		}
@@ -209,7 +209,7 @@ func handleSendTo(ctx *ExecutionContext) packet.ResponsePacket {
 				    Data:    ctx.GenerateMetadataFD(fd, 0),
 		        }
 			}
-			return packet.ResponsePacket{Status: "S-BlockingIO", Message: err.Error()}
+			return packet.ResponsePacket{Status: "S-EGEB", Message: err.Error()}
 		}
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Sendto failed: " + err.Error()}
 	}
@@ -248,7 +248,7 @@ func handleRecvFrom(ctx *ExecutionContext) packet.ResponsePacket {
 			        Data:    ctx.GenerateMetadataFD(fd, 0),
 		        }
 			}
-			return packet.ResponsePacket{Status: "S-BlockingIO", Message: err.Error()}
+			return packet.ResponsePacket{Status: "S-EGEB", Message: err.Error()}
 		}
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Recvfrom failed: " + err.Error()}
 	}
