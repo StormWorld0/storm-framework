@@ -118,7 +118,6 @@ func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 	select {
 	case err := <-errChan:
 		if err != nil {
-			unix.Close(fd)
 			if err == unix.ECONNREFUSED {
 				return packet.ResponsePacket{Status: "S-CRE", Message: "Connection refused: " + err.Error()}
 			}
