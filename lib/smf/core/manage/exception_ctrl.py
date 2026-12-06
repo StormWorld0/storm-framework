@@ -19,7 +19,7 @@ class ExceptionGate:
         "S-TIMEOUT": TimeoutError,
         "S-ERROR": OSError,
         "S-WARN": ValueError,
-        "S-BlockingIO": BlockingIOError,
+        "S-EGEB": BlockingIOError,
         "H-TIMEOUT": TimeoutError,
         "H-ERROR": OSError,
     }
