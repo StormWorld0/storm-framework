@@ -2,14 +2,6 @@ import smf
 import uuid
 import base64
 from apps.utility.colors import CC
-from lib.smf.exception import (
-    CRSRuntimeError,
-    CRSException,
-    SocketConnectionRefused,
-    SocketError,
-    SocketTimeout,
-    SocketValueError,
-)
 
 
 class SocketState:
@@ -17,21 +9,6 @@ class SocketState:
     Configuration Management & Session State.
     Stores connection properties and validates socket lifecycle.
     """
-
-    SocketError
-    Timeout = SocketTimeout
-    ValueError = SocketValueError
-    ConnectionRefused = SocketConnectionRefused
-    RuntimeError = CRSRuntimeError
-    Exception = CRSException
-    SocketException = (
-        CRSException,
-        CRSRuntimeError,
-        SocketConnectionRefused,
-        SocketValueError,
-        SocketTimeout,
-        SocketError,
-    )
 
     def __init__(self, *args, **kwargs):
         self.host = None
