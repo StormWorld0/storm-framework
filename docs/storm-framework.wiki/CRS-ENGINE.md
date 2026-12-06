@@ -386,23 +386,6 @@ sock.detach()
 ```
 **Description:** `detach()` returns the FD number of the Python table process and it also automatically closes the FD of the Golang table process. The `detach` object is also always called in `SSLSocket` in `CPython`.
 
-
-**Exception Socket**
-```python
-try:
-    ...
-except sock.SocketError:
-except sock.ConnectionRefused:
-except sock.RuntimeError:
-except sock.Exception:
-except sock.Timeout:
-except sock.ValueError:
-
-# Or use a single exception that covers everything.
-except sock.SocketException:
-```
-**Description:** This is used to stop the program script when the CRS throws an ERROR/CRITICAL. Capture the ERROR message using smflogd if necessary.
-
 ---
 
 ### ☎️ DNS
@@ -436,17 +419,6 @@ resp = dns.run()
 - **records:** List of resolution results / answers from DNS server.
 - **truncated:** Indicator if the UDP payload is too large and is truncated (will trigger a retry via TCP).
 - **authoritative:** Indicator whether the response comes from the Authoritative Name Server directly.
-
-
-**Exception DNS**
-```python
-try:
-    ...
-except dns.DTrace:
-except dns.Timeout:
-except dns.NXDOMAIN:
-```
-**Description:** This is used to stop the program script when the CRS throws an ERROR/CRITICAL. Capture the ERROR message using smflogd if necessary.
 
 ---
 
@@ -524,69 +496,6 @@ resp = http.run()
 - **dns_name:** Returns a list of hostnames in the Subject Alternative Name (SAN) extension.
 - **expires:** Returns the certificate Expiration Time in RFC3339 format.
 - **cert_chain:** Certificate chain successfully verified against a trusted root CA.
-
-
-**Exception HTTPR**
-```python
-try:
-    ...
-except http.HttpError:
-except http.Timeout:
-except http.Exception:
-except http.RuntimeError:
-
-# Or use a single exception that covers everything.
-except http.HttpException:
-```
-**Description:** This is used to stop the program script when the CRS throws an ERROR/CRITICAL. Capture the ERROR message using smflogd if necessary.
-
----
-
-### 🔌 Telnet
-
-**1. Open koneksi**
-```python
-def execute(options, net):
-    r = net.Telnet(host, port, timeout)
-```
-**Description:** Telnet is stateful, you will get inherited functions.
-
-**Parameter**
-- **host:** This can be IP / Domain.
-- **port:** This is a typical port.
-- **timeout:** To limit the open connection time. | Default 10.0s.
-
-**Inheritance**  
-You will get the legacy `send` and `read` functions.
-
-**2. Send Data**
-```python
-res, var = r.send(command, expected, timeout, raw)
-```
-**Parameter**
-- **command:** This can be filled with a wordlist file of username or password or a free command or bytes.
-- **expected:** This can contain the desired response expectation variables.
-- **timeout:** To limit the open connection time. | Default 0.3s.
-- **raw:** This is a boolean if True: The first response is Bytes. If False: The first response is a UTF-8 decoded string. | Default False.
-
-**Response**
-- **res:** This will contain the raw bytes response.
-- **var:** Can contain a variable number of expectation parameters. For example, there are two expectation variables, so the response variable is calculated as 0 and 1. If it is below 0 such as -1 or -2 etc. it is considered False or not found.
-
-**3. Read Response**
-```python
-res, var = r.read(expected, timeout, raw)
-```
-
-**Parameter**
-- **expected:** This can contain the desired response expectation variables.
-- **timeout:** To limit the open connection time. | Default 0.3s.
-- **raw:** This is a boolean if True: The first response is Bytes. If False: The first response is a UTF-8 decoded string. | Default False.
-
-
-**Response**
-- **res:** This will contain the raw bytes response.
-- **var:** Can contain a variable number of expectation parameters. For example, there are two expectation variables, so the response variable is calculated as 0 and 1. If it is below 0 such as -1 or -2 etc. it is considered False or not found.
 
 ---
 
@@ -710,29 +619,6 @@ smf.printf(resp.get_headers("server", "unknown"))
 # Boolean SUCCESS
 if resp.ok:
 ```
-
-**4. Telnet**
-
-- **Status:** `Stateful`
-- **Inheritance**
-```python
-# Open Connection
-r = net.Telnet(...)
-
-# Viewing the response
-raw, var = r.read(...)
-smf.printf(raw) # Return raw bytes response.
-smf.printf(var) # Return Amount expected.
-
-# Sending data
-raw, var = r.send(...)
-smf.printf(raw) # Return raw bytes response.
-smf.printf(var) # Return Amount expected.
-
-if var < 0: # -1 = Beyond expected.
-if var >= 0: # 0+ = As expected.
-```
-
 
 
 
