@@ -91,7 +91,7 @@ func main() {
 			handler, ok := protocol.Handlers[r.Primitive]
 			if !ok {
 				res = packet.ResponsePacket{
-					Status: "ERROR", 
+					Status: "GO-PROTO", 
 					Message: "Unknown primitive: " + r.Primitive,
 				}
 			} else {
