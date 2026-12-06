@@ -14,7 +14,6 @@ class ExceptionGate:
         "BROKEN": CRSBrokenError,
         "ERROR": CRSException,
         "TIMEOUT": TimeoutError,
-        "INTER": KeyboardInterrupt,
         "S-ALERT": ConnectionRefusedError,
         "S-TIMEOUT": TimeoutError,
         "S-ERROR": OSError,
