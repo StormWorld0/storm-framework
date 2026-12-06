@@ -3,6 +3,7 @@ from lib.smf.exception import (
     CRSBrokenError,
     CRSException,
     CRSRuntimeError,
+    CRSProtocolError,
 )
 
 
@@ -10,6 +11,7 @@ class ExceptionGate:
     __slots__ = ()
 
     EXCEPTION_CLASSES: dict[str, type[Exception]] = {
+        "GO-PROTO": CRSProtocolError,
         "ALERT": CRSRuntimeError,
         "BROKEN": CRSBrokenError,
         "ERROR": CRSException,
@@ -18,12 +20,11 @@ class ExceptionGate:
         "S-TIMEOUT": TimeoutError,
         "S-ERROR": OSError,
         "S-WARN": ValueError,
+        "S-VALERR": ValueError,
         "S-EGEB": BlockingIOError,
         "H-TIMEOUT": TimeoutError,
         "H-ERROR": OSError,
     }
-
-    TWO_ARG_STATUSES: frozenset[str] = frozenset({"ALERT", "BROKEN", "ERROR"})
 
     @classmethod
     def gate_item(cls, item: Mapping[str, Any]) -> None:
@@ -36,9 +37,6 @@ class ExceptionGate:
             return
 
         message = item.get("message", "UNKNOWN")
-
-        if status in cls.TWO_ARG_STATUSES:
-            raise exc_cls(status, message)
         raise exc_cls(message)
 
     @classmethod
