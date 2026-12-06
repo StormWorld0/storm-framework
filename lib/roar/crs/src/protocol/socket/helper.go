@@ -171,17 +171,6 @@ func udsToFD(udsPath *string) int {
 		if err == nil {
 			_, _ = unix.FcntlInt(uintptr(iFD), unix.F_SETFD, flags|unix.FD_CLOEXEC)
 		}
-		fl, err := unix.FcntlInt(uintptr(iFD), unix.F_GETFL, 0)
-		if err != nil {
-			_ = unix.Close(iFD)
-			return -1
-		}
-		if fl&unix.O_NONBLOCK != 0 {
-			if _, err := unix.FcntlInt(uintptr(iFD), unix.F_SETFL, fl&^unix.O_NONBLOCK); err != nil {
-				_ = unix.Close(iFD)
-				return -1
-			}
-		}
 		// Signals for Python🐉
 		_ = unix.Shutdown(fd, unix.SHUT_WR)
 		return iFD
