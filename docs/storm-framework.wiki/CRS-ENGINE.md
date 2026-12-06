@@ -98,12 +98,13 @@ All protocols definitely have different parameters, here you can learn what para
 **Open Socket**
 ```python
 sock = net.Socket()
-sock.socket(family, type, proto)
+sock.socket(family, type, proto, fileno)
 ```
 **Parameter**
-- **family:** Address Family such as: `sock.AF_INET`, `sock.AF_INET6`, etc.
-- **type:** Sock Type like: `sock.SOCK_STREAM`, `sock.SOCK_DGRAM`, etc.
+- **family:** Address Family such as: `sock.AF_INET`, `sock.AF_INET6`, etc. | Optional default `AF_INET`
+- **type:** Sock Type like: `sock.SOCK_STREAM`, `sock.SOCK_DGRAM`, etc. | Optional default `SOCK_STREAM`
 - **proto:** Protocols such as: `sock.IPPROTO_IP`, etc. | Optional Default 0
+- **fileno:** Can be filled with FD socket from external library such as `socket.socket` | Optional default None
 
 
 **Connect to Socket**
@@ -125,15 +126,8 @@ sock.sendall(data, flags)
 - **data:** Can be bytes / http request / payload etc.
 - **flags:** (Optional) | Default 0
 
-**Response**
-- **status:** SUCCESS/WARN/ERROR/TIMEOUT.
-- **message:** Messages adjust to status.
+**Response:** Returns the number of bytes successfully sent.
 
-- **ok:** Return boolean from SUCCESS status. Allows the syntax: if resp.ok:
-- **is_reused:** Returns a Boolean. True=Using the same connection. False=Create a new connection.
-- **rtt_ms:** Returns the Round Trip Time in milliseconds.
-- **checked_type:** Returns the connection status to see if the tls/tcp connection is working. | Debug.
-- **status_tls:** Returns a Boolean. If True=TLS is enabled. False=TLS is disabled.
 
 ```python
 sock.sendto(data, address, flags)
@@ -143,17 +137,15 @@ sock.sendto(data, address, flags)
 - **address:** tuple (host, port).
 - **flags:** Optional Default 0.
 
-**Response**
-- **status:** SUCCESS/WARN/ERROR/TIMEOUT.
-- **message:** Messages adjust to status.
-- **ok:** Return boolean from SUCCESS status. Allows the syntax: if resp.ok:
-- **is_reused:** Returns a Boolean. True=Using the same connection. False=Create a new connection.
-- **rtt_ms:** Returns the Round Trip Time in milliseconds.
+**Response:** Returns the number of bytes successfully sent.
+
 
 ```python
 sock.sendfile(file)
 ```
 - **file:** Files in the form of video.mp4, foto.jpg, etc.
+
+**Response:** Returns the number of bytes successfully sent.
 
 
 **Viewing the buffer**
