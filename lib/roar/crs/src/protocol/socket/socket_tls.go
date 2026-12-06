@@ -52,11 +52,11 @@ func performTLSHandshake(ctx context.Context, conn net.Conn, addr string, req pa
 func handleUpgradeTLS(ctx *ExecutionContext) packet.ResponsePacket {
 	if ctls.IsUTLSConn(ctx.Conn) {
 		ctx.SaveSession(ctx.Conn)
-		return packet.ResponsePacket{Status: "WARN", Message: "Connection is already TLS"}
+		return packet.ResponsePacket{Status: "S-WARN", Message: "Connection is already TLS"}
 	}
 
 	if ctx.RawFD == -1 {
-    	return packet.ResponsePacket{Status: "S-WARN", Message: "No raw socket (FD) found for upgrade tls."}
+    	return packet.ResponsePacket{Status: "S-VALERR", Message: "No raw socket (FD) found for upgrade tls."}
 	}
 
 	file := os.NewFile(uintptr(ctx.RawFD), fmt.Sprintf("socket_tls_%d", ctx.RawFD))
