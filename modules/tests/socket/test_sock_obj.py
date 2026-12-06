@@ -1,5 +1,3 @@
-import time
-
 metadata = {
     "Name": "Testing TCP Socket",
     "Description": """
