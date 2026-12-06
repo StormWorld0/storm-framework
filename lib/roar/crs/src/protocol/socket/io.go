@@ -28,10 +28,10 @@ func ReleaseBuffer(bufPtr *[]byte) {
 
 // --- READ/WRITE net.conn ---
 
-func ExecuteWrite(conn net.Conn, data string, timeout time.Duration) error {
+func ExecuteWrite(conn net.Conn, data string, timeout time.Duration) (int, error) {
 	dataDec, err := base64.StdEncoding.DecodeString(data)
 	if err != nil {
-		return fmt.Errorf("base64 decode failed: %w", err)
+		return 0, fmt.Errorf("base64 decode failed: %w", err)
 	}
 
 	if timeout > 0 {
@@ -39,8 +39,8 @@ func ExecuteWrite(conn net.Conn, data string, timeout time.Duration) error {
 	    defer conn.SetWriteDeadline(time.Time{})
 	}
 	
-	_, err = conn.Write(dataDec)
-	return err
+	n, err = conn.Write(dataDec)
+	return n, err
 }
 
 func ExecuteRead(conn net.Conn, readSize int, timeout time.Duration) ([]byte, int, *[]byte, error) {
