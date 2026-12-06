@@ -27,7 +27,7 @@ func handleFileno(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 	
 	if intFD == -1 {
-		return packet.ResponsePacket{Status: "S-WARN", Message: "No raw socket (FD) found. Call 'socket' first."}
+		return packet.ResponsePacket{Status: "S-VALERR", Message: "No raw socket (FD) found. Call 'socket' first."}
     }
     
     name := fmt.Sprintf("@socket_fd_%s", ctx.Req.MsgID)
@@ -46,7 +46,7 @@ func handleFileno(ctx *ExecutionContext) packet.ResponsePacket {
 
 func handleFilenoClt(ctx *ExecutionContext) packet.ResponsePacket {
     if ctx.CFD == -1 {
-		return packet.ResponsePacket{Status: "S-WARN", Message: "No client socket (FD) found. Call 'accept' first."}
+		return packet.ResponsePacket{Status: "S-VALERR", Message: "No client socket (FD) found. Call 'accept' first."}
     }
     
     name := fmt.Sprintf("@client_fd_%s", ctx.Req.MsgID)
@@ -63,7 +63,7 @@ func handleFilenoClt(ctx *ExecutionContext) packet.ResponsePacket {
 
 func handleSetBlocking(ctx *ExecutionContext) packet.ResponsePacket {
 	if ctx.RawFD == -1 {
-		return packet.ResponsePacket{Status: "S-WARN", Message: "No client socket (FD) found. Call 'accept' first."}
+		return packet.ResponsePacket{Status: "S-VALERR", Message: "No client socket (FD) found. Call 'accept' first."}
 	}
 	fl, err := unix.FcntlInt(uintptr(ctx.RawFD), unix.F_GETFL, 0)
 	if err != nil {
@@ -106,7 +106,7 @@ func handleGetBlocking(ctx *ExecutionContext) packet.ResponsePacket {
 		}
 	}
 	if sFD == -1 {
-		return packet.ResponsePacket{Status: "S-WARN", Message: "There is no FD available to check blocking status"}
+		return packet.ResponsePacket{Status: "S-VALERR", Message: "There is no FD available to check blocking status"}
 	}
 	
 	fl, err := unix.FcntlInt(uintptr(sFD), unix.F_GETFL, 0)
