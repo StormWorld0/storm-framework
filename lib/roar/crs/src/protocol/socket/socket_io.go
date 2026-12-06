@@ -19,13 +19,16 @@ func handleSendAll(ctx *ExecutionContext) packet.ResponsePacket {
 		n, err := ExecuteSendAll(fd, ctx.Req.Data, ctx.Timeout, flag)
 		if err != nil {
 		    ctx.SaveSession(ctx.RawFD)
-		    // Error timeout (EAGAIN / EWOULDBLOCK)
 		    if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
-		    	return packet.ResponsePacket{
-			    	Status:  "S-TIMEOUT",
-				    Message: "SendAll failed: " + err.Error(),
-				    Data:    ctx.GenerateMetadataFD(fd, 0),
-		    	} 
+				// Error timeout && blocking (EAGAIN / EWOULDBLOCK)
+				if !ctx.StatusNB && ctx.Timeout > 0 {
+		    	    return packet.ResponsePacket{
+			    	    Status:  "S-TIMEOUT",
+				        Message: "SendAll failed: " + err.Error(),
+				        Data:    ctx.GenerateMetadataFD(fd, 0),
+		    	    }
+				}
+				return packet.ResponsePacket{Status: "S-BlockingIO", Message: err.Error()}
 	    	}
 	    	return packet.ResponsePacket{Status: "S-ERROR", Message: "SendAll failed: " + err.Error()}
     	}
@@ -53,13 +56,16 @@ func handleSendFile(ctx *ExecutionContext) packet.ResponsePacket {
 	n, err := ExecuteSendFile(ctx.CFD, ctx.Req.File, ctx.Timeout)
 	if err != nil {
 		ctx.SaveSessionCFD(ctx.CFD)
-		// Error timeout (EAGAIN / EWOULDBLOCK)
 		if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
-		    return packet.ResponsePacket{
-			    Status:  "S-TIMEOUT",
-				Message: "Sendfile failed: " + err.Error(),
-				Data:    ctx.GenerateMetadataFD(ctx.CFD, 0),
-		    } 
+			// Error timeout && blocking (EAGAIN / EWOULDBLOCK)
+			if !ctx.StatusNB && ctx.Timeout > 0 {
+		        return packet.ResponsePacket{
+			        Status:  "S-TIMEOUT",
+				    Message: "Sendfile failed: " + err.Error(),
+				    Data:    ctx.GenerateMetadataFD(ctx.CFD, 0),
+		        }
+			}
+			return packet.ResponsePacket{Status: "S-BlockingIO", Message: err.Error()}
 	    }
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Sendfile failed: " + err.Error()}
 	}
@@ -80,13 +86,16 @@ func handleSend(ctx *ExecutionContext) packet.ResponsePacket {
 		n, err := ExecuteSend(fd, ctx.Req.Data, ctx.Timeout, flag)
 		if err != nil {
 			ctx.SaveSession(ctx.RawFD)
-		    // Error timeout (EAGAIN / EWOULDBLOCK)
 		    if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
-			    return packet.ResponsePacket{
-				    Status:  "S-TIMEOUT",
-				    Message: "Send failed: " + err.Error(),
-				    Data:    ctx.GenerateMetadataFD(fd, 0),
-			    } 
+				// Error timeout && blocking (EAGAIN / EWOULDBLOCK)
+				if !ctx.StatusNB && ctx.Timeout > 0 {
+			        return packet.ResponsePacket{
+				        Status:  "S-TIMEOUT",
+				        Message: "Send failed: " + err.Error(),
+				        Data:    ctx.GenerateMetadataFD(fd, 0),
+			        }
+				}
+				return packet.ResponsePacket{Status: "S-BlockingIO", Message: err.Error()}
 		    }
 			return packet.ResponsePacket{Status: "S-ERROR", Message: "Send failed: " + err.Error()}
 		}
@@ -119,13 +128,16 @@ func handleRecv(ctx *ExecutionContext) packet.ResponsePacket {
 
 		if err != nil {
 			ctx.SaveSession(ctx.RawFD)
-		    // Error timeout (EAGAIN / EWOULDBLOCK)
 		    if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
-			    return packet.ResponsePacket{
-				    Status:  "S-TIMEOUT",
-				    Message: "Recv failed: " + err.Error(),
-				    Data:    ctx.GenerateMetadataFD(fd, 0),
-			    } 
+				// Error timeout && blocking (EAGAIN / EWOULDBLOCK)
+				if !ctx.StatusNB && ctx.Timeout > 0 {
+			        return packet.ResponsePacket{
+				        Status:  "S-TIMEOUT",
+				        Message: "Recv failed: " + err.Error(),
+				        Data:    ctx.GenerateMetadataFD(fd, 0),
+			        }
+				}
+				return packet.ResponsePacket{Status: "S-BlockingIO", Message: err.Error()}
 		    }
 			return packet.ResponsePacket{Status: "S-ERROR", Message: "Recv failed: " + err.Error()}
 		}
@@ -188,13 +200,16 @@ func handleSendTo(ctx *ExecutionContext) packet.ResponsePacket {
 	n, err := ExecuteSendToSyscall6(fd, ctx.Req.Data, sockAddr, ctx.Timeout, flag)
 	if err != nil {
 		ctx.SaveSession(ctx.RawFD)
-		// Error timeout (EAGAIN / EWOULDBLOCK)
 		if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
-			return packet.ResponsePacket{
-				Status:  "S-TIMEOUT",
-				Message: "Sendto failed: " + err.Error(),
-				Data:    ctx.GenerateMetadataFD(fd, 0),
-			} 
+			// Error timeout && blocking (EAGAIN / EWOULDBLOCK)
+			if !ctx.StatusNB && ctx.Timeout > 0 {
+			    return packet.ResponsePacket{
+				    Status:  "S-TIMEOUT",
+				    Message: "Sendto failed: " + err.Error(),
+				    Data:    ctx.GenerateMetadataFD(fd, 0),
+		        }
+			}
+			return packet.ResponsePacket{Status: "S-BlockingIO", Message: err.Error()}
 		}
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Sendto failed: " + err.Error()}
 	}
@@ -225,11 +240,15 @@ func handleRecvFrom(ctx *ExecutionContext) packet.ResponsePacket {
 	if err != nil {
 		ctx.SaveSession(ctx.RawFD)
 		if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
-		    return packet.ResponsePacket{
-			    Status:  "S-TIMEOUT",
-			    Message: "Recvfrom Failed: " + err.Error(),
-			    Data:    ctx.GenerateMetadataFD(fd, 0),
-		    }
+			// Error timeout && blocking (EAGAIN / EWOULDBLOCK)
+			if !ctx.StatusNB && ctx.Timeout > 0 {
+		        return packet.ResponsePacket{
+			        Status:  "S-TIMEOUT",
+			        Message: "Recvfrom Failed: " + err.Error(),
+			        Data:    ctx.GenerateMetadataFD(fd, 0),
+		        }
+			}
+			return packet.ResponsePacket{Status: "S-BlockingIO", Message: err.Error()}
 		}
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Recvfrom failed: " + err.Error()}
 	}
