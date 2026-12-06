@@ -29,8 +29,6 @@ def execute(options, net, log):
             for addr in addrs:
                 resp = sock.getnameinfo(addr)
                 log.prints(f"Getnameinfo > {addr} =>", resp)
-    except KeyboardInterrupt:
-        pass
     except Exception as e:
         log.printe("Error =>", e)
         log.printd("Error", e, level="ERROR")
