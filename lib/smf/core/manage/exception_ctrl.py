@@ -11,17 +11,20 @@ class ExceptionGate:
     __slots__ = ()
 
     EXCEPTION_CLASSES: dict[str, type[Exception]] = {
+        # CRS parent exception
         "GO-PROTO": CRSProtocolError,
         "ALERT": CRSRuntimeError,
         "BROKEN": CRSBrokenError,
         "ERROR": CRSException,
         "TIMEOUT": TimeoutError,
-        "S-ALERT": ConnectionRefusedError,
+        # Exception Socket
+        "S-CRE": ConnectionRefusedError,
         "S-TIMEOUT": TimeoutError,
         "S-ERROR": OSError,
-        "S-WARN": ValueError,
+        "S-WARN": OSError,
         "S-VALERR": ValueError,
         "S-EGEB": BlockingIOError,
+        # Exception HTTP
         "H-TIMEOUT": TimeoutError,
         "H-ERROR": OSError,
     }
