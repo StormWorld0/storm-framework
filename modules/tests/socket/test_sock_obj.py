@@ -1,6 +1,5 @@
 import inspect
 
-
 metadata = {
     "Name": "Testing TCP Socket",
     "Description": """
