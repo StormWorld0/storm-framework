@@ -39,7 +39,7 @@ func ExecuteWrite(conn net.Conn, data string, timeout time.Duration) (int, error
 	    defer conn.SetWriteDeadline(time.Time{})
 	}
 	
-	n, err = conn.Write(dataDec)
+	n, err := conn.Write(dataDec)
 	return n, err
 }
 
