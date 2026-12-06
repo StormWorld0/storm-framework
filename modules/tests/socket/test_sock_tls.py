@@ -111,7 +111,12 @@ def execute(options, net, log):
             log.prints("Status TLS =>", resp.status_tls)
             log.prints()
 
-            tls.sendall(data)
+            resp = tls.sendall(data)
+            if not resp:
+                log.printw("failed to send =>", resp)
+                return
+            log.prints("Number of bytes sent =>", f"{resp} bytes")
+            
             resp = tls.recv(4096)
             if not resp.ok:
                 log.printw("Failed Recv TLS =>", resp.message)
