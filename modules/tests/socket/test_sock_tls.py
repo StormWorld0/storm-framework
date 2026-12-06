@@ -125,7 +125,7 @@ def execute(options, net, log):
             log.prints("Status TLS   =>", resp.status_tls)
             log.prints("Int bytes =>", resp.int_bytes)
             log.prints("Str bytes =>", resp.str_bytes)
-    except sock.Exception as e:
+    except Exception as e:
         log.printe("Error Socket =>", e)
     finally:
         sock.close(sock.fileno())
