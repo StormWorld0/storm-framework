@@ -71,9 +71,9 @@ func handleSetBlocking(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 	var next int
 	if ctx.Req.Flag {
-		next = fl | unix.O_NONBLOCK
-	} else {
 		next = fl &^ unix.O_NONBLOCK
+	} else {
+		next = fl | unix.O_NONBLOCK
 	}
 	if next == fl {
 		ctx.SaveSession(ctx.RawFD)
