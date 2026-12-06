@@ -1,4 +1,4 @@
-import os
+ import os
 import tempfile
 
 from datetime import datetime, timedelta, timezone
@@ -107,8 +107,8 @@ def execute(options, net, log):
             log.prints("DNS Name   =>", resp.tls.dns_name)
             log.prints("Expires    =>", resp.tls.expires)
             log.prints("Cert Chain =>", resp.tls.cert_chain)
-            log.prints("Checked Type =>", resp.checked_type)
-            log.prints("Status TLS   =>", resp.status_tls)
+            log.prints("Check Type =>", resp.check_type)
+            log.prints("Status TLS =>", resp.status_tls)
             log.prints()
 
             resp = tls.sendall(data)
@@ -121,8 +121,8 @@ def execute(options, net, log):
                 log.printw("Failed Recv TLS =>", resp.message)
                 return
 
-            log.prints("Checked Type =>", resp.checked_type)
-            log.prints("Status TLS   =>", resp.status_tls)
+            log.prints("Check Type =>", resp.check_type)
+            log.prints("Status TLS =>", resp.status_tls)
             log.prints("Int bytes =>", resp.int_bytes)
             log.prints("Str bytes =>", resp.str_bytes)
     except Exception as e:
