@@ -33,7 +33,7 @@ func handleSocket(ctx *ExecutionContext) packet.ResponsePacket {
 
 func handleBind(ctx *ExecutionContext) packet.ResponsePacket {
 	if ctx.RawFD == -1 {
-		return packet.ResponsePacket{Status: "S-WARN", Message: "No raw socket (FD) found. Call 'socket' primitive first."}
+		return packet.ResponsePacket{Status: "S-VALERR", Message: "No raw socket (FD) found. Call 'socket' primitive first."}
 	}
 
 	sockAddr, err := resolveSockAddr(ctx.Req)
@@ -52,7 +52,7 @@ func handleBind(ctx *ExecutionContext) packet.ResponsePacket {
 
 func handleListen(ctx *ExecutionContext) packet.ResponsePacket {
 	if ctx.RawFD == -1 {
-		return packet.ResponsePacket{Status: "S-WARN", Message: "No raw socket (FD) found for listen."}
+		return packet.ResponsePacket{Status: "S-VALERR", Message: "No raw socket (FD) found for listen."}
 	}
 
 	backlog := 128
@@ -71,7 +71,7 @@ func handleListen(ctx *ExecutionContext) packet.ResponsePacket {
 
 func handleAccept(ctx *ExecutionContext) packet.ResponsePacket {
 	if ctx.RawFD == -1 {
-		return packet.ResponsePacket{Status: "S-WARN", Message: "No raw socket (FD) found for accept."}
+		return packet.ResponsePacket{Status: "S-VALERR", Message: "No raw socket (FD) found for accept."}
 	}
 
 	nFD, sa, err := unix.Accept(ctx.RawFD)
@@ -95,7 +95,7 @@ func handleAccept(ctx *ExecutionContext) packet.ResponsePacket {
 
 func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 	if ctx.RawFD == -1 {
-		return packet.ResponsePacket{Status: "S-WARN", Message: "No raw socket (FD) found for this session. Call 'socket' primitive first."}
+		return packet.ResponsePacket{Status: "S-VALERR", Message: "No raw socket (FD) found for this session. Call 'socket' primitive first."}
 	}
 
 	ctx.SaveSessionHost(ctx.Req.Host)
@@ -118,10 +118,10 @@ func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 	select {
 	case err := <-errChan:
 		if err != nil {
-			return packet.ResponsePacket{Status: "S-ALERT", Message: "OS Connect failed: " + err.Error()}
+			return packet.ResponsePacket{Status: "S-CRE", Message: "Connect failed: " + err.Error()}
 		}
 	case <-timeoutChan:
-		return packet.ResponsePacket{Status: "S-ERROR", Message: "Connect timeout expired. Socket aborted."}
+		return packet.ResponsePacket{Status: "S-TIMEOUT", Message: "Failed to connect due to timeout"}
 	}
 	
 	ctx.SaveSession(ctx.RawFD)
@@ -174,7 +174,7 @@ func handleCreate(ctx *ExecutionContext) packet.ResponsePacket {
 
 func handleShutdown(ctx *ExecutionContext) packet.ResponsePacket {
 	if ctx.CFD == -1 {
-		return packet.ResponsePacket{Status: "S-WARN", Message: "No raw socket (FD) found for shutdown."}
+		return packet.ResponsePacket{Status: "S-VALERR", Message: "No raw socket (FD) found for shutdown."}
 	}
 
 	how := ParseHow(ctx.Req.How)
