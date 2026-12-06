@@ -121,6 +121,9 @@ func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 			if err == unix.ECONNREFUSED {
 				return packet.ResponsePacket{Status: "S-CRE", Message: "Connection refused: " + err.Error()}
 			}
+			if err == unix.EINPROGRESS {
+				return packet.ResponsePacket{Status: "S-EGEB", Message: "Connection: " + err.Error()}
+			}
 			return packet.ResponsePacket{Status: "S-ERROR", Message: "Connection failed: " + err.Error()}
 		}
 	case <-timeoutChan:
