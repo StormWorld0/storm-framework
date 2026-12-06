@@ -39,12 +39,13 @@ func handleSendAll(ctx *ExecutionContext) packet.ResponsePacket {
 	if ctx.Conn == nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Socket connection has not been created"}
 	}
-	
-	if err := ExecuteWrite(ctx.Conn, ctx.Req.Data, ctx.Timeout); err != nil {
+
+	n, err := ExecuteWrite(ctx.Conn, ctx.Req.Data, ctx.Timeout)
+	if err != nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "SendAll failed: " + err.Error()}
 	}
 	ctx.SaveSession(ctx.Conn)
-    return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadata(0)}
+    return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadata(n)}
 }
 
 
@@ -106,12 +107,13 @@ func handleSend(ctx *ExecutionContext) packet.ResponsePacket {
 	if ctx.Conn == nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Socket connection has not been created"}
 	}
-	
-	if err := ExecuteWrite(ctx.Conn, ctx.Req.Data, ctx.Timeout); err != nil {
+
+	n, err := ExecuteWrite(ctx.Conn, ctx.Req.Data, ctx.Timeout)
+	if err != nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Send failed: " + err.Error()}
 	}
 	ctx.SaveSession(ctx.Conn)
-    return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadata(0)}	
+    return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadata(n)}	
 }
 
 
@@ -215,10 +217,7 @@ func handleSendTo(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 	
 	ctx.SaveSession(ctx.RawFD)
-	return packet.ResponsePacket{
-		Status: "SUCCESS", 
-		Data: ctx.GenerateMetadataFD(fd, n),
-	}
+	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, n)}
 }
 
 
