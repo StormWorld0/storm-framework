@@ -143,7 +143,7 @@ sock.sendto(data, address, flags)
 ```python
 sock.sendfile(file)
 ```
-- **file:** Files in the form of video.mp4, foto.jpg, etc.
+- **file:** Files in the form of video.mp4, foto.jpg, etc. | str.
 
 **Response:** Returns the number of bytes successfully sent.
 
