@@ -27,7 +27,7 @@ class RawHttp:
 
         if json is not None:
             body = json.dumps(json)
-        if body is None:
+        elif body is None:
             body = ""
 
         if not isinstance(headers, dict):
@@ -111,7 +111,7 @@ class RawHttp:
     def options(self, url: str, headers: dict[str, str] | None = None, **kwargs) -> Self:
         return self._set_state("OPTIONS", url, headers=headers, **kwargs)
 
-    def trace(self, url: str, headers: dict[str, str] | None = None**kwargs) -> Self:
+    def trace(self, url: str, headers: dict[str, str] | None = None, **kwargs) -> Self:
         return self._set_state("TRACE", url, headers=headers, **kwargs)
 
     def connect(self, url: str, headers: dict[str, str] | None = None, **kwargs) -> Self:
