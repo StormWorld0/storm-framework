@@ -28,12 +28,19 @@ class SocketIO:
         r = SocketResponse(resp)
         return r.int_bytes
 
-    def sendfile(self, file: str) -> int:
+    def sendfile(
+        self, 
+        file: str,
+        offset: int = 0,
+        count: int | None = None,
+    ) -> int:
         """Sending files"""
         self._ensure_open("sendfile")
         packet = IPCPayloadBuilder.build(
             state=self,
             file=file,
+            offset=offse,
+            count=count,
             mode="sendfile",
         )
 
