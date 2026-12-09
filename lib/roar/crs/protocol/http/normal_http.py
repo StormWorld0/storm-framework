@@ -108,5 +108,5 @@ class HTTPMethod:
     def trace(self, url: str, headers: dict[str, str] | None = None, **kwargs):
         return self._set_state("TRACE", url, headers=headers, **kwargs)
 
-    def connect(self, url: str, headers: ict[str, str] | None = None, **kwargs):
+    def connect(self, url: str, headers: dict[str, str] | None = None, **kwargs):
         return self._set_state("CONNECT", url, headers=headers, **kwargs)
