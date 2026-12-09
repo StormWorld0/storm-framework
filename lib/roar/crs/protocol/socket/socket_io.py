@@ -39,7 +39,7 @@ class SocketIO:
         packet = IPCPayloadBuilder.build(
             state=self,
             file=file,
-            offset=offse,
+            offset=offset,
             count=count,
             mode="sendfile",
         )
