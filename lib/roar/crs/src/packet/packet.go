@@ -59,6 +59,8 @@ type RequestPacket struct {
 	BackLog       int               `json:"backlog,omitempty"`   // Contains free integer numbers
 	File          string            `json:"file,omitempty"`      // Files in the form of video.mp4, foto.jpg, etc.
 	Flag          bool              `json:"flag,omitempty"`      // Accepts boolean True/False.
+	Offset        int               `json:"offset,omitempty"`    // Starting from the smallest number
+	Count         int               `json:"count,omitempty"`     // Calculating size with numbers
 	
 	// Custom TLS family
 	TLSKey        string            `json:"tls-key,omitempty"`   // TLSKey = Can path can raw pem
