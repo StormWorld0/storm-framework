@@ -29,7 +29,7 @@ class SocketIO:
         return r.int_bytes
 
     def sendfile(
-        self, 
+        self,
         file: str,
         offset: int = 0,
         count: int | None = None,
