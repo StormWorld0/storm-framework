@@ -1,4 +1,4 @@
-from typing import Dict, Any, Optional, Union
+from typing import Any
 
 
 class HTTPMethod:
@@ -59,7 +59,9 @@ class HTTPMethod:
         json: dict[str, Any] | None = None,
         **kwargs,
     ):
-        return self._set_state("POST", url, body=body, json=json, headers=headers, **kwargs)
+        return self._set_state(
+            "POST", url, body=body, json=json, headers=headers, **kwargs
+        )
 
     def put(
         self,
@@ -69,7 +71,9 @@ class HTTPMethod:
         json: dict[str, Any] | None = None,
         **kwargs,
     ):
-        return self._set_state("PUT", url, body=body, json=json, headers=headers, **kwargs)
+        return self._set_state(
+            "PUT", url, body=body, json=json, headers=headers, **kwargs
+        )
 
     def patch(
         self,
@@ -79,7 +83,9 @@ class HTTPMethod:
         json: dict[str, Any] | None = None,
         **kwargs,
     ):
-        return self._set_state("PATCH", url, body=body, json=json, headers=headers, **kwargs)
+        return self._set_state(
+            "PATCH", url, body=body, json=json, headers=headers, **kwargs
+        )
 
     def delete(
         self,
@@ -89,13 +95,15 @@ class HTTPMethod:
         json: dict[str, Any] | None = None,
         **kwargs,
     ):
-        return self._set_state("DELETE", url, body=body, json=json, headers=headers, **kwargs)
+        return self._set_state(
+            "DELETE", url, body=body, json=json, headers=headers, **kwargs
+        )
 
     def head(self, url: str, headers: dict[str, str] | None = None, **kwargs):
         return self._set_state("HEAD", url, headers=headers, **kwargs)
 
     def options(self, url: str, headers: dict[str, str] | None = None, **kwargs):
-        return self._set_state("OPTIONS", url,  headers=headers, **kwargs)
+        return self._set_state("OPTIONS", url, headers=headers, **kwargs)
 
     def trace(self, url: str, headers: dict[str, str] | None = None, **kwargs):
         return self._set_state("TRACE", url, headers=headers, **kwargs)
