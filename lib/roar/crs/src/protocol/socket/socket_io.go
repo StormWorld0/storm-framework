@@ -50,7 +50,7 @@ func handleSendAll(ctx *ExecutionContext) packet.ResponsePacket {
 
 
 func handleSendFile(ctx *ExecutionContext) packet.ResponsePacket {
-	ofd = ctx.RawFD
+	ofd := ctx.RawFD
 	if ctx.CFD != -1 {
 		ofd = ctx.CFD
 	}
@@ -58,8 +58,12 @@ func handleSendFile(ctx *ExecutionContext) packet.ResponsePacket {
 	if ofd == -1 {
 		return packet.ResponsePacket{Status: "S-VALERR", Message: "No socket (FD) found for sendfile."}
 	}
+	file := ctx.Req.File
+	offset := ctx.Req.Offset
+	count := ctx.Req.Count
+	time := ctx.Timeout
 
-	n, err := ExecuteSendFile(ofd, ctx.Req.File, ctx.Timeout)
+	n, err := ExecuteSendFile(ofd, file, int64(offset), int64(count), time)
 	if err != nil {
 		ctx.SaveSession(ctx.RawFD)
 		if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
