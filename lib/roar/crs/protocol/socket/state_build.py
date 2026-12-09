@@ -13,10 +13,8 @@ class SocketState:
     def __init__(self, *args, **kwargs):
         self.host = None
         self.port = None
-        self.serv = None
         self.timeout = None
 
-        self.buffer = 0
         self.keepalive = True
         self.mode = "socket"
         self.infotls = False
@@ -27,20 +25,7 @@ class SocketState:
         self.type = None
         self.proto = None
 
-        # SOL_* and SO_* and value and MSG_*
-        self.level = None
-        self.name = None
-        self.value = 0
-        self.flags = None
-        self.how = None
-
-        # IPv6 by getnameinfo
-        self.flowinfo = 0
-        self.scopeid = 0
-
         # Used by listen
-        self.backlog = 0
-        self.file = ""
         self.cfd = -1  # Set default
 
         # CRS session isolation
@@ -51,9 +36,6 @@ class SocketState:
         # TLS Security Status
         self.is_tls = False
         self.verify = False
-        self.cert = ""
-        self.key = ""
-        self.ca = ""
 
         # Cache File Descriptor. Set default -1
         self._sock_fd = -1
@@ -121,21 +103,20 @@ class IPCPayloadBuilder:
             "mode": mode if mode is not None else state.mode,
             "host": host if host is not None else state.host,
             "port": port if port is not None else state.port,
-            "service": serv if serv is not None else state.serv,
-            "data": data_str,
+            "timeout": timeout if timeout is not None else state.timeout,
             "addr-fam": addr_fam if addr_fam is not None else state.family,
             "stype": stype if stype is not None else state.type,
             "sproto": sproto if sproto is not None else state.proto,
+            "service": serv,
+            "data": data_str,
             "opt-level": level,
             "opt-name": name,
-            "opt-value": value if value is not None else state.value,
-            "flags": flags if flags is not None else state.flags,
-            "how": how if how is not None else state.how,
-            "backlog": backlog if backlog is not None else state.backlog,
-            "file": file if file is not None else state.file,
-            "timeout": timeout if timeout is not None else state.timeout,
-            "buffer": buffer if buffer is not None else state.buffer,
-            "client-fd": cfd if cfd is not None else state.cfd,
+            "opt-value": value,
+            "flags": flags,
+            "how": how,
+            "backlog": backlog,
+            "file": file,
+            "buffer": buffer,
             "session_id": state.sessid,
             "keep-alive": state.keepalive,
             "close-session": (
@@ -147,7 +128,10 @@ class IPCPayloadBuilder:
             "tls-cert": cert,
             "tls-key": key,
             "tls-ca": ca,
-            "flowinfo": flowinfo if flowinfo is not None else state.flowinfo,
-            "scope_id": scopeid if scopeid is not None else state.scopeid,
+            "flowinfo": flowinfo,
+            "scope_id": scopeid,
+            "offset": offset,
+            "count": count,
             "uds-path": fileno,
+            "client-fd": cfd if cfd is not None else state.cfd,
         }
