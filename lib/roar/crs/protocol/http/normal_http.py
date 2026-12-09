@@ -2,23 +2,26 @@ from typing import Dict, Any, Optional, Union
 
 
 class HTTPMethod:
-    """"""
+    """Collection of normal http function methods"""
 
     def _set_state(
         self,
         method: str,
         url: str,
-        body: Optional[Union[str, bytes, Dict[str, Any]]] = None,
-        headers: Optional[Dict[str, str]] = None,
+        body: str | bytes | dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
         **kwargs,
     ):
         """
-        Internal dispatcher untuk memvalidasi dan memperbarui HTTPState secara terpusat.
+        Internal dispatcher to validate and update centrally.
         """
         if headers is None:
             headers = {}
 
-        if body is None:
+        if json is not None:
+            body = json.dumps(json)
+        elif body is None:
             body = ""
 
         if not isinstance(headers, dict):
@@ -45,53 +48,57 @@ class HTTPMethod:
     # HTTP Method Interfaces
     # ------------------------------------------------------------------
 
-    def get(self, url: str, headers: Optional[Dict[str, str]] = None, **kwargs):
-        return self._set_state("GET", url, body=None, headers=headers, **kwargs)
+    def get(self, url: str, headers: dict[str, str] | None = None, **kwargs):
+        return self._set_state("GET", url, headers=headers, **kwargs)
 
     def post(
         self,
         url: str,
-        headers: Optional[Dict[str, str]] = None,
-        body: Optional[Union[str, bytes, Dict[str, Any]]] = None,
+        headers: dict[str, str] | None = None,
+        body: str | bytes | dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
         **kwargs,
     ):
-        return self._set_state("POST", url, body=body, headers=headers, **kwargs)
+        return self._set_state("POST", url, body=body, json=json, headers=headers, **kwargs)
 
     def put(
         self,
         url: str,
-        headers: Optional[Dict[str, str]] = None,
-        body: Optional[Union[str, bytes, Dict[str, Any]]] = None,
+        headers: dict[str, str] | None = None,
+        body: str | bytes | dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
         **kwargs,
     ):
-        return self._set_state("PUT", url, body=body, headers=headers, **kwargs)
+        return self._set_state("PUT", url, body=body, json=json, headers=headers, **kwargs)
 
     def patch(
         self,
         url: str,
-        headers: Optional[Dict[str, str]] = None,
-        body: Optional[Union[str, bytes, Dict[str, Any]]] = None,
+        headers: dict[str, str] | None = None,
+        body: str | bytes | dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
         **kwargs,
     ):
-        return self._set_state("PATCH", url, body=body, headers=headers, **kwargs)
+        return self._set_state("PATCH", url, body=body, json=json, headers=headers, **kwargs)
 
     def delete(
         self,
         url: str,
-        headers: Optional[Dict[str, str]] = None,
-        body: Optional[Union[str, bytes, Dict[str, Any]]] = None,
+        headers: dict[str, str] | None = None,
+        body: str | bytes | dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
         **kwargs,
     ):
-        return self._set_state("DELETE", url, body=body, headers=headers, **kwargs)
+        return self._set_state("DELETE", url, body=body, json=json, headers=headers, **kwargs)
 
-    def head(self, url: str, headers: Optional[Dict[str, str]] = None, **kwargs):
-        return self._set_state("HEAD", url, body=None, headers=headers, **kwargs)
+    def head(self, url: str, headers: dict[str, str] | None = None, **kwargs):
+        return self._set_state("HEAD", url, headers=headers, **kwargs)
 
-    def options(self, url: str, headers: Optional[Dict[str, str]] = None, **kwargs):
-        return self._set_state("OPTIONS", url, body=None, headers=headers, **kwargs)
+    def options(self, url: str, headers: dict[str, str] | None = None, **kwargs):
+        return self._set_state("OPTIONS", url,  headers=headers, **kwargs)
 
-    def trace(self, url: str, headers: Optional[Dict[str, str]] = None, **kwargs):
-        return self._set_state("TRACE", url, body=None, headers=headers, **kwargs)
+    def trace(self, url: str, headers: dict[str, str] | None = None, **kwargs):
+        return self._set_state("TRACE", url, headers=headers, **kwargs)
 
-    def connect(self, url: str, headers: Optional[Dict[str, str]] = None, **kwargs):
-        return self._set_state("CONNECT", url, body=None, headers=headers, **kwargs)
+    def connect(self, url: str, headers: ict[str, str] | None = None, **kwargs):
+        return self._set_state("CONNECT", url, headers=headers, **kwargs)
