@@ -141,9 +141,11 @@ sock.sendto(data, address, flags)
 
 
 ```python
-sock.sendfile(file)
+sock.sendfile(file, offset, count)
 ```
-- **file:** Files in the form of video.mp4, foto.jpg, etc. | str.
+- **file:** Files in the form of video.mp4, foto.jpg, etc. | str
+- **offset:** Sending from bytes to lowest. | Default: 0
+- **count:** Maximum size of bytes to be sent. | Default: None
 
 **Response:** Returns the number of bytes successfully sent.
 
