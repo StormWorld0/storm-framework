@@ -1,5 +1,4 @@
-import json
-from typing import TYPE_CHECKING, Self, Dict, Any, Optional, Union
+from typing import Self, Any
 
 
 class RawHttp:
@@ -55,9 +54,7 @@ class RawHttp:
     # HTTP Method Interfaces
     # ------------------------------------------------------------------
 
-    def get(
-        self, url: str, headers: dict[str, str] | None = None, **kwargs
-    ) -> Self:
+    def get(self, url: str, headers: dict[str, str] | None = None, **kwargs) -> Self:
         return self._set_state("GET", url, headers=headers, **kwargs)
 
     def post(
@@ -68,7 +65,9 @@ class RawHttp:
         json: dict[str, Any] | None = None,
         **kwargs,
     ) -> Self:
-        return self._set_state("POST", url, body=body, json=json, headers=headers, **kwargs)
+        return self._set_state(
+            "POST", url, body=body, json=json, headers=headers, **kwargs
+        )
 
     def put(
         self,
@@ -78,7 +77,9 @@ class RawHttp:
         json: dict[str, Any] | None = None,
         **kwargs,
     ) -> Self:
-        return self._set_state("PUT", url, body=body, json=json, headers=headers, **kwargs)
+        return self._set_state(
+            "PUT", url, body=body, json=json, headers=headers, **kwargs
+        )
 
     def patch(
         self,
@@ -88,7 +89,9 @@ class RawHttp:
         json: dict[str, Any] | None = None,
         **kwargs,
     ) -> Self:
-        return self._set_state("PATCH", url, body=body, json=json, headers=headers, **kwargs)
+        return self._set_state(
+            "PATCH", url, body=body, json=json, headers=headers, **kwargs
+        )
 
     def delete(
         self,
@@ -98,24 +101,18 @@ class RawHttp:
         json: dict[str, Any] | None = None,
         **kwargs,
     ) -> Self:
-        return self._set_state("DELETE", url, body=body, json=json, headers=headers, **kwargs)
+        return self._set_state(
+            "DELETE", url, body=body, json=json, headers=headers, **kwargs
+        )
 
-    def head(
-        self, url: str, headers: dict[str, str] | None = None, **kwargs
-    ) -> Self:
+    def head(self, url: str, headers: dict[str, str] | None = None, **kwargs) -> Self:
         return self._set_state("HEAD", url, headers=headers, **kwargs)
 
-    def options(
-        self, url: str, headers: dict[str, str] | None = None, **kwargs
-    ) -> Self:
+    def options(self, url: str, headers: dict[str, str] | None = None, **kwargs) -> Self:
         return self._set_state("OPTIONS", url, headers=headers, **kwargs)
 
-    def trace(
-        self, url: str, headers: dict[str, str] | None = None **kwargs
-    ) -> Self:
+    def trace(self, url: str, headers: dict[str, str] | None = None**kwargs) -> Self:
         return self._set_state("TRACE", url, headers=headers, **kwargs)
 
-    def connect(
-        self, url: str, headers: dict[str, str] | None = None, **kwargs
-    ) -> Self:
+    def connect(self, url: str, headers: dict[str, str] | None = None, **kwargs) -> Self:
         return self._set_state("CONNECT", url, headers=headers, **kwargs)
