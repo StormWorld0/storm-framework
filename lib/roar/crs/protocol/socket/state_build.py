@@ -88,6 +88,8 @@ class IPCPayloadBuilder:
         timeout: float | None = None,
         cfd: int | None = None,
         mode: str | None = None,
+        offset: int | None = None,
+        count: int | None = None,
         fileno: str | None = None,
         close_session: bool | None = None,
     ) -> dict:
