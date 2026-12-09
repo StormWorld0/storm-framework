@@ -1,32 +1,33 @@
-from typing import TYPE_CHECKING, Dict, Any, Optional, Union
-
-if TYPE_CHECKING:
-    from .state_build import HTTPState
+import json
+from typing import TYPE_CHECKING, Self, Dict, Any, Optional, Union
 
 
 class RawHttp:
     """
-    Sub-module RawHttp untuk membangun state HTTP request (Fluent Interface).
-    Setiap method HTTP akan memperbarui `self.state` dan mengembalikan instance `HTTPState` (HTTPR).
+    RawHttp sub-module to build HTTP request state (Fluent Interface).
+    Each HTTP method will update `self.state` and return an instance of `HTTPState` (HTTPR).
     """
 
-    def __init__(self, state: "HTTPState"):
+    def __init__(self, state: object):
         self.state = state
 
     def _set_state(
         self,
         method: str,
         url: str,
-        body: Optional[Union[str, bytes, Dict[str, Any]]] = None,
-        headers: Optional[Dict[str, str]] = None,
+        body: str | bytes | dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
         **kwargs,
-    ) -> "HTTPState":
+    ) -> Self:
         """
-        Internal dispatcher untuk memvalidasi dan memperbarui HTTPState secara terpusat.
+        Internal dispatcher to validate and update centrally.
         """
         if headers is None:
             headers = {}
 
+        if json is not None:
+            body = json.dumps(json)
         if body is None:
             body = ""
 
@@ -55,62 +56,66 @@ class RawHttp:
     # ------------------------------------------------------------------
 
     def get(
-        self, url: str, headers: Optional[Dict[str, str]] = None, **kwargs
-    ) -> "HTTPState":
-        return self._set_state("GET", url, body=None, headers=headers, **kwargs)
+        self, url: str, headers: dict[str, str] | None = None, **kwargs
+    ) -> Self:
+        return self._set_state("GET", url, headers=headers, **kwargs)
 
     def post(
         self,
         url: str,
-        headers: Optional[Dict[str, str]] = None,
-        body: Optional[Union[str, bytes, Dict[str, Any]]] = None,
+        headers: dict[str, str] | None = None,
+        body: str | bytes | dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
         **kwargs,
-    ) -> "HTTPState":
-        return self._set_state("POST", url, body=body, headers=headers, **kwargs)
+    ) -> Self:
+        return self._set_state("POST", url, body=body, json=json, headers=headers, **kwargs)
 
     def put(
         self,
         url: str,
-        headers: Optional[Dict[str, str]] = None,
-        body: Optional[Union[str, bytes, Dict[str, Any]]] = None,
+        headers: dict[str, str] | None = None,
+        body: str | bytes | dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
         **kwargs,
-    ) -> "HTTPState":
-        return self._set_state("PUT", url, body=body, headers=headers, **kwargs)
+    ) -> Self:
+        return self._set_state("PUT", url, body=body, json=json, headers=headers, **kwargs)
 
     def patch(
         self,
         url: str,
-        headers: Optional[Dict[str, str]] = None,
-        body: Optional[Union[str, bytes, Dict[str, Any]]] = None,
+        headers: dict[str, str] | None = None,
+        body: str | bytes | dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
         **kwargs,
-    ) -> "HTTPState":
-        return self._set_state("PATCH", url, body=body, headers=headers, **kwargs)
+    ) -> Self:
+        return self._set_state("PATCH", url, body=body, json=json, headers=headers, **kwargs)
 
     def delete(
         self,
         url: str,
-        headers: Optional[Dict[str, str]] = None,
-        body: Optional[Union[str, bytes, Dict[str, Any]]] = None,
+        headers: dict[str, str] | None = None,
+        body: str | bytes | dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
         **kwargs,
-    ) -> "HTTPState":
-        return self._set_state("DELETE", url, body=body, headers=headers, **kwargs)
+    ) -> Self:
+        return self._set_state("DELETE", url, body=body, json=json, headers=headers, **kwargs)
 
     def head(
-        self, url: str, headers: Optional[Dict[str, str]] = None, **kwargs
-    ) -> "HTTPState":
-        return self._set_state("HEAD", url, body=None, headers=headers, **kwargs)
+        self, url: str, headers: dict[str, str] | None = None, **kwargs
+    ) -> Self:
+        return self._set_state("HEAD", url, headers=headers, **kwargs)
 
     def options(
-        self, url: str, headers: Optional[Dict[str, str]] = None, **kwargs
-    ) -> "HTTPState":
-        return self._set_state("OPTIONS", url, body=None, headers=headers, **kwargs)
+        self, url: str, headers: dict[str, str] | None = None, **kwargs
+    ) -> Self:
+        return self._set_state("OPTIONS", url, headers=headers, **kwargs)
 
     def trace(
-        self, url: str, headers: Optional[Dict[str, str]] = None, **kwargs
-    ) -> "HTTPState":
-        return self._set_state("TRACE", url, body=None, headers=headers, **kwargs)
+        self, url: str, headers: dict[str, str] | None = None **kwargs
+    ) -> Self:
+        return self._set_state("TRACE", url, headers=headers, **kwargs)
 
     def connect(
-        self, url: str, headers: Optional[Dict[str, str]] = None, **kwargs
-    ) -> "HTTPState":
-        return self._set_state("CONNECT", url, body=None, headers=headers, **kwargs)
+        self, url: str, headers: dict[str, str] | None = None, **kwargs
+    ) -> Self:
+        return self._set_state("CONNECT", url, headers=headers, **kwargs)
