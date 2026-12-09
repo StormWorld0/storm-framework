@@ -2,6 +2,7 @@
 # -- License SMF
 # -- Author zxelzy
 import smf
+from typing import Self
 from lib.smf.ingest import push_to_queue
 from .state_build import HTTPState, IPCPayloadBuilder
 from .normal_http import HTTPMethod
@@ -21,8 +22,7 @@ class HTTPClient(HTTPState, HTTPMethod):
         redirect: bool | None = None,
         verify: bool | None = None,
         tls: bool | None = None,
-        **kwargs,
-    ):
+    ) -> Self:
         """Saving Options values with strict type checking"""
         bool_opts = {"redirect": redirect, "verify": verify, "tls": tls}
         for k, v in bool_opts.items():
@@ -34,6 +34,8 @@ class HTTPClient(HTTPState, HTTPMethod):
                 setattr(self, f"_{k}", v)
 
         if retry is not None:
+            if isinstance(retry, bool):
+                raise TypeError("Retry only accepts int not boolean")
             if not isinstance(retry, int):
                 raise TypeError(
                     f"Option 'retry' must be an integer, got {type(retry).__name__}"
@@ -61,7 +63,7 @@ class HTTPClient(HTTPState, HTTPMethod):
 
         return self
 
-    def timeout(self, value: int | float, **kwargs):
+    def timeout(self, value: int | float) -> Self:
         """Timeout value settings (Coerces int to float safely)"""
         if value <= 0:
             raise ValueError(f"Timeout must be greater than {value}")
@@ -76,7 +78,7 @@ class HTTPClient(HTTPState, HTTPMethod):
         if not getattr(self, "_method", None):
             raise ValueError("Cannot execute request: HTTP Method is not set")
 
-    def run(self, **kwargs) -> HTTPResponse:
+    def run(self) -> HTTPResponse:
         """Running HTTP Requests with Pre-flight Guard"""
         self._validate_state()
         packet = IPCPayloadBuilder.build(state=self)
