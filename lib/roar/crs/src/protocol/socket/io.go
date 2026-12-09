@@ -175,7 +175,7 @@ func ExecuteSendFile(outfd int, file string, offset int64, count int64, timeout 
 			return 0, fmt.Errorf("offset + count overflow")
 		}
 		if offset+count < fEnd {
-			fend = offset + count
+			fEnd = offset + count
 		}
 	}
 
