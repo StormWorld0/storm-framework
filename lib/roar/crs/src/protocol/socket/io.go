@@ -6,6 +6,7 @@ import (
 	"net"
 	"sync"
 	"time"
+	"math"
 	"unsafe"
 	"runtime"
 	"encoding/base64"
@@ -137,7 +138,7 @@ func ExecuteSendAll(fd int, data string, timeout time.Duration, flags int) (int,
 	return n, nil
 }
 
-func ExecuteSendFile(outfd int, file string, timeout time.Duration) (int, error) {
+func ExecuteSendFile(outfd int, file string, offset int64, count int64, timeout time.Duration) (int, error) {
 	if file == "" {
 		return 0, nil
 	}
@@ -164,20 +165,35 @@ func ExecuteSendFile(outfd int, file string, timeout time.Duration) (int, error)
 		}()
 	}
 
-	var offset int64 = 0
+	if offset < 0 || offset >= fSize || count == 0 {
+    	return 0, nil
+    }
+
+	fEnd := fSize
+	if count > 0 {
+		if offset > math.MaxInt64-count {
+			return 0, fmt.Errorf("offset + count overflow")
+		}
+		if offset+count < fEnd {
+			fend = offset + count
+		}
+	}
+
+	const maxChunk int64 = 1024 * 1024 * 1024 // 1GiB Max
 	var total int = 0
-	for offset < fSize {
-		remaining := fSize - offset
-		count := int(remaining)
+	for offset < fEnd {
+		remaining := fEnd - offset
+		chunk := remaining
+		if chunk > maxChunk {
+			chunk = maxChunk
+		}
 		
-		if count > 256*1024 { count = 256*1024 } // Max Chunk 256kb
-		
-	    n1, e1 := unix.Sendfile(outfd, int(f.Fd()), &offset, count)
-		if e1 != nil {
-			if e1 == unix.EINTR {
+	    n1, e0 := unix.Sendfile(outfd, int(f.Fd()), &offset, int(chunk))
+		if e0 != nil {
+			if e0 == unix.EINTR {
 				continue
 			}
-			return 0, e1
+			return 0, e0
 		}
 		if n1 <= 0 {
 			break
