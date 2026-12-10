@@ -16,7 +16,7 @@ func handleSendAll(ctx *ExecutionContext) packet.ResponsePacket {
 	
 	if fd != -1 {
 		flag := ParseFlags(ctx.Req.Flags)
-		n, err := ExecuteSendAll(fd, ctx.Req.Data, ctx.Timeout, flag)
+		n, err := ExecuteSendAllSyscall6(fd, ctx.Req.Data, ctx.Timeout, flag)
 		if err != nil {
 		    ctx.SaveSession(ctx.RawFD)
 		    if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
@@ -58,6 +58,7 @@ func handleSendFile(ctx *ExecutionContext) packet.ResponsePacket {
 	if ofd == -1 {
 		return packet.ResponsePacket{Status: "S-VALERR", Message: "No socket (FD) found for sendfile."}
 	}
+	
 	file := ctx.Req.File
 	offset := ctx.Req.Offset
 	count := ctx.Req.Count
@@ -92,7 +93,7 @@ func handleSend(ctx *ExecutionContext) packet.ResponsePacket {
 	
 	if fd != -1 {
 		flag := ParseFlags(ctx.Req.Flags)
-		n, err := ExecuteSend(fd, ctx.Req.Data, ctx.Timeout, flag)
+		n, err := ExecuteSendSyscall6(fd, ctx.Req.Data, ctx.Timeout, flag)
 		if err != nil {
 			ctx.SaveSession(ctx.RawFD)
 		    if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
