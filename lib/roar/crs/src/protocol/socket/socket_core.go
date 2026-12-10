@@ -18,7 +18,7 @@ func handleSocket(ctx *ExecutionContext) packet.ResponsePacket {
 	    if err != nil {
 		    return packet.ResponsePacket{Status: "S-ERROR", Message: "Failed to create socket: " + err.Error()}
 	    }
-		_ := setFDCloExec(fd)
+		_ = setFDCloExec(fd)
 		ctx.SaveSession(fd)
 		return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, 0)}
 	}
@@ -27,7 +27,7 @@ func handleSocket(ctx *ExecutionContext) packet.ResponsePacket {
 	if fd == -1 {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Failed to retrieve FD from UDS"}
 	}
-	_ := setFDCloExec(fd)
+	_ = setFDCloExec(fd)
 	ctx.SaveSession(fd)
 	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, 0)}
 }
@@ -84,7 +84,7 @@ func handleAccept(ctx *ExecutionContext) packet.ResponsePacket {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Accept failed: " + err.Error()}
 	}
 
-	_ := setFDCloExec(nFD)
+	_ = setFDCloExec(nFD)
 	ctx.SaveSessionCFD(nFD)
 	return packet.ResponsePacket{
 		Status: "SUCCESS", 
@@ -176,7 +176,7 @@ func handleCreate(ctx *ExecutionContext) packet.ResponsePacket {
 		unix.Close(fd)
 		return packet.ResponsePacket{Status: "S-TIMEOUT", Message: "Failed to connect due to timeout"}
 	}
-	_ := setFDCloExec(fd)
+	_ = setFDCloExec(fd)
 	ctx.SaveSession(fd)
 	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, 0)}
 }
