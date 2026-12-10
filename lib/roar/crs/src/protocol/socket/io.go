@@ -165,7 +165,7 @@ func ExecuteSendFile(outfd int, file string, offset int64, count int64, timeout 
 		}()
 	}
 
-	if offset < 0 || offset >= fSize || count == 0 {
+	if offset < 0 || offset >= fSize || count < 0 {
     	return 0, nil
     }
 
@@ -182,8 +182,7 @@ func ExecuteSendFile(outfd int, file string, offset int64, count int64, timeout 
 	const maxChunk int64 = 1024 * 1024 * 1024 // 1GiB Max
 	var total int = 0
 	for offset < fEnd {
-		remaining := fEnd - offset
-		chunk := remaining
+		chunk := fEnd - offset
 		if chunk > maxChunk {
 			chunk = maxChunk
 		}
@@ -194,9 +193,6 @@ func ExecuteSendFile(outfd int, file string, offset int64, count int64, timeout 
 				continue
 			}
 			return 0, e0
-		}
-		if n1 <= 0 {
-			break
 		}
 		total += int(n1)
 	}
