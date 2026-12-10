@@ -114,7 +114,7 @@ func parseRfAddr(raw *unix.RawSockaddrAny, addrLen uint32) (unix.Sockaddr, error
 }
 
 
-
+// Retrieving FD via Unix Domain Socket
 func udsToFD(udsPath *string) int {
 	if !strings.HasPrefix(*udsPath, "@") {
 		return -1
@@ -178,6 +178,17 @@ func udsToFD(udsPath *string) int {
 	return -1
 }
 
+// Set CLOEXEC on FD so that it is automatically closed when there is an exec process
+func setFDCloeExec(fd int) (error) {
+	flags, err := unix.FcntlInt(uintptr(fd), unix.F_GETFD, 0)
+	if err == nil {
+		_, _ = unix.FcntlInt(uintptr(fd), unix.F_SETFD, flags|unix.FD_CLOEXEC)
+		return nil
+	}
+	return err
+}
+
+// Check FD status Blocking or Nonblocking
 func checkStatusFD(fd int) (bool, error) {
 	if fd < 0 {
 		return false, unix.EBADF
