@@ -33,6 +33,4 @@ def __getattr__(name):
     try:
         return _CONSTANTS[name]
     except KeyError:
-        raise AttributeError(
-            f"{__name__!r} has no attribute {name!r}"
-        ) from None
+        raise AttributeError(f"{__name__!r} has no attribute {name!r}") from None
