@@ -330,7 +330,7 @@ sock.getaddrinfo(address, service, family, type, proto, flags)
 - **family:** Address Family such as: `sock.AF_INET`, `sock.AF_INET6`, etc.
 - **type:** Sock Type like: `sock.SOCK_STREAM`, `sock.SOCK_DGRAM`, etc.
 - **proto:** Protocols such as: `sock.IPPROTO_IP`, etc. | Default 0
-- **flags:** MSG_* such as: `sock.MSG_OOB`, `sock.MSG_MORE`, etc. | Optional Default 0.
+- **flags:** AI_* such as: `sock.AI_PASSIVE`, `sock.AI_CANONNAME`, etc. | Optional Default 0.
 
 **Response**: This function can return IPv4 with the format: `list[tuple[int, int, int, str, tuple[str, int]]]` or IPv6 with the format: `list[tuple[int, int, int, str, tuple[str, int, int, int]]]` and the order is family, socktype, protocol, cannonname, sockaddr.
 
