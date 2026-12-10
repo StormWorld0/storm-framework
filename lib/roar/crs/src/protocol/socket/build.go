@@ -100,11 +100,8 @@ func BuildUdsPath(ifd int, name string) (string, error) {
 		return "", fmt.Errorf("failed to continue, detected uds not @")
 	}
 
-	// Abstract namespace di Linux diawali byte '\x00' (bukan karakter '@').
+	// Abstract namespaces in Linux start with the byte '\x00' (not the '@' character).
 	abstractName := "\x00" + strings.TrimPrefix(name, "@")
-	if len(abstractName) > 108 {
-		return "", fmt.Errorf("abstract UDS path too long: %d", len(abstractName))
-	}
 
 	fd, err := unix.Socket(unix.AF_UNIX, unix.SOCK_STREAM|unix.SOCK_CLOEXEC, 0)
 	if err != nil {
@@ -181,6 +178,7 @@ func BuildUdsPath(ifd int, name string) (string, error) {
 	}()
 	return name, nil
 }
+
 // helper to convert unix.Sockaddr to IP:Port string
 func formatSockaddr(sa unix.Sockaddr) string {
 	switch v := sa.(type) {
