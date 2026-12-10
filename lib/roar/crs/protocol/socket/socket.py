@@ -2,7 +2,6 @@
 # -- License SMF
 # -- Author zxelzy
 
-from .helper.constants import *
 
 from .state_build import SocketState
 from .constants import ConstantsMix
