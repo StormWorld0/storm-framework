@@ -18,7 +18,7 @@ func handleSocket(ctx *ExecutionContext) packet.ResponsePacket {
 	    if err != nil {
 		    return packet.ResponsePacket{Status: "S-ERROR", Message: "Failed to create socket: " + err.Error()}
 	    }
-		_ := setFDCloeExec(fd)
+		_ := setFDCloExec(fd)
 		ctx.SaveSession(fd)
 		return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, 0)}
 	}
