@@ -14,13 +14,20 @@ class SocketCore:
 
     def socket(
         self,
-        family: int = 2,
-        type: int = 1,
-        proto: int = 0,
+        family: int | None= None,
+        type: int | None = None,
+        proto: int | None = None,
         fileno: int | None = None,
     ) -> Self:
         """Open Socket"""
         self._ensure_open("socket")
+        if family is None:
+            family = self.AF_INET
+        if type is None:
+            type = self.SOCK_STREAM
+        if proto is None:
+            proto = 0
+            
         self.family = family
         self.type = type
         self.proto = proto
@@ -105,10 +112,14 @@ class SocketCore:
     ) -> Self:
         """Creating a TCP Stream connection"""
         self._ensure_open("create")
-        self.family = 2  # Keep default AF_INET
-        self.type = 1  # Keep default SOCK_STREAM
-        self.proto = 0  # Keep default Kernel
+        self.family = self.AF_INET
+        self.type = self.SOCK_STREAM
+        self.proto = 0
         host, port, _, _ = parse_addr(address)
+        if isinstance(timeout, bool):
+            raise TypeError("timeout does not support boolean")
+        if not isinstance(timeout, (int, float)):
+            raise TypeError("timeout only supports int or float")
 
         packet = IPCPayloadBuilder.build(
             state=self,
