@@ -162,7 +162,7 @@ class SocketCore:
 
         Note: Once called, it cannot be called again.
         If you previously used `close()` and the Python FD
-        is still active, close it manually with `closefd(fileno)`.
+        is still active, close it manually with `closefd()`.
         """
         self._ensure_open("close")
 
