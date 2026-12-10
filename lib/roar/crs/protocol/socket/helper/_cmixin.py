@@ -27,7 +27,7 @@ _CONSTANTS = {
     for name, value in vars(_socket).items()
     if (name.startswith(_SOCK_PREFIXED) and isinstance(value, int))
 }
-
+__all__ = list(_CONSTANTS)
 
 def __getattr__(name):
     try:
