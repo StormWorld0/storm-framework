@@ -92,48 +92,95 @@ func DerefString[T any](ptr *T, defaultValue string) string {
 
 
 // Build UDS Path File-Decriptor
-func BuildUdsPath(fd int, name string) (string, error) {
-	// Avoiding verb string format bugs
-	udsPath := name
-	realPath := strings.Replace(udsPath, "@", "\x00", 1)
-
-	addr, err := net.ResolveUnixAddr("unix", realPath)
-	if err != nil {
-		return "", fmt.Errorf("failed to resolve UDS address: %w", err)
+func BuildUdsPath(ifd int, name string) (string, error) {
+	if ifd < 0 {
+		return "", fmt.Errorf("invalid file descriptor: %d", ifd)
+	}
+	if !strings.HasPrefix(name, "@") {
+		return "", fmt.Errorf("failed to continue, detected uds not @")
 	}
 
-	// Initialize Listen synchronously in the main function.
-	// Clients are guaranteed not to experience a 'connection refused' when the path is returned.
-	l, err := net.ListenUnix("unix", addr)
+	// Abstract namespace di Linux diawali byte '\x00' (bukan karakter '@').
+	abstractName := "\x00" + strings.TrimPrefix(name, "@")
+	if len(abstractName) > 108 {
+		return "", fmt.Errorf("abstract UDS path too long: %d", len(abstractName))
+	}
+
+	fd, err := unix.Socket(unix.AF_UNIX, unix.SOCK_STREAM|unix.SOCK_CLOEXEC, 0)
 	if err != nil {
+		return "", err
+	}
+	if err := unix.SetNonblock(fd, true); err != nil {
+		_ = unix.Close(fd)
+		return "", err
+	}
+
+	addr := &unix.SockaddrUnix{Name: abstractName}
+	if err := unix.Bind(fd, addr); err != nil {
+		_ = unix.Close(fd)
+		return "", fmt.Errorf("failed to bind on UDS: %w", err)
+	}
+	if err := unix.Listen(fd, 1); err != nil {
+		_ = unix.Close(fd)
 		return "", fmt.Errorf("failed to listen on UDS: %w", err)
 	}
 
-	// The process of receiving and syscalling to the background
 	go func() {
-		defer l.Close()
-		
-		l.SetDeadline(time.Now().Add(3 * time.Second))
-		unxConn, err := l.AcceptUnix()
-		if err != nil {
-			return 
-		}
-		defer unxConn.Close()
+		defer unix.Close(fd)
 
-		rawConn, err := unxConn.SyscallConn()
-		if err != nil {
-			return 
+		deadline := time.Now().Add(3 * time.Second)
+		pollFDs := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}}
+
+		var cfd int
+		for {
+			remMs := int(time.Until(deadline).Milliseconds())
+			if remMs <= 0 {
+				return
+			}
+			n, pollErr := unix.Poll(pollFDs, remMs)
+			if pollErr == unix.EINTR {
+				continue
+			}
+			if pollErr != nil || n == 0 {
+				return
+			}
+
+			cfd, _, err = unix.Accept(fd)
+			if err == unix.EAGAIN || err == unix.EWOULDBLOCK || err == unix.EINTR {
+				continue
+			}
+			if err != nil {
+				return
+			}
+			break
+		}
+		defer unix.Close(cfd)
+
+		rem := time.Until(deadline)
+		if rem <= 0 {
+			rem = time.Second
+		}
+		tv := unix.NsecToTimeval(rem.Nanoseconds())
+		_ = unix.SetsockoptTimeval(cfd, unix.SOL_SOCKET, unix.SO_RCVTIMEO, &tv)
+
+		rights := unix.UnixRights(ifd)
+		if err := unix.Sendmsg(cfd, []byte("F"), rights, nil, 0); err != nil {
+			return
 		}
 
-		_ = rawConn.Control(func(sysFd uintptr) {
-			rights := unix.UnixRights(fd)
-			unix.Sendmsg(int(sysFd), []byte("F"), rights, nil, 0)
-		})
+		buf := make([]byte, 1)
+		for {
+			n, readErr := unix.Read(cfd, buf)
+			if readErr == unix.EINTR {
+				continue
+			}
+			if n >= 0 || readErr != nil {
+				return
+			}
+		}
 	}()
-
-	return udsPath, nil
+	return name, nil
 }
-
 // helper to convert unix.Sockaddr to IP:Port string
 func formatSockaddr(sa unix.Sockaddr) string {
 	switch v := sa.(type) {
