@@ -28,6 +28,7 @@ _CONSTANTS = {
     if (name.startswith(_SOCK_PREFIXED) and isinstance(value, int))
 }
 
+
 def __getattr__(self, name):
     try:
         return self._CONSTANTS[name]
