@@ -45,6 +45,8 @@ def real_fd(uds_path: str) -> int:
             flags = fcntl.fcntl(local_fd, fcntl.F_GETFD)
             fcntl.fcntl(local_fd, fcntl.F_SETFD, flags | fcntl.FD_CLOEXEC)
 
+            # Notify Go that the FD has been received.
+            sock.shutdown(socket.SHUT_WR)
             return local_fd
     except (OSError, struct.error):
         return -1
