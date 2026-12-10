@@ -29,6 +29,7 @@ _CONSTANTS = {
 }
 __all__ = list(_CONSTANTS)
 
+
 def __getattr__(name):
     try:
         return _CONSTANTS[name]
