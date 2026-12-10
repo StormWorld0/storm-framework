@@ -1,7 +1,6 @@
 import smf
 import uuid
 import base64
-from apps.utility.colors import CC
 
 
 class SocketState:
@@ -33,12 +32,11 @@ class SocketState:
 
         if all(x is not None for x in (family, type)):
             self.socket(family, type, proto, fileno)
-        
+
         self.family = family
         self.type = type
         self.proto = proto
 
-    
     def _ensure_open(self, operation: str):
         """Prevents execution of operations on closed sessions."""
         if self._is_closed:
