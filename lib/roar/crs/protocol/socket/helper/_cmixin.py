@@ -29,10 +29,10 @@ _CONSTANTS = {
 }
 
 
-def __getattr__(self, name):
+def __getattr__(name):
     try:
-        return self._CONSTANTS[name]
+        return _CONSTANTS[name]
     except KeyError:
         raise AttributeError(
-            f"{type(self).__name__!s} has no attribute {name!r}"
+            f"{__name__!r} has no attribute {name!r}"
         ) from None
