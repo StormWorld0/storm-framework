@@ -108,13 +108,12 @@ def is_this_docker() -> bool:
 def is_docker() -> bool:
     def get_mac_address_ioctl(ifname: str) -> str:
         try:
-            from lib.roar.crs.net_api import Socket
+            from lib.roar.crs import socket
         except ImportError:
             smf.printd("Error import net_api socket", level="WARN")
             return ""
 
-        sock = Socket()
-        sock.socket(sock.AF_INET, sock.SOCK_DGRAM)
+        sock = socket.Socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
             info = fcntl.ioctl(
                 sock.fileno(), 0x8927, struct.pack("256s", bytes(ifname, "utf-8")[:15])
