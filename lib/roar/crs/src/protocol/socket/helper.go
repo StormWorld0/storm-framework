@@ -179,7 +179,7 @@ func udsToFD(udsPath *string) int {
 }
 
 // Set CLOEXEC on FD so that it is automatically closed when there is an exec process
-func setFDCloeExec(fd int) (error) {
+func setFDCloExec(fd int) (error) {
 	flags, err := unix.FcntlInt(uintptr(fd), unix.F_GETFD, 0)
 	if err == nil {
 		_, _ = unix.FcntlInt(uintptr(fd), unix.F_SETFD, flags|unix.FD_CLOEXEC)
