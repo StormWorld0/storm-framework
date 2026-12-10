@@ -26,7 +26,6 @@ class SocketCore:
         self.proto = proto
         uds = None
         if fileno is not None:
-            self._sock_fd = fileno
             uds = build_uds(fileno)
 
         packet = IPCPayloadBuilder.build(
