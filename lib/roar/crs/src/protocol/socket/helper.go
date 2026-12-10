@@ -159,6 +159,7 @@ func udsToFD(udsPath *string) int {
 		if msg.Header.Level != unix.SOL_SOCKET || msg.Header.Type != unix.SCM_RIGHTS {
 			continue
 		}
+		
 		fds, err := unix.ParseUnixRights(&msg)
 		if err != nil || len(fds) == 0 {
 			return -1
@@ -167,10 +168,7 @@ func udsToFD(udsPath *string) int {
 			_ = unix.Close(extra)
 		}
 		iFD := fds[0]
-		flags, err := unix.FcntlInt(uintptr(iFD), unix.F_GETFD, 0)
-		if err == nil {
-			_, _ = unix.FcntlInt(uintptr(iFD), unix.F_SETFD, flags|unix.FD_CLOEXEC)
-		}
+		
 		// Signals for Python🐉
 		_ = unix.Shutdown(fd, unix.SHUT_WR)
 		return iFD
