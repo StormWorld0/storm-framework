@@ -2,7 +2,7 @@
 # -- License SMF
 # -- Author zxelzy
 
-from .helper._cmixin import * # noqa
+from .helper._cmixin import *  # noqa
 
 from .state_build import SocketState
 from .constants import ConstantsMix
