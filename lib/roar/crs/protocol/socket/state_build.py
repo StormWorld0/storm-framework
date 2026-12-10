@@ -10,7 +10,7 @@ class SocketState:
     Stores connection properties and validates socket lifecycle.
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, family=None, type=None, proto=None, fileno=None):
         self.host = None
         self.port = None
         self.timeout = None
@@ -19,32 +19,26 @@ class SocketState:
         self.mode = "socket"
         self.infotls = False
         self.flag = True
-
-        # AF_* and SOCK_* and IPPROTO_*
-        self.family = None
-        self.type = None
-        self.proto = None
-
         # Used by listen
         self.cfd = -1  # Set default
-
         # CRS session isolation
         self.sessid = f"smf_sess_{uuid.uuid4().hex[:12]}"
         self._is_closed = False
         self.close_session = False
-
         # TLS Security Status
         self.is_tls = False
         self.verify = False
-
         # Cache File Descriptor. Set default -1
         self._sock_fd = -1
 
-        if kwargs:
-            smf.printf(
-                f"[!] {CC.YELLOW}Unrecognized parameters dropped =>{CC.RESET}", kwargs
-            )
+        if all(x is not None for x in (family, type)):
+            self.socket(family, type, proto, fileno)
+        
+        self.family = family
+        self.type = type
+        self.proto = proto
 
+    
     def _ensure_open(self, operation: str):
         """Prevents execution of operations on closed sessions."""
         if self._is_closed:
