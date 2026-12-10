@@ -18,6 +18,7 @@ func handleSocket(ctx *ExecutionContext) packet.ResponsePacket {
 	    if err != nil {
 		    return packet.ResponsePacket{Status: "S-ERROR", Message: "Failed to create socket: " + err.Error()}
 	    }
+		_ := setFDCloeExec(fd)
 		ctx.SaveSession(fd)
 		return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, 0)}
 	}
@@ -26,6 +27,7 @@ func handleSocket(ctx *ExecutionContext) packet.ResponsePacket {
 	if fd == -1 {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Failed to retrieve FD from UDS"}
 	}
+	_ := setFDCloExec(fd)
 	ctx.SaveSession(fd)
 	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, 0)}
 }
@@ -82,6 +84,7 @@ func handleAccept(ctx *ExecutionContext) packet.ResponsePacket {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Accept failed: " + err.Error()}
 	}
 
+	_ := setFDCloExec(nFD)
 	ctx.SaveSessionCFD(nFD)
 	return packet.ResponsePacket{
 		Status: "SUCCESS", 
@@ -139,14 +142,12 @@ func handleCreate(ctx *ExecutionContext) packet.ResponsePacket {
 	if ctx.Req.SessionID == "" {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "SessionID is required for connect"}
 	}
-	
 	ctx.SaveSessionHost(ctx.Req.Host)
 	
 	sockAddr, err := resolveSockAddr(ctx.Req)
 	if err != nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: err.Error()}
 	}
-
 	fd, err := unix.Socket(unix.AF_INET, unix.SOCK_STREAM, 0)
 	if err != nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Failed to create socket: " + err.Error()}
@@ -175,7 +176,7 @@ func handleCreate(ctx *ExecutionContext) packet.ResponsePacket {
 		unix.Close(fd)
 		return packet.ResponsePacket{Status: "S-TIMEOUT", Message: "Failed to connect due to timeout"}
 	}
-
+	_ := setFDCloExec(fd)
 	ctx.SaveSession(fd)
 	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, 0)}
 }
