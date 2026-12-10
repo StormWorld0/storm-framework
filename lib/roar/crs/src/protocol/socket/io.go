@@ -71,7 +71,7 @@ func ExecuteRead(conn net.Conn, readSize int, timeout time.Duration) ([]byte, in
 
 // --- READ/WRITE RawFD ---
 
-func ExecuteSend(fd int, data string, timeout time.Duration, flags int) (int, error) {
+func ExecuteSendSyscall6(fd int, data string, timeout time.Duration, flags int) (int, error) {
 	buf, err := base64.StdEncoding.DecodeString(data)
 	if err != nil {
 		return 0, fmt.Errorf("base64 decode failed: %w", err)
@@ -103,7 +103,7 @@ func ExecuteSend(fd int, data string, timeout time.Duration, flags int) (int, er
 	return int(r1), nil
 }
 
-func ExecuteSendAll(fd int, data string, timeout time.Duration, flags int) (int, error) {
+func ExecuteSendAllSyscall6(fd int, data string, timeout time.Duration, flags int) (int, error) {
 	buf, err := base64.StdEncoding.DecodeString(data)
 	if err != nil {
 		return 0, fmt.Errorf("base64 decode failed: %w", err)
