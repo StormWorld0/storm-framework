@@ -14,7 +14,7 @@ class SocketCore:
 
     def socket(
         self,
-        family: int | None= None,
+        family: int | None = None,
         type: int | None = None,
         proto: int | None = None,
         fileno: int | None = None,
@@ -27,7 +27,7 @@ class SocketCore:
             type = self.SOCK_STREAM
         if proto is None:
             proto = 0
-            
+
         self.family = family
         self.type = type
         self.proto = proto
