@@ -30,7 +30,7 @@ class SocketState:
         # Cache File Descriptor. Set default -1
         self._sock_fd = -1
 
-        if all(x is not None for x in (family, type)):
+        if all(x is not None for x in (family, type)) or fileno is not None:
             self.socket(family, type, proto, fileno)
 
         self.family = family
