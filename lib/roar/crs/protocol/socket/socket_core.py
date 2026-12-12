@@ -205,7 +205,7 @@ class SocketCore:
         if fileobj is not None:
             if isinstance(fileobj, type(self)):
                 fileobj.closefd()
-            if isinstance(fileobj, int)
+            if isinstance(fileobj, int):
                 closepy(fileobj)
 
         packet = IPCPayloadBuilder.build(state=self, mode="close", close_session=True)
