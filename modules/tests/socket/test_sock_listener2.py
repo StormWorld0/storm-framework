@@ -1,5 +1,6 @@
 import time
 import threading
+from lib.proto import socket
 
 metadata = {
     "Name": "Testing Listener Socket",
@@ -20,12 +21,11 @@ RECV_BUFFER_SIZE = 1024
 PONG_PAYLOAD = b"SERVER_TEST_PONG"
 
 
-def _setup_listener(net, log):
-    sock = net.Socket()
-    sock.socket(sock.AF_INET, sock.SOCK_STREAM)
+def _setup_listener(log):
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     log.printi("Server RawFD  =>", sock.fileno())
 
-    sock.setsockopt(sock.SOL_SOCKET, sock.SO_REUSEADDR, 1)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     sock.bind(("127.0.0.1", 0))
 
     host, port = sock.getsockname()
@@ -64,8 +64,7 @@ def _accept_concurrent(sock, count=2, timeout=PING_PONG_TIMEOUT):
 def _connect_clients(net, host, port, count, log):
     clients = []
     for idx in range(count):
-        sock = net.Socket()
-        sock.socket(sock.AF_INET, sock.SOCK_STREAM)
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         log.prints(f"Socket ClientFD ({idx + 1}) =>", sock.fileno())
 
         sock.connect((host, port))
@@ -78,20 +77,18 @@ def _connect_clients(net, host, port, count, log):
 def _run_ping_pong(clt_sock, conn, ping_msg, pong_msg, idx, log):
     clt_sock.send(ping_msg)
     data = conn.recv(RECV_BUFFER_SIZE)
-    raw_in = getattr(data, "raw_bytes", None)
-    log.prints(f"Server Received ({idx}) =>", raw_in)
+    log.prints(f"Server Received ({idx}) =>", data)
 
-    if raw_in != ping_msg:
-        log.printw(f"Unexpected payload ({idx}) =>", raw_in)
+    if data != ping_msg:
+        log.printw(f"Unexpected payload ({idx}) =>", data)
         return False
 
     conn.send(pong_msg)
     reply = clt_sock.recv(RECV_BUFFER_SIZE)
-    raw_out = getattr(reply, "raw_bytes", None)
-    log.prints(f"Client ({idx}) Received  =>", raw_out)
+    log.prints(f"Client ({idx}) Received  =>", reply)
 
-    if raw_out != pong_msg:
-        log.printw(f"Unexpected reply ({idx}) =>", raw_out)
+    if reply != pong_msg:
+        log.printw(f"Unexpected reply ({idx}) =>", reply)
         return False
     return True
 
@@ -115,7 +112,7 @@ def execute(options, log, net):
     accepted_conns = []
 
     try:
-        sock, host, port, ok = _setup_listener(net, log)
+        sock, host, port, ok = _setup_listener(log)
         if not ok:
             return
 
@@ -130,7 +127,7 @@ def execute(options, log, net):
         acceptor_thread.start()
         time.sleep(0.1)
 
-        connected = _connect_clients(net, host, port, worker_count, log)
+        connected = _connect_clients(host, port, worker_count, log)
         if connected is None:
             return
         client_socks = connected
