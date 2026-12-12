@@ -1,25 +1,5 @@
 import _socket
-
-_SOCK_PREFIXED = (
-    "AF_",
-    "PF_",
-    "SOCK_",
-    "IPPROTO_",
-    "IPPORT_",
-    "INADDR_",
-    "SOL_",
-    "SO_",
-    "TCP_",
-    "UDP_",
-    "IP_",
-    "IPV6_",
-    "MSG_",
-    "SHUT_",
-    "SOMAXCONN",
-    "AI_",
-    "EAI_",
-    "NI_",
-)
+from .helper._cmixin import _SOCK_PREFIXED
 
 
 class ConstantsMix:
