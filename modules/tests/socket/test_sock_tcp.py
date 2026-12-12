@@ -18,7 +18,7 @@ def execute(options, net, log):
 
     sock = net.Socket()
     try:
-        sock.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.socket(sock.AF_INET, sock.SOCK_STREAM)
         log.printi("Socket created =>", sock.fileno())
 
         sock.connect((host, port))
