@@ -55,7 +55,7 @@ def _make_ssl_context(cert_path: str, key_path: str) -> ssl.SSLContext:
     return ctx
 
 
-def execute(options, net, log):
+def execute(options, log, net):
     host = options.get("HOST")
     port = options.get("PORT")
 
