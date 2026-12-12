@@ -1,3 +1,6 @@
+import selectors
+from lib.proto import socket
+
 metadata = {
     "Name": "Testing TCP Socket",
     "Description": """
@@ -12,17 +15,14 @@ Testing Socket TCP Nonblock
 REQUIRED_OPTIONS = {"HOST": "", "PORT": ""}
 
 
-def execute(options, log, net):
+def execute(options, log):
     host = options.get("HOST")
     port = options.get("PORT")
 
-    sock = net.Socket()
     try:
-        sock.socket(sock.AF_INET, sock.SOCK_STREAM)
-        log.printi("Socket created =>", sock.fileno())
-
-        sock.setblocking(False)
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sock.connect((host, port))
+        
         log.printi("IP Local  =>", sock.getsockname())
         log.printi("IP Server =>", sock.getpeername())
 
@@ -33,18 +33,34 @@ def execute(options, log, net):
             f"\r\n"
         )
 
-        res = sock.send(data)
-        if not res:
-            log.printw("Send failed =>", res)
-            return
+        sel = selectors.DefaultSelector()
+        sock.setblocking(False)
+        sel.register(sock, selectors.EVENT_WRITE, data=data)
 
-        result = sock.recv(1024)
-        if result.ok:
-            log.prints("Int response    =>", result.int_bytes)
-            log.prints("Hex response    =>", result.hex_bytes)
-            log.prints("Raw response    =>", result.raw_bytes)
-            log.prints("Str response    =>", result.str_bytes)
+        while True:
+            events = sel.select(timeout=2.0)
+            if not events:
+                raise TimeoutError("Timed out waiting for socket event")
+
+            for key, mask in events:
+                s = key.fileobj
+                if mask & selectors.EVENT_WRITE:
+                    res = s.sendall(key.data)
+                    if res == 0:
+                        log.printw("Send failed =>", res)
+                        return
+                    sel.modify(s, selectors.EVENT_READ)
+
+                if mask & selectors.EVENT_READ:
+                    chunk = s.recv(1024)
+                    sel.unregister(s)
+                    log.prints("Received =>", chunk)
+                    break
+            else:
+                continue
+            break
     except Exception as e:
         log.printw("Socket testing failed =>", e)
     finally:
-        sock.close(sock.fileno())
+        sel.close()
+        sock.close(sock)
