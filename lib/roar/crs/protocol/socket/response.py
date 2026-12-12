@@ -169,25 +169,25 @@ class SocketResponse:
         return self.str_bytes
 
     def __len__(self):
-        return len(self.raw_bytes)
+        return self.int_bytes
 
     def __radd__(self, other):
-        if isinstance(other, bytes):
+        if isinstance(other, (bytes, bytearray, memoryview)):
             return other + self.raw_bytes
         return NotImplemented
 
     def __add__(self, other):
-        if isinstance(other, bytes):
+        if isinstance(other, (bytes, bytearray, memoryview)):
             return self.raw_bytes + other
         return NotImplemented
 
     def __eq__(self, other):
-        if isinstance(other, bytes):
+        if isinstance(other, (bytes, bytearray, memoryview)):
             return self.raw_bytes == other
         return NotImplemented
 
     def __ne__(self, other):
-        if isinstance(other, bytes):
+        if isinstance(other, (bytes, bytearray, memoryview)):
             return self.raw_bytes != other
         return NotImplemented
 
