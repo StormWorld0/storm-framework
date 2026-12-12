@@ -10,12 +10,12 @@ from .state_build import IPCPayloadBuilder
 class DNSResolver:
     """OOP namespace for DNS operations"""
 
+    @staticmethod
     def tcp(
-        self,
         domain: str,
         type: str = "A",
         timeout: int | float = 2.0,
-    ):
+    ) -> DNSResponse:
         """TCP Protocol"""
         if isinstance(timeout, bool):
             raise TypeError("timeout does not support Boolean")
@@ -29,12 +29,12 @@ class DNSResolver:
         )
         return DNSResponse(CRS.send(packet))
 
+    @staticmethod
     def udp(
-        self,
         domain: str,
         type: str = "A",
         timeout: int | float = 2.0,
-    ):
+    ) -> DNSResponse:
         """UDP Protocol"""
         if isinstance(timeout, bool):
             raise TypeError("timeout does not support Boolean")
