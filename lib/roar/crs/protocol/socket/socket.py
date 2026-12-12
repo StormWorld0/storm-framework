@@ -42,5 +42,55 @@ class Socket(
         return f"<Socket host='{self.host}:{self.port}' proto='{tls_state}' sessid='{self.sessid}' closed={self._is_closed}>"
 
 
+# alt class for calling socket.socket()
 class socket(Socket):
     pass
+
+
+def create_connection(
+    address: tuple[str, int],
+    timeout: float | int | None = None
+) -> socket:
+    """
+    TCP Stream socket connection creation
+
+    This function is outside the socket class as a mechanism
+    high level assistance or implementation to simplify
+    TCP Stream connection creation process.
+    """
+    sock = socket()
+    sock.create_connection(address, timeout)
+    return sock
+
+def getaddrinfo(
+    address: str,
+    service: str,
+    family: int | None = None,
+    type: int | None = None,
+    proto: int | None = None,
+    flags: int | None = None,
+) -> list[tuple]:
+    """
+    Get IP address and Port information
+
+    This function can return 5 elements in `list[tuple]`
+    that is: family, socktype, protocol, canonname, sockaddr.
+    sockaddr in the form of tuple ip, port, flowinfo, scope_id depends
+    ipv4 or ipv6.
+    """
+    sock = socket()
+    return sock.getaddrinfo(address, service, family, type, proto, flags)
+
+def getnameinfo(
+    address: tuple[str, int, int, int],
+    flags: int | None = None,
+) -> tuple[str, str]:
+    """
+    Get Hostname and service from (ip, port) or 
+    (ip, port, flowinfo, scope_id)
+
+    This function can return `tuple[str, str]`
+    """
+    sock = socket()
+    return sock.getnameinfo(address, flags)
+    
