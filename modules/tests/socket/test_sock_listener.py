@@ -14,7 +14,7 @@ Testing Socket Listener
 }
 
 
-def execute(options, net, log):
+def execute(options, log, net):
     srv_sock = net.Socket()
     clt_sock = None
     conn = None
