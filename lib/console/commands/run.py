@@ -67,9 +67,9 @@ def execute(args, ctx):
         ]
 
         if len(valid_params) == 3:
-            execute(options, _net, _logger)
+            execute(options, _logger, _net)
         elif len(valid_params) == 2:
-            execute(options, _net)
+            execute(options, _logger)
         elif len(valid_params) == 1:
             execute(options)
         else:
