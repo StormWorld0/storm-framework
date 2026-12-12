@@ -13,10 +13,9 @@ Loop available socket object names
 }
 
 
-def execute(options, net, log):
+def execute(options, log, net):
     obj = net.Socket()
     for name, method in inspect.getmembers(obj, callable):
         if name.startswith("_"):
             continue
-
         log.prints(name)
