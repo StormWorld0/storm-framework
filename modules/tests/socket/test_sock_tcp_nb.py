@@ -22,7 +22,7 @@ def execute(options, log):
     try:
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sock.connect((host, port))
-        
+
         log.printi("IP Local  =>", sock.getsockname())
         log.printi("IP Server =>", sock.getpeername())
 
