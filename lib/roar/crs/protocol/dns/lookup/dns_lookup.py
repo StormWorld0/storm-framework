@@ -22,7 +22,6 @@ class DNSResolver:
         if not isinstance(timeout, (int, float)):
             raise TypeError("timeout only supports Int and Float")
         packet = IPCPayloadBuilder.build(
-            state=self,
             domain=domain,
             type=type,
             timeout=timeout,
@@ -42,7 +41,6 @@ class DNSResolver:
         if not isinstance(timeout, (int, float)):
             raise TypeError("timeout only supports Int and Float")
         packet = IPCPayloadBuilder.build(
-            state=self,
             domain=domain,
             type=type,
             timeout=timeout,
@@ -55,8 +53,3 @@ class DNSResolver:
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         return self
-
-    def __repr__(self):
-        return (
-            f"<DNSL Domain='{self.domains}' Proto='{self.protocol}' Type='{self.types}'>"
-        )
