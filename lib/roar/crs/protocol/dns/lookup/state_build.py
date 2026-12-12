@@ -2,47 +2,22 @@
 # -- License SMF
 # -- Author zxelzy
 
-import smf
-from apps.utility.colors import CC
-
-
-class DNState:
-    """Manajemen Konfigurasi & State Sesi."""
-
-    def __init__(
-        self,
-        domain: str = "example.com",
-        type: str = "A",
-        proto: str = "udp",
-        timeout: float = 2.0,
-        **kwargs,
-    ):
-        self.domains = domain
-        self.types = type
-        self.protocol = proto
-        self._timeout = timeout
-
-        if kwargs:
-            smf.printf(
-                f"[!] {CC.YELLOW}Unrecognized parameters dropped =>{CC.RESET}", kwargs
-            )
-
-    def _reset(self):
-        """Reset state instance ini kembali ke default murni DNState"""
-        super().__init__()
-        return self
-
-
 class IPCPayloadBuilder:
     """Data Marshalling & Data Transformation."""
 
     @staticmethod
-    def build(state: DNState) -> dict:
+    def build(
+        state: DNState,
+        domain: str | None = None,
+        type: str | None = None,
+        protocol: str | None = None,
+        timeout: int | float | None = None,
+    ) -> dict:
         return {
             "primitive": "DNS",
             "mode": "DNSLookup",
-            "domain": state.domains,
-            "type": state.types,
-            "protocol": state.protocol,
-            "timeout": state._timeout,
+            "domain": domain,
+            "type": type,
+            "protocol": protocol,
+            "timeout": timeout,
         }
