@@ -13,7 +13,6 @@ import (
 	"syscall"
 	"os/signal"
 	"encoding/json"
-	"github.com/StormWorld0/storm-framework/lib/roar/crs/src/utils"
 	"github.com/StormWorld0/storm-framework/lib/roar/crs/src/packet"
 	"github.com/StormWorld0/storm-framework/lib/roar/crs/src/protocol"
 )
@@ -29,16 +28,12 @@ func main() {
 		<-sigChan
 		cancel() // Cancel all worker contexts if the OS sends SIGTERM
 		os.Stdin.Close() // Close stdin
-		utils.Stop() // Stopping ratelimiter
 	}()
 	
 	crs := bufio.NewScanner(os.Stdin)
 	const maxCapacity = 10 * 1024 * 1024 // Max 10MB per JSON line
 	buf := make([]byte, 64*1024)
 	crs.Buffer(buf, maxCapacity)
-	
-	// Global ratelimiter initialization
-	utils.InitRateLimiterManager(ctx)
 
 	var wgWorkers sync.WaitGroup
 
@@ -82,10 +77,6 @@ func main() {
 		// FAN-OUT WORKER GOROUTINE
 		go func(r packet.RequestPacket) {
 			defer wgWorkers.Done()
-
-			// Initialize Ratelimit Set
-			utils.SetPrimitiveRate(r.Primitive, r.RateLimit)
-			utils.Take(r.Primitive) // Take ratelimit token
 
 			var res packet.ResponsePacket
 			handler, ok := protocol.Handlers[r.Primitive]
