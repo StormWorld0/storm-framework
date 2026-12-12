@@ -1,3 +1,5 @@
+from lib.proto import socket
+
 metadata = {
     "Name": "Testing TCP Socket",
     "Description": """
@@ -12,13 +14,11 @@ Testing Socket
 REQUIRED_OPTIONS = {"HOST": "", "PORT": ""}
 
 
-def execute(options, net, log):
+def execute(options, log):
     host = options.get("HOST")
     port = options.get("PORT")
-
-    sock = net.Socket()
     try:
-        sock.socket(sock.AF_INET, sock.SOCK_STREAM)
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         log.printi("Socket created =>", sock.fileno())
 
         sock.connect((host, port))
