@@ -34,6 +34,7 @@ class SocketCore:
         uds = None
         if fileno is not None:
             uds = build_uds(fileno)
+            self._sock_fd = fileno
 
         packet = IPCPayloadBuilder.build(
             state=self,
