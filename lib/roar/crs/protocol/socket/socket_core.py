@@ -171,7 +171,7 @@ class SocketCore:
         CRS.send(packet)
         return None
 
-    def close(self, fileno: int | None = None) -> None:
+    def close(self, fileno: int | object | None = None) -> None:
         """
         Disconnecting
 
@@ -201,8 +201,11 @@ class SocketCore:
             except OSError:
                 return None
 
-        if fileno is not None:
-            closefd(fileno)
+        fileobj = fileno
+        if fileobj is not None:
+            if isinstance(fileobj, type(self)):
+                fileobj.closefd()
+            closefd(fileobj)
 
         packet = IPCPayloadBuilder.build(state=self, mode="close", close_session=True)
         self._is_closed = True
