@@ -15,7 +15,7 @@ from .socket_tls import SocketTLS
 from .socket_resolver import SocketResolver
 
 
-class Socket(
+class socket(
     SocketState,
     SocketCore,
     SocketFD,
