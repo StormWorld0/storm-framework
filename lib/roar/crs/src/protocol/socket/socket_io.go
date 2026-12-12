@@ -154,7 +154,7 @@ func handleRecv(ctx *ExecutionContext) packet.ResponsePacket {
 		}
 
 		if n == 0 {
-		    return packet.ResponsePacket{Status: "S-ERROR", Message: "EOF Recv"}
+		    return packet.ResponsePacket{Status: "S-EOF", Message: "EOF Recv"}
 	    }
 		
 		ctx.SaveSession(ctx.RawFD)
@@ -182,7 +182,7 @@ func handleRecv(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 	
 	if err == io.EOF {
-		return packet.ResponsePacket{Status: "S-ERROR", Message: "EOF Recv: " + err.Error()}
+		return packet.ResponsePacket{Status: "S-EOF", Message: "EOF Recv: " + err.Error()}
 	}
 
 	ctx.SaveSession(ctx.Conn)
@@ -262,7 +262,7 @@ func handleRecvFrom(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 
 	if n == 0 {
-		return packet.ResponsePacket{Status: "S-ERROR", Message: "EOF Recvfrom"}
+		return packet.ResponsePacket{Status: "S-EOF", Message: "EOF Recvfrom"}
 	}
 
 	ctx.SaveSession(ctx.RawFD)
