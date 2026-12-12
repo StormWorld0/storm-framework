@@ -7,7 +7,6 @@ import (
 	"net"
 	"github.com/projectdiscovery/rawhttp"
 	"github.com/StormWorld0/storm-framework/lib/roar/crs/src/packet"
-	"github.com/StormWorld0/storm-framework/lib/roar/crs/src/utils"
 )
 
 func ExecuteRaw(req packet.RequestPacket, timeout time.Duration) packet.ResponsePacket {
