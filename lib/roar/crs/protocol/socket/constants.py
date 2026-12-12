@@ -1,15 +1,9 @@
 import _socket
-from .helper._cmixin import _SOCK_PREFIXED
+from .helper._cmixin import _CONSTANTS
 
 
 class ConstantsMix:
     """Sub-Class Constants."""
-
-    _CONSTANTS = {
-        name: value
-        for name, value in vars(_socket).items()
-        if (name.startswith(_SOCK_PREFIXED) and isinstance(value, int))
-    }
 
     def __getattr__(self, name):
         try:
