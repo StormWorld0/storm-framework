@@ -22,7 +22,7 @@ class SocketCore:
         """
         Open Socket
 
-        Here if fileno is filled in or not None then 
+        Here if fileno is filled in or not None then
         automatically goes into cached which is where
         it is necessary to call `close(fileno)`
         to close Python FD and Golang FD.
