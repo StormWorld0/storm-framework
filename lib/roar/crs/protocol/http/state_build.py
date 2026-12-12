@@ -20,17 +20,6 @@ from lib.smf.exception import (
 class HTTPState:
     """Configuration Management & Session State."""
 
-    HttpError
-    Timeout = HttpTimeout
-    RuntimeError = CRSRuntimeError
-    Exception = CRSException
-    HttpException = (
-        HttpError,
-        HttpTimeout,
-        CRSRuntimeError,
-        CRSException,
-    )
-
     def __init__(
         self,
         method: str = "GET",
@@ -46,8 +35,6 @@ class HTTPState:
         ca: str = "",
         retry: int = 2,
         timeout: float = 5.0,
-        rlimit: int = 150,
-        frate: int = 50,
         **kwargs,
     ):
         self._method = method.upper()
@@ -63,8 +50,6 @@ class HTTPState:
         self._TLSCA = ca
         self._retry = retry
         self._timeout = timeout
-        self.ratelimit = rlimit
-        self.fixed_ratelimit = frate
 
         if kwargs:
             smf.printf(
@@ -119,7 +104,5 @@ class IPCPayloadBuilder:
             "tls-ca": state._TLSCA,
             "retry": state._retry,
             "timeout": state._timeout,
-            "ratelimit": state.ratelimit,
-            "frate": state.fixed_ratelimit,
             "encoding": encode,
         }
