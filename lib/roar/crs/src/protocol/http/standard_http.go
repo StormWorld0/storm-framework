@@ -7,7 +7,6 @@ import (
 	"net"
 	"github.com/projectdiscovery/retryablehttp-go"
 	"github.com/StormWorld0/storm-framework/lib/roar/crs/src/packet"
-	"github.com/StormWorld0/storm-framework/lib/roar/crs/src/utils"
 )
 
 func ExecuteStandard(req packet.RequestPacket, timeout time.Duration) packet.ResponsePacket {
@@ -61,10 +60,6 @@ func ExecuteStandard(req packet.RequestPacket, timeout time.Duration) packet.Res
 		return BuildErrorResponse("H-ERROR", "retryablehttp", "Execution failed: "+err.Error())
 	}
 	defer resp.Body.Close()
-
-	if resp.StatusCode == 429 {
-		utils.UpdateRateLimit(req)
-	}
 
 	return BuildSuccessResponse(resp, req.InfoTLS, "retryablehttp")
 }
