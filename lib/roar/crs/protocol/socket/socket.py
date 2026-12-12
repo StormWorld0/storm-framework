@@ -48,8 +48,7 @@ class socket(Socket):
 
 
 def create_connection(
-    address: tuple[str, int],
-    timeout: float | int | None = None
+    address: tuple[str, int], timeout: float | int | None = None
 ) -> socket:
     """
     TCP Stream socket connection creation
@@ -61,6 +60,7 @@ def create_connection(
     sock = socket()
     sock.create_connection(address, timeout)
     return sock
+
 
 def getaddrinfo(
     address: str,
@@ -81,16 +81,16 @@ def getaddrinfo(
     sock = socket()
     return sock.getaddrinfo(address, service, family, type, proto, flags)
 
+
 def getnameinfo(
     address: tuple[str, int, int, int],
     flags: int | None = None,
 ) -> tuple[str, str]:
     """
-    Get Hostname and service from (ip, port) or 
+    Get Hostname and service from (ip, port) or
     (ip, port, flowinfo, scope_id)
 
     This function can return `tuple[str, str]`
     """
     sock = socket()
     return sock.getnameinfo(address, flags)
-    
