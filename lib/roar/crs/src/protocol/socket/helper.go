@@ -169,7 +169,7 @@ func udsToFD(udsPath *string) int {
 		}
 		iFD := fds[0]
 		
-		// Signals for Python🐉
+		// Signals FIN for Python🐉
 		_ = unix.Shutdown(fd, unix.SHUT_WR)
 		return iFD
 	}
