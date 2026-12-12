@@ -14,7 +14,7 @@ Testing HTTPR RAW
 REQUIRED_OPTIONS = {"URL": ""}
 
 
-def execute(options, net):
+def execute(options, log, net):
     url = options.get("URL")
 
     http = net.HTTPR()
@@ -31,11 +31,8 @@ def execute(options, net):
         resp = http.run()
 
         if resp.ok:
-            smf.printf("Server =>", resp.get_headers("server", "UNKNOWN"))
-            smf.printf("Status =>", resp.status_code)
-            smf.printf("Body   =>", resp.body[:1000])
-    except KeyboardInterrupt:
-        pass
-    except http.HttpException as e:
-        smf.printf("Error http requests =>", e)
-        return
+            log.printf("Server =>", resp.get_headers("server", "UNKNOWN"))
+            log.printf("Status =>", resp.status_code)
+            log.printf("Body   =>", resp.body[:1000])
+    except Exception as e:
+        log.printf("Error http requests =>", e)
