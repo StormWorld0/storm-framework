@@ -2,8 +2,7 @@
 # -- License SMF
 # -- Author zxelzy
 
-from typing import Dict, Any, List
-from lib.smf.ingest import DataBuilder
+from typing import Any
 
 
 class DNSResponse:
