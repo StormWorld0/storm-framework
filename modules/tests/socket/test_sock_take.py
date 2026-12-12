@@ -14,7 +14,7 @@ Testing socket using FD ownership transfer mechanism
 REQUIRED_OPTIONS = {"HOST": "", "PORT": ""}
 
 
-def execute(options, net, log):
+def execute(options, log, net):
     host = options.get("HOST")
     port = options.get("PORT")
 
