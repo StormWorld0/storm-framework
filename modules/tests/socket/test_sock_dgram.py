@@ -14,7 +14,7 @@ REQUIRED_OPTIONS = {"HOST": "", "PORT": ""}
 dns_query = b"\xaa\xbb\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01"
 
 
-def execute(options, net, log):
+def execute(options, log, net):
     host = options.get("HOST")
     port = options.get("PORT")
 
