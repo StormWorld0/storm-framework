@@ -52,9 +52,5 @@ func ExecuteRaw(req packet.RequestPacket, timeout time.Duration) packet.Response
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode == 429 {
-		utils.UpdateRateLimit(req)
-	}
-
 	return BuildSuccessResponse(resp, req.InfoTLS, "rawhttp")
 }
