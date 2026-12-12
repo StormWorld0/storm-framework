@@ -19,7 +19,14 @@ class SocketCore:
         proto: int | None = None,
         fileno: int | None = None,
     ) -> Self:
-        """Open Socket"""
+        """
+        Open Socket
+
+        Here if fileno is filled in or not None then 
+        automatically goes into cached which is where
+        it is necessary to call `close(fileno)`
+        to close Python FD and Golang FD.
+        """
         self._ensure_open("socket")
         if family is None:
             family = self.AF_INET
@@ -174,6 +181,8 @@ class SocketCore:
         Note: Once called, it cannot be called again.
         If you previously used `close()` and the Python FD
         is still active, close it manually with `closefd()`.
+
+        List must `close(fileno)`: socket(fileno=...) and fileno()
         """
         self._ensure_open("close")
 
