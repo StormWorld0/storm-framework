@@ -46,8 +46,6 @@ type RequestPacket struct {
 	Redirect      bool              `json:"redirect,omitempty"`  // True / False
 	Verify        bool              `json:"verify,omitempty"`    // True / False
 	InfoTLS       bool              `json:"info_tls,omitempty"`  // True / False
-	RateLimit     int               `json:"ratelimit,omitempty"` // 0 = Unlimited
-	Frl           int               `json:"frate,omitempty"`     // Fallback Ratelimit if encounter WAF/429
 	Retry         int               `json:"retry,omitempty"`     // Retry connection
 	Encoding      string            `json:"encoding,omitempty"`  // Hex
 	Buffer        int               `json:"buffer,omitempty"`    // Limit Read Buffer
