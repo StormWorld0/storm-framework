@@ -1,7 +1,3 @@
-import _socket
-from .helper._cmixin import _CONSTANTS
-
-
 class ConstantsMix:
     """Sub-Class Constants."""
 
