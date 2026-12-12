@@ -167,6 +167,7 @@ func BuildUdsPath(ifd int, name string) (string, error) {
 
 		buf := make([]byte, 1)
 		for {
+			// Receive FIN from Python🐉
 			n, readErr := unix.Read(cfd, buf)
 			if readErr == unix.EINTR {
 				continue
