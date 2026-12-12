@@ -2,11 +2,9 @@
 # -- License SMF
 # -- Author zxelzy
 
-import smf
-from lib.smf.ingest import push_to_queue
 from ....endpoint import CRS
 from .response import DNSResponse
-from .state_build import DNState, IPCPayloadBuilder
+from .state_build import IPCPayloadBuilder
 
 
 class DNSResolver:
