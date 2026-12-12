@@ -16,9 +16,9 @@ def execute(options, net, log):
     host = options.get("HOST")
     port = options.get("PORT")
 
-    socket = net.socket
+    sock = net.Socket()
     try:
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.socket(socket.AF_INET, socket.SOCK_STREAM)
         log.printi("Socket created =>", sock.fileno())
 
         sock.connect((host, port))
