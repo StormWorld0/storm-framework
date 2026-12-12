@@ -9,62 +9,54 @@ from .response import DNSResponse
 from .state_build import DNState, IPCPayloadBuilder
 
 
-class DNSResolver(DNState):
-    """Namespace OOP untuk operasi DNS"""
-
-    def __init__(self):
-        super().__init__()
-        self.query = self
+class DNSResolver:
+    """OOP namespace for DNS operations"""
 
     def tcp(
         self,
         domain: str,
-        type: str = None,
+        type: str = "A",
+        timeout: int | float = 2.0,
     ):
         """TCP Protocol"""
-        self.domains = domain
-        if type is not None:
-            self.types = type
-        self.protocol = "tcp"
-        return self
+        if isinstance(timeout, bool):
+            raise TypeError("timeout does not support Boolean")
+        if not isinstance(timeout, (int, float)):
+            raise TypeError("timeout only supports Int and Float")
+        packet = IPCPayloadBuilder.build(
+            state=self,
+            domain=domain,
+            type=type,
+            timeout=timeout,
+            protocol="tcp",
+        )
+        return DNSResponse(CRS.send(packet))
 
     def udp(
         self,
         domain: str,
-        type: str = None,
+        type: str = "A",
+        timeout: int | float = 2.0,
     ):
         """UDP Protocol"""
-        self.domains = domain
-        if type is not None:
-            self.types = type
-        self.protocol = "udp"
-        return self
-
-    def timeout(self, value: float):
-        """Stores global timeout state"""
-        self._timeout = value
-        return self
-
-    def run(self) -> DNSResponse:
-        """Running DNS Lookup"""
-        packet = IPCPayloadBuilder.build(state=self)
-        raw_res = CRS.send(packet)
-        res = DNSResponse(raw_res)
-        try:
-            db_payload = res._to_db_payload(self.domains, self.protocol)
-            push_to_queue(db_payload)
-        except Exception as e:
-            smf.printd("Failed to push DNSL payload to queue", e, level="ERROR")
-        return res
+        if isinstance(timeout, bool):
+            raise TypeError("timeout does not support Boolean")
+        if not isinstance(timeout, (int, float)):
+            raise TypeError("timeout only supports Int and Float")
+        packet = IPCPayloadBuilder.build(
+            state=self,
+            domain=domain,
+            type=type,
+            timeout=timeout,
+            protocol="udp",
+        )
+        return DNSResponse(CRS.send(packet))
 
     def __enter__(self):
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        if exc_type is not None:
-            smf.printd("Context failed with", exc_type, exc_val, exc_tb, level="WARN")
-        self._reset()
-        return False
+        return self
 
     def __repr__(self):
         return (
