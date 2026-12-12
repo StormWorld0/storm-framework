@@ -14,7 +14,7 @@ Testing Socket
 REQUIRED_OPTIONS = {"HOST": "", "PORT": ""}
 
 
-def execute(options, net, log):
+def execute(options, log):
     host = options.get("HOST")
     port = options.get("PORT")
     try:
