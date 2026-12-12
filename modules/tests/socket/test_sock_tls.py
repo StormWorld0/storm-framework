@@ -69,7 +69,7 @@ def generate_temp_tls_files(target_dir, common_name="localhost"):
     return cert_path, key_path
 
 
-def execute(options, net, log):
+def execute(options, log, net):
     host = options.get("HOST")
     port = options.get("PORT")
 
