@@ -13,9 +13,6 @@ from .exception import StackTrace, NXDomain
 class DNSResolver(DNState):
     """Namespace OOP untuk operasi DNS"""
 
-    DTrace = StackTrace
-    NXDOMAIN = NXDomain
-
     def __init__(self):
         super().__init__()
         self.query = self
