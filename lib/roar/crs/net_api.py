@@ -1,8 +1,6 @@
 from .protocol import (
     HTTPClient as HTTPR,
     DNSResolver as DNSL,
-    ipwhois as IPWhois,
-    domwhois as DWhois,
     Socket,
 )
 
@@ -11,7 +9,5 @@ from .protocol import (
 __all__ = [
     "HTTPR",
     "DNSL",
-    "IPWhois",
-    "DWhois",
     "Socket",
 ]
