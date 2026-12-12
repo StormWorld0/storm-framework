@@ -94,9 +94,9 @@ class IPCPayloadBuilder:
 
         return {
             "primitive": "SOCKET",
-            "mode": mode if mode is not None else state.mode,
-            "host": host if host is not None else state.host,
-            "port": port if port is not None else state.port,
+            "mode": mode,
+            "host": host,
+            "port": port,
             "timeout": timeout if timeout is not None else state.timeout,
             "addr-fam": addr_fam if addr_fam is not None else state.family,
             "stype": stype if stype is not None else state.type,
