@@ -66,7 +66,6 @@ func (ctx *ExecutionContext) LoadSessionState() error {
 	    }
     }
 
-
 	if hostVal, ok := utils.SessionHosts.Load(ctx.Req.SessionID); ok {
 		switch h := hostVal.(type) {
 		case *string:
@@ -80,7 +79,6 @@ func (ctx *ExecutionContext) LoadSessionState() error {
 	if !ok {
 		return nil
 	}
-
 	switch v := val.(type) {
 	case net.Conn:
 		ctx.Conn = v
@@ -92,10 +90,14 @@ func (ctx *ExecutionContext) LoadSessionState() error {
 		return fmt.Errorf("corrupted session data")
 	}
 
-	if ctx.RawFD != -1 {
-		v, e := checkStatusFD(ctx.RawFD)
+	sfd := ctx.RawFD
+	if ctx.CFD != -1 {
+		sfd = ctx.CFD
+	}
+	if sfd != -1 {
+		v, e := checkStatusFD(sfd)
 		if e != nil {
-			return nil
+			return fmt.Errorf("failed to check FD status: %w", e)
 		}
 		if v {
 			ctx.StatusNB = true
