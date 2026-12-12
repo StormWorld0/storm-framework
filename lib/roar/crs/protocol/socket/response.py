@@ -181,6 +181,16 @@ class SocketResponse:
             return self.raw_bytes + other
         return NotImplemented
 
+    def __eq__(self, other):
+        if isinstance(other, bytes):
+            return self.raw_bytes == other
+        return NotImplemented
+
+    def __ne__(self, other):
+        if isinstance(other, bytes):
+            return self.raw_bytes != other
+        return NotImplemented
+
     def __bool__(self):
         """Allows syntax: if ok:"""
         return self.ok
