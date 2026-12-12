@@ -3,7 +3,6 @@ package protocol
 import (
 	h "github.com/StormWorld0/storm-framework/lib/roar/crs/src/protocol/http"
 	d "github.com/StormWorld0/storm-framework/lib/roar/crs/src/protocol/dns"
-	w "github.com/StormWorld0/storm-framework/lib/roar/crs/src/protocol/whois"
 	s "github.com/StormWorld0/storm-framework/lib/roar/crs/src/protocol/socket"
 	"github.com/StormWorld0/storm-framework/lib/roar/crs/src/packet"
 )
