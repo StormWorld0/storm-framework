@@ -61,7 +61,7 @@ def _accept_concurrent(sock, count=2, timeout=PING_PONG_TIMEOUT):
     return accepted, None
 
 
-def _connect_clients(net, host, port, count, log):
+def _connect_clients(host, port, count, log):
     clients = []
     for idx in range(count):
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
