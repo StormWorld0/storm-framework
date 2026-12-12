@@ -1,4 +1,4 @@
-import socket as _socket
+import _socket
 
 _SOCK_PREFIXED = (
     "AF_",
