@@ -41,16 +41,13 @@ def build_dns_query(domain: str, txid: int = 0x1234) -> bytes:
     return header + qname + question
 
 
-def execute(options, net, log):
+def execute(options, log, net):
     host = options.get("HOST")
     port = 53
     sock = net.Socket()
     try:
         # Create a socket
-        obj = sock.socket(sock.AF_INET, sock.SOCK_DGRAM, sock.IPPROTO_UDP)
-        if not obj:
-            return
-
+        sock.socket(sock.AF_INET, sock.SOCK_DGRAM, sock.IPPROTO_UDP)
         log.printi("File Decriptor =>", sock.fileno())
 
         sock.settimeout(2)
