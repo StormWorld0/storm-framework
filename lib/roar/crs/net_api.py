@@ -1,8 +1,8 @@
 from .protocol import (
     HTTPClient as HTTPR,
     DNSResolver as DNSL,
+    socket
 )
-from .protocol.socket import socket
 
 # Define wrapper protocol
 # For registration on high level API calls
