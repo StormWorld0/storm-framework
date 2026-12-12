@@ -108,7 +108,7 @@ def _cleanup_sockets(log, sockets):
             log.printw("Cleanup Close Warning =>", e)
 
 
-def execute(options, net, log):
+def execute(options, log, net):
     worker_count = 2
     sock = None
     client_socks = []
