@@ -13,6 +13,5 @@ type Handler func(packet.RequestPacket) packet.ResponsePacket
 var Handlers = map[string]Handler{
 	"HTTP":         h.HTTP,
 	"DNS":          d.DNS,
-	"WHOIS":        w.WHOIS,
 	"SOCKET":       s.Socket,
 }
