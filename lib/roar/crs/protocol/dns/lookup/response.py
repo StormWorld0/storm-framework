@@ -75,18 +75,6 @@ class DNSResponse:
         )
         return payload
 
-    def _trace(self):
-        """Melempar Exception"""
-        if self.status.upper() in {"ERROR", "CRITICAL"}:
-            raise StackTrace(self.message)
-        return None
-
-    def _nxdomain(self):
-        """Melempar Exception Timeout"""
-        if self.rcode == 3:
-            raise NXDomain(self.message)
-        return None
-
     def __bool__(self):
         """Memungkinkan sintaks shorthand: if response: ..."""
         return self.ok
