@@ -7,7 +7,6 @@ from lib.smf.ingest import push_to_queue
 from ....endpoint import CRS
 from .response import DNSResponse
 from .state_build import DNState, IPCPayloadBuilder
-from .exception import StackTrace, NXDomain
 
 
 class DNSResolver(DNState):
