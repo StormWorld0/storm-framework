@@ -20,7 +20,6 @@ class DNSResolver(DNState):
         self,
         domain: str,
         type: str = None,
-        **kwargs,
     ):
         """TCP Protocol"""
         self.domains = domain
@@ -33,7 +32,6 @@ class DNSResolver(DNState):
         self,
         domain: str,
         type: str = None,
-        **kwargs,
     ):
         """UDP Protocol"""
         self.domains = domain
@@ -42,20 +40,16 @@ class DNSResolver(DNState):
         self.protocol = "udp"
         return self
 
-    def timeout(self, value: float, **kwargs):
+    def timeout(self, value: float):
         """Stores global timeout state"""
         self._timeout = value
         return self
 
-    def run(self, **kwargs) -> DNSResponse:
+    def run(self) -> DNSResponse:
         """Running DNS Lookup"""
         packet = IPCPayloadBuilder.build(state=self)
-
         raw_res = CRS.send(packet)
         res = DNSResponse(raw_res)
-        res._trace()
-        res._nxdomain()
-
         try:
             db_payload = res._to_db_payload(self.domains, self.protocol)
             push_to_queue(db_payload)
