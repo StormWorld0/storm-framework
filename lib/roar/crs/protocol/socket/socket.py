@@ -15,10 +15,6 @@ from .socket_tls import SocketTLS
 from .socket_resolver import SocketResolver
 
 
-class socket(Socket):
-    pass
-
-
 class Socket(
     SocketState,
     SocketCore,
@@ -44,3 +40,7 @@ class Socket(
     def __repr__(self):
         tls_state = "TLS" if self.is_tls else "TCP"
         return f"<Socket host='{self.host}:{self.port}' proto='{tls_state}' sessid='{self.sessid}' closed={self._is_closed}>"
+
+
+class socket(Socket):
+    pass
