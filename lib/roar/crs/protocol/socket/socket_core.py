@@ -186,7 +186,7 @@ class SocketCore:
         """
         self._ensure_open("close")
 
-        def closefd(val) -> None:
+        def closepy(val) -> None:
             if isinstance(val, bool):
                 return None
             if not isinstance(val, int):
@@ -205,7 +205,8 @@ class SocketCore:
         if fileobj is not None:
             if isinstance(fileobj, type(self)):
                 fileobj.closefd()
-            closefd(fileobj)
+            if isinstance(fileobj, int)
+                closepy(fileobj)
 
         packet = IPCPayloadBuilder.build(state=self, mode="close", close_session=True)
         self._is_closed = True
