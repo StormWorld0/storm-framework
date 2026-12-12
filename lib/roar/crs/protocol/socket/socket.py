@@ -15,7 +15,10 @@ from .socket_tls import SocketTLS
 from .socket_resolver import SocketResolver
 
 
-class socket(
+class socket(Socket):
+    pass
+
+class Socket(
     SocketState,
     SocketCore,
     SocketFD,
