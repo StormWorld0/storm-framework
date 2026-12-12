@@ -173,12 +173,12 @@ class SocketResponse:
 
     def __radd__(self, other):
         if isinstance(other, (bytes, bytearray, memoryview)):
-            return other + self.raw_bytes
+            return bytes(other) + self.raw_bytes
         return NotImplemented
 
     def __add__(self, other):
         if isinstance(other, (bytes, bytearray, memoryview)):
-            return self.raw_bytes + other
+            return self.raw_bytes + bytes(other)
         return NotImplemented
 
     def __eq__(self, other):
