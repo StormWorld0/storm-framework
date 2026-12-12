@@ -8,7 +8,6 @@ class IPCPayloadBuilder:
 
     @staticmethod
     def build(
-        state: DNState,
         domain: str | None = None,
         type: str | None = None,
         protocol: str | None = None,
