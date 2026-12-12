@@ -1,4 +1,5 @@
-import socket
+import socket as _socket
+from lib.proto import socket
 
 metadata = {
     "Name": "Testing TCP Socket",
@@ -14,19 +15,18 @@ Testing socket using FD ownership transfer mechanism
 REQUIRED_OPTIONS = {"HOST": "", "PORT": ""}
 
 
-def execute(options, log, net):
+def execute(options, log):
     host = options.get("HOST")
     port = options.get("PORT")
 
     try:
-        _sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        _sock = _socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         _sock.setblocking(False)
         log.printi("FD socket                 =>", _sock.fileno())
         log.printi("Status FD Blocking socket =>", _sock.getblocking())
         log.printi()
 
-        sock = net.Socket()
-        sock.socket(fileno=_sock.detach())
+        sock = socket.socket(fileno=_sock.detach())
         sock.setblocking(True)
         log.prints("FD net.Socket                 =>", sock.fileno())
         log.prints("Status FD Blocking net.Socket =>", sock.getblocking())
