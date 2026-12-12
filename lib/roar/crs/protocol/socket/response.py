@@ -162,6 +162,25 @@ class SocketResponse:
     def __iter__(self):
         return iter(self.addrinfo)
 
+    def __bytes__(self):
+        return self.raw_bytes
+
+    def __str__(self):
+        return self.str_bytes
+
+    def __len__(self):
+        return len(self.raw_bytes)
+
+    def __radd__(self, other):
+        if isinstance(other, bytes):
+            return other + self.raw_bytes
+        return NotImplemented
+
+    def __add__(self, other):
+        if isinstance(other, bytes):
+            return self.raw_bytes + other
+        return NotImplemented
+
     def __bool__(self):
         """Allows syntax: if ok:"""
         return self.ok
