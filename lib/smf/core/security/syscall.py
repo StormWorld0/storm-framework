@@ -108,7 +108,7 @@ def is_this_docker() -> bool:
 def is_docker() -> bool:
     def get_mac_address_ioctl(ifname: str) -> str:
         try:
-            from lib.roar.crs import socket
+            from lib.proto import socket
         except ImportError:
             smf.printd("Error import net_api socket", level="WARN")
             return ""
