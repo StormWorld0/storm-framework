@@ -3,6 +3,7 @@ import smf
 import ssl
 import tempfile
 import datetime
+from lib.proto import socket
 
 try:
     from cryptography import x509
@@ -55,7 +56,7 @@ def _make_ssl_context(cert_path: str, key_path: str) -> ssl.SSLContext:
     return ctx
 
 
-def execute(options, log, net):
+def execute(options, log):
     host = options.get("HOST")
     port = options.get("PORT")
 
@@ -86,8 +87,7 @@ def execute(options, log, net):
         key_tmp.close()
 
         log.printi(f"Connecting (plain TCP) ...")
-        sock = net.Socket()
-        sock.create_connection((host, port), timeout=2)
+        sock = socket.create_connection((host, port), timeout=2)
 
         log.printi("Perform a TLS handshake using wrap_socket...")
         ssl_ctx = _make_ssl_context(cert_tmp.name, key_tmp.name)
