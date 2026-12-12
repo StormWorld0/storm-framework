@@ -15,18 +15,12 @@ class DNState:
         type: str = "A",
         proto: str = "udp",
         timeout: float = 2.0,
-        rlimit: int = 150,
-        frate: int = 10,
-        con: int = 1,
         **kwargs,
     ):
         self.domains = domain
         self.types = type
         self.protocol = proto
         self._timeout = timeout
-        self.ratelimit = rlimit
-        self.fixed_ratelimit = frate
-        self.goroutine = con
 
         if kwargs:
             smf.printf(
@@ -44,7 +38,6 @@ class IPCPayloadBuilder:
 
     @staticmethod
     def build(state: DNState) -> dict:
-
         return {
             "primitive": "DNS",
             "mode": "DNSLookup",
@@ -52,7 +45,4 @@ class IPCPayloadBuilder:
             "type": state.types,
             "protocol": state.protocol,
             "timeout": state._timeout,
-            "ratelimit": state.ratelimit,
-            "frate": state.fixed_ratelimit,
-            "goroutine": state.goroutine,
         }
