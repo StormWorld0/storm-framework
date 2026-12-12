@@ -18,6 +18,7 @@ from .socket_resolver import SocketResolver
 class socket(Socket):
     pass
 
+
 class Socket(
     SocketState,
     SocketCore,
