@@ -9,12 +9,6 @@ import base64
 from typing import Dict
 from apps.utility.colors import CC
 from .rawhttp import RawHttp
-from lib.smf.exception import (
-    CRSRuntimeError,
-    CRSException,
-    HttpTimeout,
-    HttpError,
-)
 
 
 class HTTPState:
