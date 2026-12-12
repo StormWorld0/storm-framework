@@ -12,13 +12,10 @@ class DNSResponse:
     Menyediakan Type-Safety dan kemudahan akses atribut (dot notation).
     """
 
-    def __init__(self, raw_response: Dict[str, Any]):
-        self.raw_response = raw_response
-        self._status: str = raw_response.get("status", "UNKNOWN")
-        self._message: str = raw_response.get("message", "UNKNOWN")
-
-        # Ekstraksi payload "Data"
-        self._data: Dict[str, Any] = raw_response.get("data", {})
+    def __init__(self, response: dict[str, Any]):
+        self._status: str = response.get("status", "UNKNOWN")
+        self._message: str = response.get("message", "UNKNOWN")
+        self._data: dict[str, Any] = response.get("data", {})
 
     @property
     def status(self) -> str:
@@ -41,7 +38,7 @@ class DNSResponse:
         return self._data.get("rcode_str", "UNKNOWN")
 
     @property
-    def records(self) -> List[Any]:
+    def records(self) -> list[Any]:
         """Daftar hasil resolusi / answers dari DNS server."""
         return self._data.get("records", [])
 
@@ -57,22 +54,8 @@ class DNSResponse:
 
     @property
     def ok(self) -> bool:
-        """
-        Validasi level DNS: Operasi IPC sukses DAN RCODE adalah NOERROR (0).
-        Sangat berguna untuk logika validasi di layer aplikasi.
-        """
+        """Operasi IPC sukses DAN RCODE adalah NOERROR (0)"""
         return self.status.upper() == "SUCCESS" and self.rcode == 0
-
-    def _to_db_payload(self, domain: str, proto: str) -> Dict[str, Any]:
-        """Menyimpan ke database PostgreSQL"""
-        payload = (
-            DataBuilder()
-            .add_host(hostname=domain)
-            .add_service(proto=proto, name="DNS.Lookup", state=self.rcode)
-            .add_note(ntype="dns.record.dump", data=self.records)
-            .build()
-        )
-        return payload
 
     def __bool__(self):
         """Memungkinkan sintaks shorthand: if response: ..."""
