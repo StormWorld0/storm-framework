@@ -117,7 +117,6 @@ def format_record(record_type, item):
                             v_str = ", ".join(v) if isinstance(v, list) else str(v)
                             lines.append(f"{k} : {v_str}")
             return "\n     ".join(lines)
-
         else:
             return "\n".join(f"{k} : {v}" for k, v in val.items())
 
@@ -127,25 +126,21 @@ def format_record(record_type, item):
 REQUIRED_OPTIONS = {"DOMAIN": "example.com"}
 
 
-def execute(options, net):
-    target_domain = options.get("DOMAIN")
-    if not target_domain:
+def execute(options, net, log):
+    domain = options.get("DOMAIN")
+    if not domain:
         return
 
     try:
-        ipaddress.ip_address(target_domain)
+        ipaddress.ip_address(domain)
         return
     except ValueError:
         pass
 
-    dns = net.DNSL()
-
-    smf.printf(f"{CC.MAGENTA} DNS ENUMERATION For {target_domain}")
+    log.printi(f"DNS ENUMERATION For {domain}")
     try:
         for record_type in DNS_RECORDS:
-            dns.query.tcp(target_domain, record_type)
-            dns.timeout(0.3)
-            resp = dns.run()
+            resp = net.DNSL.tcp(domain, record_type, timeout=0.3)
 
             valid = resp.ok
             status = resp.status
@@ -155,22 +150,17 @@ def execute(options, net):
                 if not answers:
                     continue
 
-                smf.printf(f"{CC.CYAN} \n[{record_type} Records]:")
+                log.printf(f"\n[{record_type} Records]:")
 
                 for item in answers:
                     icon = SYM_SECURITY if record_type == "TXT" else SYM_INFO
                     color = CC.GREEN if record_type == "TXT" else CC.CYAN
 
-                    smf.printf(f"{color}  {icon} {format_record(record_type, item)}")
-                smf.printf()
-
+                    log.prints(f"{color}  {icon} {format_record(record_type, item)}")
+                log.printf()
             elif status.upper() == "TIMEOUT":
-                smf.printf(f"{CC.YELLOW}[!] Timeout: {record_type} => {resp.message}")
-
+                log.printw(f"Timeout: {record_type} => {resp.message}")
             elif status.upper() == "ERROR":
-                smf.printf(f"{CC.RED}[!] ERROR: {record_type} => {resp.message}")
-
-    except KeyboardInterrupt:
-        pass
-    except dns.DnsException as e:
+                log.printe(f"ERROR: {record_type} => {resp.message}")
+    except Exception as e:
         smf.printd("Error exception DTrace", e, level="ERROR")
