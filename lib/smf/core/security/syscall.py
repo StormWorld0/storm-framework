@@ -113,7 +113,7 @@ def is_docker() -> bool:
             smf.printd("Error import net_api socket", level="WARN")
             return ""
 
-        sock = socket.Socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
             info = fcntl.ioctl(
                 sock.fileno(), 0x8927, struct.pack("256s", bytes(ifname, "utf-8")[:15])
