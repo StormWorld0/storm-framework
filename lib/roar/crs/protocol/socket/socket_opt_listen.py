@@ -42,17 +42,22 @@ class ListenOptions:
         r = SocketResponse(resp)
         return r._data.get("val_opt", -1)
 
-    def settimeout(self, value: float | int) -> Self:
+    def settimeout(self, value: float | int | None) -> Self:
         """Global Timeout"""
         self._ensure_open("settimeout")
+        if value is None:
+            self.state.timeout = None
+            return self
+            
         if isinstance(value, bool):
             raise TypeError("'settimeout' does not support boolean")
         if not isinstance(value, (float, int)):
             raise TypeError("'settimeout' only supports float or int.")
-        self.state.timeout = float(value)
+        
+        self.state.timeout = value
         return self
 
-    def gettimeout(self) -> float | None:
+    def gettimeout(self) -> int | float | None:
         """Taking a timeout"""
         self._ensure_open("gettimeout")
         return self.state.timeout
