@@ -151,7 +151,11 @@ class CRSD:
                             if msg_id in cls._pending_requests:
                                 cls._responses[msg_id] = res_dict
                                 cls._pending_requests[msg_id].set()
-        except (OSError, msgpack.exceptions.UnpackValueError, msgpack.exceptions.ExtraData):
+        except (
+            OSError,
+            msgpack.exceptions.UnpackValueError,
+            msgpack.exceptions.ExtraData,
+        ):
             pass
         except Exception as e:
             smf.printd("Error in CRS UDS reader", e, level="ERROR")
@@ -198,7 +202,9 @@ class CRSD:
             return {"status": "ERROR", "message": "Engine binary not running"}, {}
 
         msg_id = uuid.uuid4().hex
-        req_payload = dict(data)  # Hindari mutasi tak terduga pada dict pemanggil jika perlu
+        req_payload = dict(
+            data
+        )  # Hindari mutasi tak terduga pada dict pemanggil jika perlu
         req_payload["msg_id"] = msg_id
         timeout = req_payload.get("timeout", None)
         event = threading.Event()
@@ -238,7 +244,11 @@ class CRSD:
                 while elapsed < req_timeout:
                     if event.wait(timeout=wait_interval):
                         break
-                    if cls._process is None or cls._process.poll() is not None or cls._sock is not sock:
+                    if (
+                        cls._process is None
+                        or cls._process.poll() is not None
+                        or cls._sock is not sock
+                    ):
                         return {
                             "status": "ERROR",
                             "message": "Engine crashed while waiting for response",
@@ -279,4 +289,3 @@ class CRSD:
                 cls._pending_requests.pop(msg_id, None)
                 cls._pending_stderr.pop(msg_id, None)
                 cls._responses.pop(msg_id, None)
-            
