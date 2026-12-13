@@ -2,10 +2,13 @@
 # -- License SMF
 # -- Author: zxelzy
 
+from dataclasses import dataclass, field
 import os
+import select
 import socket
 import subprocess
 import threading
+import time
 import uuid
 import msgpack
 import smf
@@ -14,109 +17,224 @@ from ..calling import call_bin
 from apps.utility.colors import CC
 from lib.smf.core.manage import PIDManager as pid
 
+POOL_SIZE = 6
+
+
+@dataclass
+class _UDSConnSlot:
+    slot_id: int
+    sock: socket.socket
+    write_lock: threading.Lock = field(default_factory=threading.Lock)
+    healthy: bool = True
+    reader_thread: threading.Thread | None = None
+
 
 class CRSD:
-    """IPC via Unix Domain Socket + MessagePack (Thread-Safe & Correlation by msg_id)."""
+    """IPC via Linux Abstract UDS Pool + MessagePack (Thread-Safe & Correlation by msg_id)."""
 
-    _process = None
-    _sock: socket.socket | None = None
-    _sock_path: str = "/tmp/_crs_engine.sock"  # Disarankan /run/<app>/crs_engine.sock
+    _process: subprocess.Popen | None = None
+    _sock_name: str | None = None
+    _pool: list[_UDSConnSlot] = []
+    _rr_index: int = 0
 
     _init_lock = threading.Lock()
-    _write_lock = threading.Lock()
+    _pool_lock = threading.Lock()
     _dict_lock = threading.Lock()
 
     _pending_requests: dict[str, threading.Event] = {}
-    _pending_stderr: dict[str, list[str]] = {}
     _responses: dict[str, dict] = {}
-
-    _reader_thread: threading.Thread | None = None
     _stderr_thread: threading.Thread | None = None
 
     @classmethod
-    def _cleanup_socket_file(cls, path: str):
-        # Hindari unlink jika ada socket aktif; bersihkan hanya stale file saat startup
-        if os.path.exists(path):
+    def _read_ready_sock_name(
+        cls, proc: subprocess.Popen, fallback_name: str, timeout: float = 3.0
+    ) -> str:
+        """Membaca baris pertama stdout dari crs_engine sebagai nama abstract socket."""
+        if proc.stdout is None:
+            return fallback_name
+
+        fd = proc.stdout.fileno()
+        end_time = time.monotonic() + timeout
+        buf = ""
+
+        try:
+            while time.monotonic() < end_time:
+                if proc.poll() is not None:
+                    break
+                remaining = max(0.01, end_time - time.monotonic())
+                ready, _, _ = select.select([fd], [], [], min(0.1, remaining))
+                if not ready:
+                    continue
+                chunk = os.read(fd, 1024)
+                if not chunk:
+                    break
+                buf += chunk.decode("utf-8", errors="replace")
+                if "\n" in buf:
+                    line = buf.split("\n", 1)[0].strip()
+                    if line and "\x00" not in line:
+                        return line
+                    break
+        finally:
             try:
-                os.unlink(path)
+                proc.stdout.close()
             except OSError:
                 pass
 
-    @classmethod
-    def _connect_uds(cls, path: str, timeout: float = 5.0) -> socket.socket:
-        deadline = os.times().elapsed  # Gunakan time.monotonic() di produksi
-        import time
+        return fallback_name
 
+    @classmethod
+    def _connect_abstract_uds(cls, sock_name: str, timeout: float = 5.0) -> socket.socket:
+        uds_addr = "\x00" + sock_name
         end_time = time.monotonic() + timeout
         last_err = None
+
         while time.monotonic() < end_time:
             s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
             try:
                 s.settimeout(1.0)
-                s.connect(path)
-                s.settimeout(None)  # Blocking read di dedicated reader thread
+                s.connect(uds_addr)
+                s.settimeout(None)
                 return s
             except OSError as e:
                 last_err = e
                 s.close()
                 time.sleep(0.02)
-        raise ConnectionError(f"Failed to connect UDS {path}: {last_err}")
+
+        raise ConnectionError(f"Failed to connect abstract UDS '{sock_name}': {last_err}")
 
     @classmethod
-    def _turn_on_process(cls) -> socket.socket | None:
+    def _close_slot(cls, slot: _UDSConnSlot):
+        slot.healthy = False
+        try:
+            slot.sock.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+        try:
+            slot.sock.close()
+        except OSError:
+            pass
+
+    @classmethod
+    def _cleanup_runtime_locked(cls):
+    """Membersihkan pool socket dan state lokal. Lifecycle proses diurus PIDManager."""
+        with cls._pool_lock:
+            slots = list(cls._pool)
+            cls._pool.clear()
+            cls._rr_index = 0
+  
+        for slot in slots:
+            cls._close_slot(slot)
+
+        cls._process = None
+        cls._sock_name = None
+        pid.reap_zombie()
+        
+
+    @classmethod
+    def _create_slot(cls, slot_id: int, sock_name: str, my_proc: subprocess.Popen) -> _UDSConnSlot:
+        sock = cls._connect_abstract_uds(sock_name, timeout=3.0)
+        slot = _UDSConnSlot(slot_id=slot_id, sock=sock, healthy=True)
+        reader = threading.Thread(
+            target=cls._uds_reader,
+            args=(my_proc, slot),
+            name=f"_crs_uds_reader_{slot_id}",
+            daemon=True,
+        )
+        slot.reader_thread = reader
+        reader.start()
+        return slot
+
+    @classmethod
+    def _ensure_healthy_pool(cls) -> bool:
+        proc = cls._process
+        if proc is None or proc.poll() is not None or not cls._sock_name:
+            return False
+
+        sock_name = cls._sock_name
+        with cls._pool_lock:
+            if cls._process is not proc or proc.poll() is not None:
+                return False
+
+            # Ganti slot yang tidak sehat jika proses engine masih hidup
+            for idx, slot in enumerate(list(cls._pool)):
+                if not slot.healthy:
+                    cls._close_slot(slot)
+                    try:
+                        cls._pool[idx] = cls._create_slot(idx, sock_name, proc)
+                    except Exception:
+                        cls._pool[idx].healthy = False
+
+            # Pastikan jumlah slot mencapai POOL_SIZE
+            while len(cls._pool) < POOL_SIZE:
+                idx = len(cls._pool)
+                try:
+                    cls._pool.append(cls._create_slot(idx, sock_name, proc))
+                except Exception:
+                    break
+
+            return any(s.healthy for s in cls._pool)
+
+    @classmethod
+    def _turn_on_process(cls) -> bool:
         if (
             cls._process is not None
             and cls._process.poll() is None
-            and cls._sock is not None
+            and cls._ensure_healthy_pool()
         ):
-            return cls._sock
+            return True
 
         with cls._init_lock:
             if (
                 cls._process is not None
                 and cls._process.poll() is None
-                and cls._sock is not None
+                and cls._ensure_healthy_pool()
             ):
-                return cls._sock
+                return True
+
+            cls._cleanup_runtime_locked(terminate_proc=True)
 
             binary_path = call_bin("crs_engine")
-            if not os.path.exists(binary_path):
-                smf.printf(f"[!]{CC.YELLOW} Binary not found =>{CC.RESET}", binary_path)
-                smf.printd("Binary does not exist", binary_path, level="WARN")
-                return None
+            if (
+                not binary_path
+                or not os.path.isfile(binary_path)
+                or not os.access(binary_path, os.X_OK)
+            ):
+                smf.printf(
+                    f"[!]{CC.YELLOW} Binary not found or not executable =>{CC.RESET}",
+                    binary_path,
+                )
+                smf.printd("Binary missing or not executable", binary_path, level="WARN")
+                return False
 
-            cls._cleanup_socket_file(cls._sock_path)
+            desired_sock_name = f"crs_engine_{os.getpid()}_{uuid.uuid4().hex[:6]}"
 
-            # crs_engine menerima --sock <path> dan listen di UDS
             proc = subprocess.Popen(
-                [binary_path, "--sock", cls._sock_path],
+                [binary_path, "--sock-name", desired_sock_name],
                 stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
-                text=True,
-                bufsize=1,
+                bufsize=0,
             )
             cls._process = proc
             pid.prepare("crs_engine", proc.pid)
 
+            ready_sock_name = cls._read_ready_sock_name(
+                proc, fallback_name=desired_sock_name, timeout=3.0
+            )
+            cls._sock_name = ready_sock_name
+
             try:
-                sock = cls._connect_uds(cls._sock_path, timeout=5.0)
+                slots: list[_UDSConnSlot] = []
+                for idx in range(POOL_SIZE):
+                    slots.append(cls._create_slot(idx, ready_sock_name, proc))
             except Exception as e:
-                smf.printd("Failed connecting to crs_engine UDS", e, level="ERROR")
-                proc.terminate()
-                cls._process = None
-                return None
+                smf.printd("Failed initializing crs_engine UDS pool", e, level="ERROR")
+                cls._cleanup_runtime_locked(terminate_proc=True)
+                return False
 
-            cls._sock = sock
-
-            if cls._reader_thread is None or not cls._reader_thread.is_alive():
-                cls._reader_thread = threading.Thread(
-                    target=cls._uds_reader,
-                    args=(proc, sock),
-                    name="_crs_uds_reader",
-                    daemon=True,
-                )
-                cls._reader_thread.start()
+            with cls._pool_lock:
+                cls._pool = slots
+                cls._rr_index = 0
 
             if cls._stderr_thread is None or not cls._stderr_thread.is_alive():
                 cls._stderr_thread = threading.Thread(
@@ -127,14 +245,28 @@ class CRSD:
                 )
                 cls._stderr_thread.start()
 
-            return cls._sock
+            return True
 
     @classmethod
-    def _uds_reader(cls, my_proc, my_sock: socket.socket):
+    def _pick_slot(cls) -> _UDSConnSlot | None:
+        with cls._pool_lock:
+            if not cls._pool:
+                return None
+            n = len(cls._pool)
+            for offset in range(n):
+                idx = (cls._rr_index + offset) % n
+                candidate = cls._pool[idx]
+                if candidate.healthy:
+                    cls._rr_index = (idx + 1) % n
+                    return candidate
+            return None
+
+    @classmethod
+    def _uds_reader(cls, my_proc: subprocess.Popen, slot: _UDSConnSlot):
         unpacker = msgpack.Unpacker(raw=False, max_buffer_size=64 * 1024 * 1024)
         try:
-            while my_proc and my_proc.poll() is None:
-                chunk = my_sock.recv(65536)
+            while my_proc.poll() is None and slot.healthy:
+                chunk = slot.sock.recv(65536)
                 if not chunk:
                     break
 
@@ -146,7 +278,7 @@ class CRSD:
                     msg_id = res_dict.get("msg_id")
                     smf.printd("Response Dict CRS", res_dict, level="DEBUG")
 
-                    if msg_id:
+                    if isinstance(msg_id, str) and msg_id:
                         with cls._dict_lock:
                             if msg_id in cls._pending_requests:
                                 cls._responses[msg_id] = res_dict
@@ -158,81 +290,93 @@ class CRSD:
         ):
             pass
         except Exception as e:
-            smf.printd("Error in CRS UDS reader", e, level="ERROR")
+            smf.printd(f"Error in CRS UDS reader slot {slot.slot_id}", e, level="ERROR")
         finally:
-            try:
-                my_sock.close()
-            except OSError:
-                pass
-
-            with cls._init_lock:
-                if cls._sock is my_sock:
-                    cls._sock = None
-                if cls._process is my_proc:
-                    cls._process = None
-
-            with cls._dict_lock:
-                for event in cls._pending_requests.values():
-                    event.set()
+            cls._close_slot(slot)
+            if my_proc.poll() is not None:
+                with cls._init_lock:
+                    if cls._process is my_proc:
+                        cls._process = None
+                with cls._dict_lock:
+                    for event in cls._pending_requests.values():
+                        event.set()
 
     @classmethod
-    def _stderr_reader(cls, my_proc):
+    def _stderr_reader(cls, my_proc: subprocess.Popen):
         try:
-            while my_proc and my_proc.poll() is None:
+            while my_proc.poll() is None and my_proc.stderr is not None:
                 line = my_proc.stderr.readline()
                 if not line:
                     break
-                line_str = line.strip()
+                line_str = line.decode("utf-8", errors="replace").strip()
                 if line_str:
                     smf.printd("CRS Engine STDERR", line_str, level="WARN")
-                    with cls._dict_lock:
-                        for err_list in cls._pending_stderr.values():
-                            err_list.append(line_str)
         except (OSError, ValueError):
             pass
         finally:
+            if my_proc.stderr is not None:
+                try:
+                    my_proc.stderr.close()
+                except OSError:
+                    pass
             with cls._init_lock:
                 if cls._process is my_proc:
                     cls._process = None
 
     @classmethod
     def send_data(cls, data: dict) -> tuple[dict, dict]:
-        sock = cls._turn_on_process()
-        if not sock:
+        if not cls._turn_on_process():
             return {"status": "ERROR", "message": "Engine binary not running"}, {}
 
+        slot = cls._pick_slot()
+        if slot is None or not slot.healthy:
+            cls._ensure_healthy_pool()
+            slot = cls._pick_slot()
+        if slot is None:
+            return {"status": "ERROR", "message": "No healthy UDS connection in pool"}, {}
+
         msg_id = uuid.uuid4().hex
-        req_payload = dict(
-            data
-        )  # Hindari mutasi tak terduga pada dict pemanggil jika perlu
+        req_payload = dict(data)
         req_payload["msg_id"] = msg_id
-        timeout = req_payload.get("timeout", None)
+
+        raw_timeout = req_payload.get("timeout", None)
+        if (
+            isinstance(raw_timeout, (int, float))
+            and not isinstance(raw_timeout, bool)
+            and raw_timeout > 0
+        ):
+            req_timeout: float | None = float(raw_timeout) + 1.0
+        else:
+            req_timeout = None
+
         event = threading.Event()
 
         with cls._dict_lock:
             cls._pending_requests[msg_id] = event
-            cls._pending_stderr[msg_id] = []
 
         try:
             packed: bytes = msgpack.packb(req_payload, use_bin_type=True)
             smf.printd("Input MsgPack bytes len CRS", len(packed), level="DEBUG")
 
             try:
-                with cls._write_lock:
-                    sock.sendall(packed)
+                with slot.write_lock:
+                    if not slot.healthy:
+                        raise OSError("Selected pool slot is unhealthy")
+                    slot.sock.sendall(packed)
             except (BrokenPipeError, ConnectionResetError, OSError):
-                pid.reap_zombie()
+                cls._close_slot(slot)
+                cls._ensure_healthy_pool()
                 return {
                     "status": "BROKEN",
-                    "message": "Write IPC experienced BrokenPipe",
+                    "message": f"Write IPC experienced BrokenPipe on slot {slot.slot_id}",
                 }, {}
 
-            req_timeout = None if timeout is None else timeout + 1.0
             wait_interval = 0.5
             elapsed = 0.0
+            proc = cls._process
 
             if req_timeout is None:
-                while cls._process and cls._process.poll() is None and cls._sock is sock:
+                while proc is not None and proc.poll() is None:
                     if event.wait(timeout=wait_interval):
                         break
                 else:
@@ -244,11 +388,7 @@ class CRSD:
                 while elapsed < req_timeout:
                     if event.wait(timeout=wait_interval):
                         break
-                    if (
-                        cls._process is None
-                        or cls._process.poll() is not None
-                        or cls._sock is not sock
-                    ):
+                    if proc is None or proc.poll() is not None:
                         return {
                             "status": "ERROR",
                             "message": "Engine crashed while waiting for response",
@@ -264,28 +404,20 @@ class CRSD:
                 res_dict = cls._responses.pop(
                     msg_id, {"status": "ERROR", "message": "Response lost or engine died"}
                 )
-                stderr_lines = cls._pending_stderr.pop(msg_id, [])
 
-            res_err = {}
-            if stderr_lines:
-                res_err = {
-                    "status": "ALERT",
-                    "message": " | ".join(stderr_lines),
-                }
-
-            return res_dict, res_err
+            return res_dict, {}
         except (BrokenPipeError, ConnectionResetError, OSError):
-            pid.reap_zombie()
+            cls._close_slot(slot)
+            cls._ensure_healthy_pool()
             return {
                 "status": "BROKEN",
-                "message": "(CRS.send) experienced BrokenPipe",
+                "message": f"(CRS.send) experienced BrokenPipe on slot {slot.slot_id}",
             }, {}
         except Exception as e:
-            pid.reap_zombie()
             smf.printd("Error send IPC CRS", e, level="ERROR")
             return {"status": "ERROR", "message": str(e)}, {}
         finally:
             with cls._dict_lock:
                 cls._pending_requests.pop(msg_id, None)
-                cls._pending_stderr.pop(msg_id, None)
                 cls._responses.pop(msg_id, None)
+        
