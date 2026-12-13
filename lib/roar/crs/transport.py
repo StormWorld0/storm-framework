@@ -204,7 +204,7 @@ class CRSD:
         for old_slot in retired_slots:
             cls._close_slot(old_slot)
 
-        return any(s.healthy for s in cls._pool)
+        return healthy_exists
 
     @classmethod
     def _turn_on_process(cls) -> bool:
