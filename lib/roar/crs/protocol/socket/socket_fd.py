@@ -15,6 +15,7 @@ class ListenFD:
         There are now 2 active FD Clients belonging to Python and Golang that refer to the same socket,
         and need `close(fileno)` mechanism to close these 2 Client FDs!
         """
+        self._ensure_open("fileno")
         if self._local_client_fd != -1:
             return self._local_client_fd
 
@@ -46,6 +47,7 @@ class SocketFD:
         and need `close(fileno)` mechanism to close these 2 active FDs,
         except for the transfer of FD ownership which only requires using the object close() from the new owner!
         """
+        self._ensure_open("fileno")
         if self._sock_fd != -1:
             return self._sock_fd
 
