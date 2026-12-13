@@ -49,12 +49,12 @@ class SocketOptions:
         if value is None:
             self.timeout = None
             return self
-            
+
         if isinstance(value, bool):
             raise TypeError("'settimeout' does not support boolean")
         if not isinstance(value, (float, int)):
             raise TypeError("'settimeout' only supports float or int.")
-        
+
         self.timeout = value
         return self
 
