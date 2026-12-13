@@ -1,5 +1,6 @@
 import os
 
+from typing import Self
 from .state_build import IPCPayloadBuilder
 from .response import SocketResponse
 from .validate import parse_hint
@@ -108,7 +109,7 @@ class ObjectTLS:
         self.state.timeout = value
         return self
 
-    def getsockopt(self, level: int, name: int) -> int:
+    def getsockopt(self, level: int, name: int) -> int | bytes:
         """Getting socket options"""
         self.state._ensure_open("getsockopt")
         packet = IPCPayloadBuilder.build(
@@ -120,7 +121,7 @@ class ObjectTLS:
 
         resp = CRS.send(packet)
         r = SocketResponse(resp)
-        return r._data.get("val_opt", -1)
+        return r._data.get("val_opt")
 
     def getsockname(self) -> tuple[str, int]:
         """Get local socket IP"""
