@@ -43,7 +43,7 @@ def parse_addr(addr: object) -> tuple[str | None, int | None, int | None, int | 
     return (host, port, flowinfo, scope_id)
 
 
-def parse_flags(*flags):
+def parse_hint(*hints):
     result = 0
 
     def merge(value):
@@ -59,6 +59,6 @@ def parse_flags(*flags):
             return
         raise TypeError(f"Flags must be integers, list, or tuple")
 
-    for flag in flags:
-        merge(flag)
+    for hint in hints:
+        merge(hint)
     return result
