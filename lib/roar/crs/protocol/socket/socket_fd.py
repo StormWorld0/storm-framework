@@ -86,7 +86,7 @@ class SocketFD:
         View FD status
         True if blocking and False if non-blocking
         """
-        self._ensure_open("getbloking")
+        self._ensure_open("getblocking")
         packet = IPCPayloadBuilder.build(
             state=self,
             mode="getblocking",
