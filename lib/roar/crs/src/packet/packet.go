@@ -53,7 +53,7 @@ type RequestPacket struct {
 	KeepAlive     bool              `json:"keep-alive,omitempty"`// Keep-Alive to determine whether a stream connection is active or not.
 	CloseSess     bool              `json:"close-session"`       // Boolean to close active session.
 	Mode          string            `json:"mode,omitempty"`      // To determine which mode you want to use.
-	Data          string            `json:"data,omitempty"`      // This data is encoded to b64 and string before entering json
+	Data          []byte            `json:"data,omitempty"`      // Data is only specifically for receiving bytes
 	BackLog       int               `json:"backlog,omitempty"`   // Contains free integer numbers
 	File          string            `json:"file,omitempty"`      // Files in the form of video.mp4, foto.jpg, etc.
 	Flag          bool              `json:"flag,omitempty"`      // Accepts boolean True/False.
