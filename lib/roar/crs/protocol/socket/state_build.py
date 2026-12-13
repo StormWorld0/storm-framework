@@ -12,6 +12,9 @@ class SocketState:
         self.host = None
         self.port = None
         self.timeout = None
+        self.family = family
+        self.type = type
+        self.proto = proto
 
         self.keepalive = True
         self.mode = "socket"
@@ -20,7 +23,7 @@ class SocketState:
         # Used by listen
         self.cfd = -1  # Set default
         # CRS session isolation
-        self.sessid = f"smf_sess_{uuid.uuid4().hex[:12]}"
+        self.sessid = f"socket_sess_{uuid.uuid4().hex[:12]}"
         self._is_closed = False
         self.close_session = False
         # TLS Security Status
@@ -31,10 +34,6 @@ class SocketState:
 
         if all(x is not None for x in (family, type)) or fileno is not None:
             self.socket(family, type, proto, fileno)
-
-        self.family = family
-        self.type = type
-        self.proto = proto
 
     def _ensure_open(self, operation: str):
         """Prevents execution of operations on closed sessions."""
