@@ -25,7 +25,7 @@ def update():
     )
 
     if process.returncode != 0:
-        print(f"\n[!] Failed to update storm-framework")
+        print(f"\nFailed to update storm-framework")
 
     # Trigger Compiler ONLY IF needed
     try:
