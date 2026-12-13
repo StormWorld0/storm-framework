@@ -77,17 +77,50 @@ func DerefString[T any](ptr *T, defaultValue string) string {
 		return defaultValue
 	}
 
-	// Switch type for maximum performance
 	switch v := any(*ptr).(type) {
+	case nil:
+		return defaultValue
 	case string:
 		return v
+	case []byte:
+		return string(v)
 	case int:
 		return strconv.Itoa(v)
+	case int8:
+		return strconv.FormatInt(int64(v), 10)
+	case int16:
+		return strconv.FormatInt(int64(v), 10)
+	case int32:
+		return strconv.FormatInt(int64(v), 10)
 	case int64:
 		return strconv.FormatInt(v, 10)
+	case uint:
+		return strconv.FormatUint(uint64(v), 10)
+	case uint8:
+		return strconv.FormatUint(uint64(v), 10)
+	case uint16:
+		return strconv.FormatUint(uint64(v), 10)
+	case uint32:
+		return strconv.FormatUint(uint64(v), 10)
+	case uint64:
+		return strconv.FormatUint(v, 10)
+	case float32:
+		return strconv.FormatFloat(float64(v), 'f', -1, 32)
+	case float64:
+		return strconv.FormatFloat(v, 'f', -1, 64)
 	default:
 		return defaultValue
 	}
+}
+
+func DerefInt[T any](ptr *T, defaultValue int) int {
+	valStr := DerefString(ptr, "")
+	if valStr != "" {
+		if err := strconv.Atoi(valStr); err == nil {
+			return defaultValue
+		}
+	}
+	return defaultValue
 }
 
 
