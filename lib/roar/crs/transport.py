@@ -356,6 +356,7 @@ class CRSD:
             cls._pending_requests[msg_id] = event
 
         try:
+            smf.printd("Data dict send data", req_payload, level="DEBUG")
             packed: bytes = msgpack.packb(req_payload, use_bin_type=True)
             smf.printd("Input MsgPack bytes len CRS", len(packed), level="DEBUG")
 
