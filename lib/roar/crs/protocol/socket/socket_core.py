@@ -233,4 +233,3 @@ class SocketCore:
             return os.close(fd)
         except OSError:
             return None
-        return None
