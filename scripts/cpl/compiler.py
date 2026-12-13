@@ -1,10 +1,8 @@
 import os
 import subprocess
 import tempfile
-
 from rootmap import ROOT
 from apps.utility.spin import StormSpin
-
 from .advcore import safe_mode
 from .detect_os_ext import osext
 
@@ -33,7 +31,7 @@ def start_build():
     # Ignore folder list
     ignore_dirs = {".git", "__pycache__", "node_modules", "cache", "vendor", "docs"}
 
-    print("[*] Run binary compilation.")
+    print("Run binary compilation.")
 
     cores = safe_mode()
     count_bin = 0
@@ -53,21 +51,21 @@ def start_build():
                     except subprocess.CalledProcessError as e:
                         build_failed = True
                         count_bin += 1
-                        print(f"[!] Build failed => {e.stderr.decode()}")
+                        print(f"Build failed => {e.stderr.decode()}")
                     except FileNotFoundError as e:
                         build_failed = True
                         count_bin += 1
-                        print(f"[!] Make => {e}")
+                        print(f"Make => {e}")
                         break
 
         if build_failed:
-            print(f"[!] Compilation complete. [{count_bin}] binary compile errors.")
+            print(f"Compilation complete. [{count_bin}] binary compile errors.")
         else:
-            print("[✓] Compilation successful.")
+            print("Compilation successful.")
     except KeyboardInterrupt:
         print("Compiler Stop. Reinstall to continue.")
     except Exception as e:
-        print(f"ERROR COMPILER => {e}")
+        print(f"Error compiler => {e}")
         return
 
 
