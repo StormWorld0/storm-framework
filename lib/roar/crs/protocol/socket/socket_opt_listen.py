@@ -48,12 +48,12 @@ class ListenOptions:
         if value is None:
             self.state.timeout = None
             return self
-            
+
         if isinstance(value, bool):
             raise TypeError("'settimeout' does not support boolean")
         if not isinstance(value, (float, int)):
             raise TypeError("'settimeout' only supports float or int.")
-        
+
         self.state.timeout = value
         return self
 
