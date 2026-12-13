@@ -1,6 +1,6 @@
 from .state_build import IPCPayloadBuilder
 from .response import SocketResponse
-from .validate import parse_flags, parse_addr
+from .validate import parse_hint, parse_addr
 from ...endpoint import CRS
 
 
@@ -19,7 +19,7 @@ class SocketResolver:
         """Get IP address and Port information"""
         self._ensure_open("getaddrinfo")
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self,
@@ -45,7 +45,7 @@ class SocketResolver:
         self._ensure_open("getnameinfo")
         host, port, flow, scope = parse_addr(address)
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self,
