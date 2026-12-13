@@ -27,7 +27,7 @@ class ListenOptions:
         CRS.send(packet)
         return None
 
-    def getsockopt(self, level: int, name: int) -> int:
+    def getsockopt(self, level: int, name: int) -> int | bytes:
         """Getting socket options"""
         self._ensure_open("getsockopt")
         packet = IPCPayloadBuilder.build(
@@ -40,7 +40,7 @@ class ListenOptions:
 
         resp = CRS.send(packet)
         r = SocketResponse(resp)
-        return r._data.get("val_opt", -1)
+        return r._data.get("val_opt")
 
     def settimeout(self, value: float | int | None) -> Self:
         """Global Timeout"""
