@@ -9,7 +9,7 @@ func parseConstant(input *int, defaultVal int) int {
 	if input == nil {
 		return defaultVal
 	}
-	return int(input)
+	return int(*input)
 }
 
 // --- PUBLIC API FUNCTIONS ---
