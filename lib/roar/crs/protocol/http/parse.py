@@ -1,5 +1,5 @@
 import ipaddress
-from lib.proto import socket
+from ..socket import socket
 from urllib.parse import urlparse
 
 
