@@ -1,6 +1,5 @@
 import smf
 import uuid
-import base64
 
 
 class SocketState:
@@ -89,7 +88,9 @@ class IPCPayloadBuilder:
         # Encoding data payload
         data_bytes = b""
         if data:
-            data_bytes = data.encode("utf-8") if isinstance(data, (str, int, float)) else data
+            data_bytes = (
+                data.encode("utf-8") if isinstance(data, (str, int, float)) else data
+            )
 
         return {
             "primitive": "SOCKET",
