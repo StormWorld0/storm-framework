@@ -29,10 +29,9 @@ func ReleaseBuffer(bufPtr *[]byte) {
 
 // --- READ/WRITE net.conn ---
 
-func ExecuteWrite(conn net.Conn, data string, timeout time.Duration) (int, error) {
-	dataDec, err := base64.StdEncoding.DecodeString(data)
-	if err != nil {
-		return 0, fmt.Errorf("base64 decode failed: %w", err)
+func ExecuteWrite(conn net.Conn, buf []byte, timeout time.Duration) (int, error) {
+	if buf == nil {
+		return -1, nil
 	}
 
 	if timeout > 0 {
@@ -40,7 +39,7 @@ func ExecuteWrite(conn net.Conn, data string, timeout time.Duration) (int, error
 	    defer conn.SetWriteDeadline(time.Time{})
 	}
 	
-	n, err := conn.Write(dataDec)
+	n, err := conn.Write(buf)
 	return n, err
 }
 
@@ -71,10 +70,9 @@ func ExecuteRead(conn net.Conn, readSize int, timeout time.Duration) ([]byte, in
 
 // --- READ/WRITE RawFD ---
 
-func ExecuteSendSyscall6(fd int, data string, timeout time.Duration, flags int) (int, error) {
-	buf, err := base64.StdEncoding.DecodeString(data)
-	if err != nil {
-		return 0, fmt.Errorf("base64 decode failed: %w", err)
+func ExecuteSendSyscall6(fd int, buf []byte, timeout time.Duration, flags int) (int, error) {
+	if buf == nil {
+		return -1, nil
 	}
 
 	if timeout > 0 {
@@ -103,10 +101,9 @@ func ExecuteSendSyscall6(fd int, data string, timeout time.Duration, flags int) 
 	return int(r1), nil
 }
 
-func ExecuteSendAllSyscall6(fd int, data string, timeout time.Duration, flags int) (int, error) {
-	buf, err := base64.StdEncoding.DecodeString(data)
-	if err != nil {
-		return 0, fmt.Errorf("base64 decode failed: %w", err)
+func ExecuteSendAllSyscall6(fd int, buf []byte, timeout time.Duration, flags int) (int, error) {
+	if buf == nil {
+		return -1
 	}
 
 	if timeout > 0 {
@@ -200,10 +197,9 @@ func ExecuteSendFile(outfd int, file string, offset int64, count int64, timeout 
 }
 
 
-func ExecuteSendToSyscall6(fd int, data string, sa unix.Sockaddr, timeout time.Duration, flags int) (int, error) {
-	buf, err := base64.StdEncoding.DecodeString(data)
-	if err != nil {
-		return 0, fmt.Errorf("base64 decode failed: %w", err)
+func ExecuteSendToSyscall6(fd int, buf []byte, sa unix.Sockaddr, timeout time.Duration, flags int) (int, error) {
+	if buf == nil {
+		return -1, nil
 	}
 
 	if timeout > 0 {
