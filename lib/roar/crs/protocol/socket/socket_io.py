@@ -1,6 +1,6 @@
 from .state_build import IPCPayloadBuilder
 from .response import SocketResponse
-from .validate import parse_flags, parse_addr
+from .validate import parse_hint, parse_addr
 from ...endpoint import CRS
 
 
@@ -15,7 +15,7 @@ class SocketIO:
         """Sending all data"""
         self._ensure_open("sendall")
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self,
@@ -56,7 +56,7 @@ class SocketIO:
         """Sending data"""
         self._ensure_open("send")
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self,
@@ -77,7 +77,7 @@ class SocketIO:
         """Taking Buffer"""
         self._ensure_open("recv")
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self,
@@ -99,7 +99,7 @@ class SocketIO:
         self._ensure_open("sendto")
         host, port, _, _ = parse_addr(address)
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self,
@@ -122,7 +122,7 @@ class SocketIO:
         """Taking Buffer"""
         self._ensure_open("recvfrom")
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self,
