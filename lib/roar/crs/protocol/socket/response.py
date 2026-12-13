@@ -1,4 +1,3 @@
-import base64
 import socket
 from typing import Any
 from .metadata import TLSMetadata
