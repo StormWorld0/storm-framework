@@ -116,7 +116,7 @@ class CRSD:
 
     @classmethod
     def _cleanup_runtime_locked(cls):
-    """Membersihkan pool socket dan state lokal."""
+        """Membersihkan pool socket dan state lokal."""
         with cls._pool_lock:
             slots = list(cls._pool)
             cls._pool.clear()
