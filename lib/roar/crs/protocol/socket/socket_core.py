@@ -34,7 +34,7 @@ class SocketCore:
             type = self.SOCK_STREAM
         if proto is None:
             proto = 0
-            
+
         type = parse_hint(type)
 
         self.family = family
