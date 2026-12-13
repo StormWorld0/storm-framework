@@ -155,7 +155,7 @@ class SocketCore:
         self._sock_fd = -1
         if value == -1:
             raise ValueError("No FD, run 'socket' first before taking over FD.")
-        
+
         self.close()
         return value
 
