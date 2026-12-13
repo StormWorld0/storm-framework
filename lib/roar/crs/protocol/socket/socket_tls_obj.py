@@ -2,7 +2,7 @@ import os
 
 from .state_build import IPCPayloadBuilder
 from .response import SocketResponse
-from .validate import parse_flags
+from .validate import parse_hint
 from ...endpoint import CRS
 
 
@@ -20,7 +20,7 @@ class ObjectTLS:
         """Sending all data"""
         self.state._ensure_open("sendall")
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self.state,
@@ -41,7 +41,7 @@ class ObjectTLS:
         """Sending data"""
         self.state._ensure_open("send")
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self.state,
@@ -62,7 +62,7 @@ class ObjectTLS:
         """Taking Buffer"""
         self.state._ensure_open("recv")
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self.state,
@@ -131,7 +131,7 @@ class ObjectTLS:
         response = SocketResponse(resp)
         return response.remote_ip
 
-    def close(self, fileno: int | None = None) -> None:
+    def close(self, fileno: int | object | None = None) -> None:
         """
         Disconnecting
 
@@ -144,7 +144,7 @@ class ObjectTLS:
         """
         self.state._ensure_open("close")
 
-        def closefd(val) -> None:
+        def closepy(val) -> None:
             if isinstance(val, bool):
                 return None
             if not isinstance(val, int):
@@ -160,7 +160,11 @@ class ObjectTLS:
                 return None
 
         if fileno is not None:
-            closefd(fileno)
+            fileobj = fileno
+            if isinstance(fileobj, int):
+                closepy(fileobj)
+            if isinstance(fileobj, type(self)):
+                fileobj.closefd()
 
         packet = IPCPayloadBuilder.build(
             state=self.state, mode="close", close_session=True
@@ -187,4 +191,3 @@ class ObjectTLS:
             return os.close(fd)
         except OSError:
             return None
-        return None
