@@ -4,6 +4,7 @@ IGNORED_SYSTEM_COMMANDS = {
     "alias",
     "source",
     "exec",
+    "fork",
     # Text Editors & Pagers
     "nano",
     "vim",
@@ -24,6 +25,7 @@ IGNORED_SYSTEM_COMMANDS = {
     "ln",
     "apt",
     "pkg",
+    "pip",
     "cargo",
     "go",
     "build",
