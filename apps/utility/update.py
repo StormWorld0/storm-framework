@@ -1,5 +1,4 @@
 import subprocess
-from lib.roar.crs.net_api import HTTPR
 
 
 def run_update():
