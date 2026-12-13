@@ -121,17 +121,18 @@ class CRSD:
             slots = list(cls._pool)
             cls._pool.clear()
             cls._rr_index = 0
-  
+
         for slot in slots:
             cls._close_slot(slot)
 
         cls._process = None
         cls._sock_name = None
         pid.reap_zombie()
-        
 
     @classmethod
-    def _create_slot(cls, slot_id: int, sock_name: str, my_proc: subprocess.Popen) -> _UDSConnSlot:
+    def _create_slot(
+        cls, slot_id: int, sock_name: str, my_proc: subprocess.Popen
+    ) -> _UDSConnSlot:
         sock = cls._connect_abstract_uds(sock_name, timeout=3.0)
         slot = _UDSConnSlot(slot_id=slot_id, sock=sock, healthy=True)
         reader = threading.Thread(
@@ -420,4 +421,3 @@ class CRSD:
             with cls._dict_lock:
                 cls._pending_requests.pop(msg_id, None)
                 cls._responses.pop(msg_id, None)
-        
