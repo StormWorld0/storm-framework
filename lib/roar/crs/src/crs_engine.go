@@ -191,15 +191,25 @@ func main() {
 	}
 }
 
+func marshalResponseJSONTag(v any) ([]byte, error) {
+	var buf bytes.Buffer
+	enc := msgpack.NewEncoder(&buf)
+	enc.SetCustomStructTag("json")
+	if err := enc.Encode(v); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
 func sendResponse(conn net.Conn, res packet.ResponsePacket) {
-	payload, err := msgpack.Marshal(res)
+	payload, err := marshalResponseJSONTag(res)
 	if err != nil {
 		fallback := packet.ResponsePacket{
 			MsgID:   res.MsgID,
 			Status:  "ERROR",
 			Message: "Failed to encode response",
 		}
-		payload, err = msgpack.Marshal(fallback)
+		payload, err = marshalResponseJSONTag(fallback)
 		if err != nil {
 			return
 		}
@@ -207,4 +217,5 @@ func sendResponse(conn net.Conn, res packet.ResponsePacket) {
 
 	_ = conn.SetWriteDeadline(time.Now().Add(writeTimeout))
 	_, _ = conn.Write(payload)
+	_ = conn.SetWriteDeadline(time.Time{})
 }
