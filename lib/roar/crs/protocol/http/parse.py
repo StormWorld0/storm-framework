@@ -1,5 +1,5 @@
 import ipaddress
-from ..socket.socket import Socket
+from lib.proto import socket
 from urllib.parse import urlparse
 
 
@@ -24,8 +24,7 @@ def parse_url(url):
 def domain_to_ip(domain):
     """Returning IPV4 and IPV6"""
     try:
-        sock = Socket()
-        resp = sock.getaddrinfo(domain, None, proto=sock.IPPROTO_TCP)
+        resp = socket.getaddrinfo(domain, None, proto=sock.IPPROTO_TCP)
 
         ipv4 = set()
         ipv6 = set()
