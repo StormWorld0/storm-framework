@@ -4,8 +4,8 @@
 package main
 
 import (
-	"bufio"
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -19,6 +19,12 @@ import (
 	"github.com/StormWorld0/storm-framework/lib/roar/crs/src/packet"
 	"github.com/StormWorld0/storm-framework/lib/roar/crs/src/protocol"
 	"github.com/vmihailenco/msgpack/v5"
+)
+
+const (
+	responseQueueSize = 1000
+	writeTimeout      = 2 * time.Second
+	shutdownTimeout   = 2 * time.Second
 )
 
 type outboundResponse struct {
@@ -44,7 +50,7 @@ func main() {
 		_ = ln.Close()
 	}()
 
-	// Beri tahu parent (Python CRSD) bahwa abstract socket sudah aktif dan siap di-connect.
+	// Beri tahu parent (Python CRSD) bahwa abstract socket sudah aktif.
 	fmt.Fprintln(os.Stdout, *sockName)
 
 	sigChan := make(chan os.Signal, 1)
@@ -59,11 +65,10 @@ func main() {
 	var wgWorkers sync.WaitGroup
 	var wgConns sync.WaitGroup
 
-	// Fan-In response queue terikat ke koneksi asal request
-	responseChan := make(chan outboundResponse, 1000)
+	responseChan := make(chan outboundResponse, responseQueueSize)
 	writerDone := make(chan struct{})
 
-	// DEDICATED WRITER GOROUTINE (tanpa shared activeConn global)
+	// Dedicated writer goroutine
 	go func() {
 		defer close(writerDone)
 		for item := range responseChan {
@@ -74,17 +79,17 @@ func main() {
 		}
 	}()
 
-	// ACCEPT & READER LOOP
+	// Accept & reader loop
 	for {
 		conn, err := ln.Accept()
 		if err != nil {
-			select {
-			case <-ctx.Done():
-				goto Shutdown
-			default:
-				fmt.Fprintf(os.Stderr, "CRS Engine Accept Error: %v\n", err)
-				continue
+			if ctx.Err() != nil {
+				break
 			}
+			if !errors.Is(err, net.ErrClosed) {
+				fmt.Fprintf(os.Stderr, "CRS Engine Accept Error: %v\n", err)
+			}
+			continue
 		}
 
 		wgConns.Add(1)
@@ -94,15 +99,14 @@ func main() {
 				_ = c.Close()
 			}()
 
-			// Pastikan koneksi ter-unblock jika ctx dibatalkan saat reader sedang blocking di Decode
 			stopWatcher := context.AfterFunc(ctx, func() {
 				_ = c.Close()
 			})
 			defer stopWatcher()
 
 			dec := msgpack.NewDecoder(c)
-            dec.SetCustomStructTag("json")
-            dec.UseLooseInterfaceDecoding(true)
+			dec.SetCustomStructTag("json")
+			dec.UseLooseInterfaceDecoding(true)
 
 			for {
 				if ctx.Err() != nil {
@@ -111,21 +115,19 @@ func main() {
 
 				var req packet.RequestPacket
 				if err := dec.Decode(&req); err != nil {
-					if err == io.EOF || ctx.Err() != nil {
+					if errors.Is(err, io.EOF) || errors.Is(err, net.ErrClosed) || ctx.Err() != nil {
 						return
+					}
+
+					errRes := packet.ResponsePacket{
+						Status:  "ERROR",
+						Message: "Invalid MsgPack: " + err.Error(),
 					}
 					select {
-					case responseChan <- outboundResponse{
-						conn: c,
-						res: packet.ResponsePacket{
-							Status:  "ERROR",
-							Message: "Invalid MsgPack: " + err.Error(),
-						},
-					}:
+					case responseChan <- outboundResponse{conn: c, res: errRes}:
 					case <-ctx.Done():
-						return
 					}
-					continue
+					return
 				}
 
 				wgWorkers.Add(1)
@@ -135,10 +137,10 @@ func main() {
 					var res packet.ResponsePacket
 					func() {
 						defer func() {
-							if r PanicVal := recover(); rPanicVal != nil {
+							if rVal := recover(); rVal != nil {
 								res = packet.ResponsePacket{
 									Status:  "ERROR",
-									Message: fmt.Sprintf("Handler panic on %s: %v", r.Primitive, rPanicVal),
+									Message: fmt.Sprintf("Handler panic on %s: %v", r.Primitive, rVal),
 								}
 							}
 						}()
@@ -169,7 +171,6 @@ func main() {
 		}(conn)
 	}
 
-    Shutdown:
 	cancel()
 	wgConns.Wait()
 
@@ -184,27 +185,26 @@ func main() {
 	select {
 	case <-shutdownComplete:
 		os.Exit(0)
-	case <-time.After(500 * time.Millisecond):
+	case <-time.After(shutdownTimeout):
 		fmt.Fprintf(os.Stderr, "CRS Engine: Force exit due to worker timeout\n")
 		os.Exit(1)
 	}
 }
 
 func sendResponse(conn net.Conn, res packet.ResponsePacket) {
-	bw := bufio.NewWriter(conn)
-	enc := msgpack.NewEncoder(bw)
-    enc.SetCustomStructTag("json")
-	if err := enc.Encode(res); err != nil {
-		bw.Reset(conn)
+	payload, err := msgpack.Marshal(res)
+	if err != nil {
 		fallback := packet.ResponsePacket{
 			MsgID:   res.MsgID,
 			Status:  "ERROR",
 			Message: "Failed to encode response",
 		}
-		if err2 := msgpack.NewEncoder(bw).Encode(fallback); err2 == nil {
-			_ = bw.Flush()
+		payload, err = msgpack.Marshal(fallback)
+		if err != nil {
+			return
 		}
-		return
 	}
-	_ = bw.Flush()
+
+	_ = conn.SetWriteDeadline(time.Now().Add(writeTimeout))
+	_, _ = conn.Write(payload)
 }
