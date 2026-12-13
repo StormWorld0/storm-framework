@@ -15,6 +15,7 @@ from lib.smf.postgresql import DBManager
 from lib.smf.exception.handler import exception_handler
 from lib.smf.exception import SMFSyncError
 from ..security.syscall import is_docker
+from ..manage import PIDManager as pid
 
 
 def sysboot():
@@ -36,9 +37,11 @@ def sysboot():
 
             # Connection Runtime Service Daemon
             if not CRSD._turn_on_process():
+                pid.kill_id("crs_engine")
                 smf.printd(
-                    "Failed to start Connection Runtime Service Daemon", level="WARN"
+                    "Failed to start Connection Runtime Service Daemon", level="ERROR"
                 )
+                sys.exit(1)
 
             # Plugin Daemon Service Manager
             if not plugin.boot():
@@ -59,6 +62,7 @@ def sysboot():
             # Countdown to pause and start
             time.sleep(2)
     except KeyboardInterrupt:
+        pid.kill_id("crs_engine")
         smf.printf("\n[*] Booting successfully stopped.")
         sys.exit(2)
     except Exception as e:
