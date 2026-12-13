@@ -59,7 +59,7 @@ func handleListen(ctx *ExecutionContext) packet.ResponsePacket {
 
 	backlog := 128
 	if ctx.Req.BackLog > 0 {
-		backlog = int(ctx.Req.BackLog)
+		backlog = ctx.Req.BackLog
 	}
 
 	if err := unix.Listen(ctx.RawFD, backlog); err != nil {
