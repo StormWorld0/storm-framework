@@ -84,7 +84,7 @@ class SocketCore:
         resp = CRS.send(packet)
         return None
 
-    def accept(self) -> tuple[object, tuple[str, int]] | None:
+    def accept(self) -> tuple[object, tuple[str, int]]:
         """Retrieving Incoming Connections"""
         self._ensure_open("accept")
         packet = IPCPayloadBuilder.build(
@@ -92,13 +92,8 @@ class SocketCore:
             mode="accept",
         )
 
-        resp = CRS.send(packet)
-        r = SocketResponse(resp)
-
-        cfd = r._client_fd()
-        if cfd < 0:
-            return None, None
-        return ClientListener(self, cfd), r.remote_ip
+        r = SocketResponse(CRS.send(packet))
+        return ClientListener(self, r._client_fd()), r.remote_ip
 
     def connect(self, address: tuple[str, int]) -> None:
         """Open Connection"""
