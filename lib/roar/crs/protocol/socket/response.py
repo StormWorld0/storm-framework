@@ -15,18 +15,7 @@ class SocketResponse:
         self._status: str = raw_response.get("status", "UNKNOWN")
         self._message: str = raw_response.get("message", "UNKNOWN")
         self._data: dict[str, Any] = raw_response.get("data", {})
-        self._bytes: bytes = self._dec_data()
-
-    def _dec_data(self) -> bytes:
-        raw_val = self._data.get("raw_bytes")
-        if isinstance(raw_val, bytes):
-            return raw_val
-        if isinstance(raw_val, str) and raw_val:
-            try:
-                return base64.b64decode(raw_val)
-            except Exception:
-                return raw_val.encode("utf-8")
-        return b""
+        self._bytes: bytes = self._data.get("raw_bytes", b"")
 
     @property
     def ok(self) -> bool:
@@ -192,7 +181,6 @@ class SocketResponse:
         return NotImplemented
 
     def __bool__(self):
-        """Allows syntax: if ok:"""
         return self.ok
 
     def __repr__(self):
