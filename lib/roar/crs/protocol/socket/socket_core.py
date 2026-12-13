@@ -153,10 +153,10 @@ class SocketCore:
             value = self._sock_fd
 
         self._sock_fd = -1
-        self.close()
-
         if value == -1:
             raise ValueError("No FD, run 'socket' first before taking over FD.")
+        
+        self.close()
         return value
 
     def shutdown(self, how: int) -> None:
