@@ -9,7 +9,6 @@ import (
 	"math"
 	"unsafe"
 	"runtime"
-	"encoding/base64"
 	"golang.org/x/sys/unix"
 )
 
@@ -103,7 +102,7 @@ func ExecuteSendSyscall6(fd int, buf []byte, timeout time.Duration, flags int) (
 
 func ExecuteSendAllSyscall6(fd int, buf []byte, timeout time.Duration, flags int) (int, error) {
 	if buf == nil {
-		return -1
+		return -1, nil
 	}
 
 	if timeout > 0 {
