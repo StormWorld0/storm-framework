@@ -30,7 +30,7 @@ class SocketOptions:
         self,
         level: int,
         name: int,
-    ) -> int:
+    ) -> int | bytes:
         """Getting socket options"""
         self._ensure_open("getsockopt")
         packet = IPCPayloadBuilder.build(
