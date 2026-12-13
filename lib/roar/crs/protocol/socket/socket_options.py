@@ -46,13 +46,18 @@ class SocketOptions:
 
     def settimeout(self, value: float | int | None) -> Self:
         """Global Timeout"""
+        if value is None:
+            self.timeout = None
+            return self
+            
         if isinstance(value, bool):
             raise TypeError("'settimeout' does not support boolean")
         if not isinstance(value, (float, int)):
             raise TypeError("'settimeout' only supports float or int.")
+        
         self.timeout = value
         return self
 
-    def gettimeout(self) -> float | None:
+    def gettimeout(self) -> int | float | None:
         """Taking a timeout"""
         return self.timeout
