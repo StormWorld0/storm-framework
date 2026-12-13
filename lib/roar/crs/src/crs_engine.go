@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"errors"
+	"bytes"
 	"flag"
 	"fmt"
 	"io"
