@@ -32,6 +32,9 @@ func handleSendAll(ctx *ExecutionContext) packet.ResponsePacket {
 	    	}
 	    	return packet.ResponsePacket{Status: "S-ERROR", Message: "SendAll failed: " + err.Error()}
     	}
+		if n == -1 {
+		    return packet.ResponsePacket{Status: "S-NVALID", Message: "Buffer not sent because it is nil"}
+		}
 	    ctx.SaveSession(ctx.RawFD)
 	    return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, n)}
 	}
@@ -43,6 +46,9 @@ func handleSendAll(ctx *ExecutionContext) packet.ResponsePacket {
 	n, err := ExecuteWrite(ctx.Conn, ctx.Req.Data, ctx.Timeout)
 	if err != nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "SendAll failed: " + err.Error()}
+	}
+	if n == -1 {
+		return packet.ResponsePacket{Status: "S-NVALID", Message: "Buffer not sent because it is nil"}
 	}
 	ctx.SaveSession(ctx.Conn)
     return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadata(n)}
@@ -109,6 +115,9 @@ func handleSend(ctx *ExecutionContext) packet.ResponsePacket {
 		    }
 			return packet.ResponsePacket{Status: "S-ERROR", Message: "Send failed: " + err.Error()}
 		}
+		if n == -1 {
+		    return packet.ResponsePacket{Status: "S-NVALID", Message: "Buffer not sent because it is nil"}
+		}
 		ctx.SaveSession(ctx.RawFD)
 		return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, n)}
     }
@@ -120,6 +129,9 @@ func handleSend(ctx *ExecutionContext) packet.ResponsePacket {
 	n, err := ExecuteWrite(ctx.Conn, ctx.Req.Data, ctx.Timeout)
 	if err != nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Send failed: " + err.Error()}
+	}
+	if n == -1 {
+		return packet.ResponsePacket{Status: "S-NVALID", Message: "Buffer not sent because it is nil"}
 	}
 	ctx.SaveSession(ctx.Conn)
     return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadata(n)}	
@@ -224,7 +236,9 @@ func handleSendTo(ctx *ExecutionContext) packet.ResponsePacket {
 		}
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Sendto failed: " + err.Error()}
 	}
-	
+	if n == -1 {
+		return packet.ResponsePacket{Status: "S-NVALID", Message: "Buffer not sent because it is nil"}
+	}
 	ctx.SaveSession(ctx.RawFD)
 	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, n)}
 }
