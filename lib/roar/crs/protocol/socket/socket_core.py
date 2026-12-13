@@ -61,7 +61,6 @@ class SocketCore:
         """Binding local connection"""
         self._ensure_open("bind")
         host, port, _, _ = parse_addr(address)
-
         packet = IPCPayloadBuilder.build(
             state=self,
             host=host,
@@ -72,7 +71,7 @@ class SocketCore:
         CRS.send(packet)
         return None
 
-    def listen(self, backlog: int) -> None:
+    def listen(self, backlog: int | None = None) -> None:
         """Waiting for incoming connection"""
         self._ensure_open("listen")
         packet = IPCPayloadBuilder.build(
