@@ -10,12 +10,6 @@ from lib.roar.crs.net_api import HTTPR
 
 
 def update():
-    url = "https://raw.githubusercontent.com/StormWorld0/storm-framework/main/data/data.json"
-    try:
-        latest_version = HTTPR().get(url).run().json()["version"]
-    except Exception as e:
-        print(f"ERROR VERSION UPDATE => {e}")
-
     # Get the latest info without changing the locale first
     subprocess.run(["git", "fetch", "--all"], stdout=subprocess.DEVNULL)
 
@@ -31,8 +25,8 @@ def update():
         ["git", "reset", "--hard", "origin/main"], stdout=subprocess.PIPE, text=True
     )
 
-    if process.returncode == 0:
-        print(f"\n[✓] System updated to version => {latest_version}")
+    if process.returncode != 0:
+        print(f"\n[!] Failed to update storm-framework")
 
     # Trigger Compiler ONLY IF needed
     try:
