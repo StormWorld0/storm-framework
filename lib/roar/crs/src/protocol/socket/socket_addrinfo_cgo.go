@@ -39,19 +39,24 @@ import (
 func getAddrInfo(ctx *ExecutionContext) ([]map[string]interface{}, int, error) {
 	// Convert host (*string) to C-string
 	var cNode *C.char
-	if ctx.Req.Host != nil {
+	if ctx.Req.Host != nil && *ctx.Req.Host != nil {
 		hostStrVal := DerefString(ctx.Req.Host, "")
-		cNode = C.CString(hostStrVal)
-		defer C.free(unsafe.Pointer(cNode))
+		if hostStrVal != "" {
+		    cNode = C.CString(hostStrVal)
+		    defer C.free(unsafe.Pointer(cNode))
+		}
 	}
 
 	// Convert serv (*any) to C-string
-	var cService *C.char
-	if ctx.Req.Serv != nil {
-		servStrVal := DerefString(ctx.Req.Serv, "0")
-		cService = C.CString(servStrVal)
-		defer C.free(unsafe.Pointer(cService))
-	}
+    var cService *C.char
+    if ctx.Req.Serv != nil && *ctx.Req.Serv != nil {
+    	servStrVal := DerefString(ctx.Req.Serv, "")
+	    if servStrVal != "" {
+		    cService = C.CString(servStrVal)
+		    defer C.free(unsafe.Pointer(cService))
+	    }
+    }
+
 
 	family := ParseAF(ctx.Req.AF)
 	sockType := ParseSockType(ctx.Req.SType)
