@@ -39,7 +39,7 @@ import (
 func getAddrInfo(ctx *ExecutionContext) ([]map[string]interface{}, int, error) {
 	// Convert host (*string) to C-string
 	var cNode *C.char
-	if ctx.Req.Host != nil && *ctx.Req.Host != nil {
+	if ctx.Req.Host != nil {
 		hostStrVal := DerefString(ctx.Req.Host, "")
 		if hostStrVal != "" {
 		    cNode = C.CString(hostStrVal)
