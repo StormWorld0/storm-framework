@@ -6,7 +6,7 @@ from .response import SocketResponse
 from .socket_opt_listen import ListenOptions
 from .socket_re_listen import ListenResolv
 from .socket_fd import ListenFD
-from .validate import parse_flags, parse_addr
+from .validate import parse_hint, parse_addr
 from ...endpoint import CRS
 
 
@@ -26,7 +26,7 @@ class ClientListener(
         """Sending all data"""
         self._ensure_open("sendall")
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self.state,
@@ -48,7 +48,7 @@ class ClientListener(
         """Sending data"""
         self._ensure_open("send")
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self.state,
@@ -70,7 +70,7 @@ class ClientListener(
         """Taking Buffer"""
         self._ensure_open("recv")
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self.state,
@@ -93,7 +93,7 @@ class ClientListener(
         self._ensure_open("sendto")
         host, port, _, _ = parse_addr(address)
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self.state,
@@ -116,7 +116,7 @@ class ClientListener(
         """Taking Buffer"""
         self._ensure_open("recvfrom")
         if flags is not None:
-            flags = parse_flags(flags)
+            flags = parse_hint(flags)
 
         packet = IPCPayloadBuilder.build(
             state=self.state,
@@ -142,7 +142,7 @@ class ClientListener(
         CRS.send(packet)
         return None
 
-    def close(self, fileno: int | None = None) -> None:
+    def close(self, fileno: int | object | None = None) -> None:
         """
         Disconnecting Client Listener
 
@@ -155,7 +155,7 @@ class ClientListener(
         """
         self._ensure_open("close")
 
-        def closefd(val) -> None:
+        def closepy(val) -> None:
             if isinstance(val, bool):
                 return None
             if not isinstance(val, int):
@@ -171,7 +171,11 @@ class ClientListener(
                 return None
 
         if fileno is not None:
-            closefd(fileno)
+            fileobj = fileno
+            if isinstance(fileobj, int):
+                closepy(fileobj)
+            if isinstance(fileobj, type(self)):
+                fileobj.closefd()
 
         packet = IPCPayloadBuilder.build(
             state=self.state,
