@@ -14,9 +14,27 @@ func parseConstant(input any, lookupMap map[string]int, defaultVal int) int {
 
 	switch v := input.(type) {
 	case int:
-		return v // If int
+		return int(v)
+	case int64:
+		return int(v)
+	case uint64:
+		return int(v)
+	case int32:
+		return int(v)
+	case uint32:
+		return int(v)
+	case int16:
+		return int(v)
+	case uint16:
+		return int(v)
+	case int8:
+		return int(v)
+	case uint8:
+		return int(v)
 	case float64:
-		return int(v) // Handling numbers from JSON Unmarshal
+		return int(v)
+	case float32:
+		return int(v)
 	case string:
 		clean := strings.ToUpper(strings.TrimSpace(v))
 		if clean == "" {
