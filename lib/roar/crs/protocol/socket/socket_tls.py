@@ -12,15 +12,16 @@ class SocketTLS:
         cert: str,
         key: str,
         ca: str | None = None,
-        verify: bool = True,
-    ) -> tuple[object | None, object]:
+        verify: bool = False,
+    ) -> tuple[object, object]:
         """
-        Upgrade connection to TLS/SSL
+        Upgrade connection to TLS
 
         `uptls` returns 2 elements `conn, resp = uptls()`
         `conn` refers to a derived object `uptls`
         which can be used to perform I/O operations and set options
-        or take options up to close() or close(fileno)
+        or take options up to close() or close(fileno).
+        `resp` is an instance object of SocketResponse.
         """
         self._ensure_open("uptls")
         if self.is_tls:
@@ -37,7 +38,5 @@ class SocketTLS:
         )
 
         resp = CRS.send(packet)
-        if resp.get("status") == "SUCCESS":
-            self.is_tls = True
-            return ObjectTLS(state=self), SocketResponse(resp)
-        return None, SocketResponse(resp)
+        self.is_tls = True
+        return ObjectTLS(state=self), SocketResponse(resp)
