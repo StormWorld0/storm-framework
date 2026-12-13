@@ -93,6 +93,21 @@ class ObjectTLS:
         CRS.send(packet)
         return None
 
+    def settimeout(self, value: float | int | None) -> Self:
+        """Global Timeout"""
+        self.state._ensure_open("settimeout")
+        if value is None:
+            self.state.timeout = None
+            return self
+            
+        if isinstance(value, bool):
+            raise TypeError("'settimeout' does not support boolean")
+        if not isinstance(value, (float, int)):
+            raise TypeError("'settimeout' only supports float or int.")
+        
+        self.state.timeout = value
+        return self
+
     def getsockopt(self, level: int, name: int) -> int:
         """Getting socket options"""
         self.state._ensure_open("getsockopt")
