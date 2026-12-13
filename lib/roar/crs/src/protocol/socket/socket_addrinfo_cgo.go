@@ -48,7 +48,7 @@ func getAddrInfo(ctx *ExecutionContext) ([]map[string]interface{}, int, error) {
 	// Convert serv (*any) to C-string
 	var cService *C.char
 	if ctx.Req.Serv != nil {
-		servStrVal := DerefString(ctx.Req.Serv, "")
+		servStrVal := DerefString(ctx.Req.Serv, "0")
 		cService = C.CString(servStrVal)
 		defer C.free(unsafe.Pointer(cService))
 	}
