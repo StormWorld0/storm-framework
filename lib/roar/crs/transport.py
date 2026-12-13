@@ -116,7 +116,7 @@ class CRSD:
 
     @classmethod
     def _cleanup_runtime_locked(cls):
-    """Membersihkan pool socket dan state lokal. Lifecycle proses diurus PIDManager."""
+    """Membersihkan pool socket dan state lokal."""
         with cls._pool_lock:
             slots = list(cls._pool)
             cls._pool.clear()
@@ -191,7 +191,7 @@ class CRSD:
             ):
                 return True
 
-            cls._cleanup_runtime_locked(terminate_proc=True)
+            cls._cleanup_runtime_locked()
 
             binary_path = call_bin("crs_engine")
             if (
@@ -229,7 +229,7 @@ class CRSD:
                     slots.append(cls._create_slot(idx, ready_sock_name, proc))
             except Exception as e:
                 smf.printd("Failed initializing crs_engine UDS pool", e, level="ERROR")
-                cls._cleanup_runtime_locked(terminate_proc=True)
+                cls._cleanup_runtime_locked()
                 return False
 
             with cls._pool_lock:
