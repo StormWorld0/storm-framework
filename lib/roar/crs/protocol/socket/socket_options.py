@@ -46,6 +46,7 @@ class SocketOptions:
 
     def settimeout(self, value: float | int | None) -> Self:
         """Global Timeout"""
+        self._ensure_open("settimeout")
         if value is None:
             self.timeout = None
             return self
@@ -60,4 +61,5 @@ class SocketOptions:
 
     def gettimeout(self) -> int | float | None:
         """Taking a timeout"""
+        self._ensure_open("gettimeout")
         return self.timeout
