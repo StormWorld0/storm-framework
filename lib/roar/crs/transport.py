@@ -148,32 +148,63 @@ class CRSD:
     @classmethod
     def _ensure_healthy_pool(cls) -> bool:
         proc = cls._process
-        if proc is None or proc.poll() is not None or not cls._sock_name:
+        sock_name = cls._sock_name
+        if proc is None or proc.poll() is not None or not sock_name:
             return False
 
-        sock_name = cls._sock_name
         with cls._pool_lock:
             if cls._process is not proc or proc.poll() is not None:
                 return False
+            unhealthy_count = sum(1 for s in cls._pool if not s.healthy)
+            missing_count = max(0, POOL_SIZE - len(cls._pool))
+            to_create = unhealthy_count + missing_count
 
-            # Ganti slot yang tidak sehat jika proses engine masih hidup
-            for idx, slot in enumerate(list(cls._pool)):
-                if not slot.healthy:
-                    cls._close_slot(slot)
-                    try:
-                        cls._pool[idx] = cls._create_slot(idx, sock_name, proc)
-                    except Exception:
-                        cls._pool[idx].healthy = False
+        if to_create == 0:
+            with cls._pool_lock:
+                return any(s.healthy for s in cls._pool)
 
-            # Pastikan jumlah slot mencapai POOL_SIZE
-            while len(cls._pool) < POOL_SIZE:
-                idx = len(cls._pool)
-                try:
-                    cls._pool.append(cls._create_slot(idx, sock_name, proc))
-                except Exception:
-                    break
+        fresh_slots: list[_UDSConnSlot] = []
+        for _ in range(to_create):
+            if cls._process is not proc or proc.poll() is not None:
+                break
+            try:
+                fresh_slots.append(cls._create_slot(0, sock_name, proc))
+            except Exception:
+                break
 
-            return any(s.healthy for s in cls._pool)
+        if not fresh_slots:
+            with cls._pool_lock:
+                return any(s.healthy for s in cls._pool)
+
+        retired_slots: list[_UDSConnSlot] = []
+        with cls._pool_lock:
+            if cls._process is not proc or proc.poll() is not None:
+                retired_slots.extend(fresh_slots)
+                fresh_slots = []
+            else:
+                # Ganti slot yang memang masih unhealthy terlebih dahulu
+                for idx, slot in enumerate(cls._pool):
+                    if not slot.healthy and fresh_slots:
+                        new_slot = fresh_slots.pop(0)
+                        new_slot.slot_id = idx
+                        cls._pool[idx] = new_slot
+                        retired_slots.append(slot)
+
+                # Tambah slot baru jika jumlah pool masih kurang dari POOL_SIZE
+                while len(cls._pool) < POOL_SIZE and fresh_slots:
+                    new_slot = fresh_slots.pop(0)
+                    new_slot.slot_id = len(cls._pool)
+                    cls._pool.append(new_slot)
+
+                # Sisa slot yang tidak terpakai ditutup
+                retired_slots.extend(fresh_slots)
+
+            healthy_exists = any(s.healthy for s in cls._pool)
+
+        for old_slot in retired_slots:
+            cls._close_slot(old_slot)
+            
+        return any(s.healthy for s in cls._pool)
 
     @classmethod
     def _turn_on_process(cls) -> bool:
@@ -348,7 +379,7 @@ class CRSD:
         ):
             req_timeout: float | None = float(raw_timeout) + 1.0
         else:
-            req_timeout = None
+            req_timeout = 100.0
 
         event = threading.Event()
 
@@ -372,34 +403,30 @@ class CRSD:
                     "message": f"Write IPC experienced BrokenPipe on slot {slot.slot_id}",
                 }, {}
 
-            wait_interval = 0.5
+            wait_interval = 0.2
             elapsed = 0.0
-            proc = cls._process
 
-            if req_timeout is None:
-                while proc is not None and proc.poll() is None:
-                    if event.wait(timeout=wait_interval):
-                        break
-                else:
+            while True:
+                # Tunggu event terlebih dahulu
+                if event.wait(timeout=wait_interval) or event.is_set():
+                    break
+
+                # Cek status proses engine terbaru
+                current_proc = cls._process
+                if current_proc is None or current_proc.poll() is not None:
                     return {
                         "status": "ERROR",
-                        "message": "Engine crashed while waiting for infinite response",
+                        "message": "Engine crashed or restarted while waiting for response",
                     }, {}
-            else:
-                while elapsed < req_timeout:
-                    if event.wait(timeout=wait_interval):
-                        break
-                    if proc is None or proc.poll() is not None:
-                        return {
-                            "status": "ERROR",
-                            "message": "Engine crashed while waiting for response",
-                        }, {}
+
+                # Hanya hitung elapsed dan cek timeout jika req_timeout diatur (bukan None)
+                if req_timeout is not None:
                     elapsed += wait_interval
-                else:
-                    return {
-                        "status": "TIMEOUT",
-                        "message": f"IPC Timeout ({req_timeout:.1f}s)",
-                    }, {}
+                    if elapsed >= req_timeout:
+                        return {
+                            "status": "TIMEOUT",
+                            "message": f"IPC Timeout ({req_timeout:.1f}s)",
+                        }, {}
 
             with cls._dict_lock:
                 res_dict = cls._responses.pop(
