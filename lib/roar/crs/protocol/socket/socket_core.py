@@ -3,7 +3,7 @@ import os
 from .socket_listener import ClientListener
 from .state_build import IPCPayloadBuilder
 from .response import SocketResponse
-from .validate import parse_addr
+from .validate import parse_addr, parse_hint
 from .utils_fd import build_uds
 from ...endpoint import CRS
 from typing import Self
@@ -34,6 +34,8 @@ class SocketCore:
             type = self.SOCK_STREAM
         if proto is None:
             proto = 0
+            
+        type = parse_hint(type)
 
         self.family = family
         self.type = type
