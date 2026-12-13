@@ -6,7 +6,6 @@
 
 import subprocess
 import sys
-from lib.roar.crs.net_api import HTTPR
 
 
 def update():
