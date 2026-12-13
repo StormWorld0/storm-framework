@@ -116,8 +116,8 @@ func DerefString[T any](ptr *T, defaultValue string) string {
 func DerefInt[T any](ptr *T, defaultValue int) int {
 	valStr := DerefString(ptr, "")
 	if valStr != "" {
-		if err := strconv.Atoi(valStr); err == nil {
-			return defaultValue
+		if v, e := strconv.Atoi(valStr); e == nil {
+			return v
 		}
 	}
 	return defaultValue
