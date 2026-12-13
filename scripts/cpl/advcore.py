@@ -61,9 +61,9 @@ def safe_mode():
             return core
 
         workers = cores
-        print(f"[*] Linux detected > {core} cores. Used > {workers} cores")
+        print(f"Linux detected > {core} cores. Used > {workers} cores")
     else:
         workers = core
-        print(f"[*] Linux Standar detected > {workers} cores")
+        print(f"Linux Standar detected > {workers} cores")
 
     return workers
