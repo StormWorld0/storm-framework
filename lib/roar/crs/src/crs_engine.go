@@ -23,7 +23,7 @@ import (
 )
 
 const (
-	responseQueueSize = 1000
+	responseQueueSize = 10000
 	writeTimeout      = 2 * time.Second
 	shutdownTimeout   = 2 * time.Second
 )
