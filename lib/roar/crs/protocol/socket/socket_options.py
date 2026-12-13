@@ -42,7 +42,7 @@ class SocketOptions:
 
         resp = CRS.send(packet)
         r = SocketResponse(resp)
-        return r._data.get("val_opt", -1)
+        return r._data.get("val_opt")
 
     def settimeout(self, value: float | int) -> Self:
         """Global Timeout"""
