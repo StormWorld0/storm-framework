@@ -18,8 +18,6 @@ class SocketState:
         self.mode = "socket"
         self.infotls = False
         self.flag = True
-        # Used by listen
-        self.cfd = -1  # Set default
         # CRS session isolation
         self.sessid = f"socket_sess_{uuid.uuid4().hex[:12]}"
         self._is_closed = False
@@ -124,5 +122,5 @@ class IPCPayloadBuilder:
             "offset": offset,
             "count": count,
             "uds-path": fileno,
-            "client-fd": cfd if cfd is not None else state.cfd,
+            "client-fd": cfd if cfd is not None else -1,
         }
