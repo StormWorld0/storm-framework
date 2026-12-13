@@ -44,7 +44,7 @@ class SocketOptions:
         r = SocketResponse(resp)
         return r._data.get("val_opt")
 
-    def settimeout(self, value: float | int) -> Self:
+    def settimeout(self, value: float | int | None) -> Self:
         """Global Timeout"""
         if isinstance(value, bool):
             raise TypeError("'settimeout' does not support boolean")
