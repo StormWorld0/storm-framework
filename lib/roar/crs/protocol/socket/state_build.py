@@ -9,8 +9,6 @@ class SocketState:
     """
 
     def __init__(self, family=None, type=None, proto=None, fileno=None):
-        self.host = None
-        self.port = None
         self.timeout = None
         self.family = family
         self.type = type
