@@ -87,10 +87,9 @@ class IPCPayloadBuilder:
     ) -> dict:
 
         # Encoding data payload
-        data_str = ""
+        data_bytes = b""
         if data:
-            data_bytes = data.encode("utf-8") if isinstance(data, str) else data
-            data_str = base64.b64encode(data_bytes).decode("utf-8")
+            data_bytes = data.encode("utf-8") if isinstance(data, (str, int, float)) else data
 
         return {
             "primitive": "SOCKET",
@@ -102,7 +101,7 @@ class IPCPayloadBuilder:
             "stype": stype if stype is not None else state.type,
             "sproto": sproto if sproto is not None else state.proto,
             "service": serv,
-            "data": data_str,
+            "data": data_bytes,
             "opt-level": level,
             "opt-name": name,
             "opt-value": value,
