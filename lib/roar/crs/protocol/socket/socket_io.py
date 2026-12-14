@@ -94,7 +94,7 @@ class SocketIO:
         data: bytes,
         address: tuple[str, int],
         flags: int | None = None,
-    ) -> SocketResponse:
+    ) -> int:
         """Send datagram along with Host & Port"""
         self._ensure_open("sendto")
         host, port, _, _ = parse_addr(address)
