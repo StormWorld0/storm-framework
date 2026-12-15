@@ -12,13 +12,6 @@ class NormHttp:
         if headers is None:
             headers = {}
 
-        json = state.json
-        body = state.body
-        if json is not None:
-            body = json.dumps(json)
-        elif body is None:
-            body = ""
-
         if not isinstance(headers, dict):
             raise TypeError(f"Headers must be a Dict, got {type(headers).__name__}")
 
@@ -65,6 +58,13 @@ class NormHttp:
         if timeout <= 0:
             raise ValueError(f"Timeout must be greater than {timeout}")
 
+        json = state.json
+        body = state.body
+        if json is not None:
+            body = json.dumps(json)
+        elif body is None:
+            body = ""
+            
         packet = IPCPayloadBuilder.build(
             method=state.method,
             url=state.url,
