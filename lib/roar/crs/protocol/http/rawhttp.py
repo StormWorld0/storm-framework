@@ -27,6 +27,7 @@ class RawHttp:
         if not isinstance(headers, dict):
             raise TypeError(f"Headers must be a Dict, got {type(headers).__name__}")
 
+        timeout = state.timeout
         if timeout <= 0:
             raise ValueError(f"Timeout must be greater than {timeout}")
 
