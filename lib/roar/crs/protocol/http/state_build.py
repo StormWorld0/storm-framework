@@ -44,7 +44,7 @@ class HTTPState:
         self.cert = cert
         self.key = key
         self.ca = ca
-        _send_request()
+        self._send_request()
 
     def _send_request(self):
         if self.rawhttp:
