@@ -39,7 +39,6 @@ class HTTPState:
         self.cert = cert
         self.key = key
         self.ca = ca
-        self._send_request()
 
 
 class IPCPayloadBuilder:
