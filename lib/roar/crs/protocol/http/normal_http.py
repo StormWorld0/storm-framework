@@ -1,7 +1,8 @@
 from typing import Any
+from .method_norm import NormMethod
 
 
-class HTTPMethod:
+class HTTPMethod(NormMethod):
     """Collection of normal http function methods"""
 
     def _set_state(
@@ -11,8 +12,15 @@ class HTTPMethod:
         body: str | bytes | dict[str, Any] | None = None,
         json: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
-        **kwargs,
-    ):
+        timeout: int | float | None = None,
+        cert: str | None = None,
+        key: str | None = None,
+        ca: str | None = None,
+        retry: int | None = None,
+        redirect: bool | None = None,
+        verify: bool | None = None,
+        info_tls: bool | None = None,
+    ) -> HTTPResponse:
         """
         Internal dispatcher to validate and update centrally.
         """
@@ -27,86 +35,59 @@ class HTTPMethod:
         if not isinstance(headers, dict):
             raise TypeError(f"Headers must be a Dict, got {type(headers).__name__}")
 
-        # Set metadata HTTP
-        self._method = method.upper()
-        self._rawhttp = False
-        self._url = url
-        self._body = body
+        bool_opts = {"redirect": redirect, "verify": verify, "tls": info_tls}
+        for k, v in bool_opts.items():
+            if v is not None:
+                if not isinstance(v, bool):
+                    raise TypeError(
+                        f"Option '{k}' must be a boolean, got {type(v).__name__}"
+                    )
 
-        # Merge headers
-        default_headers = getattr(self, "_headers", {}) or {}
-        if isinstance(default_headers, dict):
-            merged_headers = default_headers.copy()
-            merged_headers.update(headers)
-            self._headers = merged_headers
-        else:
-            self._headers = headers
+        if retry is not None:
+            if isinstance(retry, bool):
+                raise TypeError("Retry only accepts int not boolean")
+            if not isinstance(retry, int):
+                raise TypeError(
+                    f"Option 'retry' must be an integer, got {type(retry).__name__}"
+                )
+            if retry < 0 or retry > 100:
+                raise ValueError("Option 'retry' must be between 0 and 100")
 
-        return self
+        if cert is not None:
+            if not isinstance(cert, str):
+                raise TypeError(
+                    f"Option 'cert' must be string, got {type(cert).__name__}"
+                )
+
+        if key is not None:
+            if not isinstance(key, str):
+                raise TypeError(f"Option 'key' must be string, got {type(key).__name__}")
+
+        if ca is not None:
+            if not isinstance(ca, str):
+                raise TypeError(f"Option 'ca' must be string, got {type(ca).__name__}")
+
+        if timeout <= 0:
+            raise ValueError(f"Timeout must be greater than {value}")
+
+        packet = IPCPayloadBuilder.build(
+            method=method,
+            url=url,
+            headers=headers,
+            body=body,
+            timeout=timeout,
+            retry=retry,
+            redirect=redirect,
+            verify=verify,
+            info_tls=info_tls,
+            cert=cert,
+            key=key,
+            ca=ca,
+            rawhttp=False,
+        )
+        return HTTPResponse(CRS.send(packet))
+        
 
     # ------------------------------------------------------------------
     # HTTP Method Interfaces
     # ------------------------------------------------------------------
-
-    def get(self, url: str, headers: dict[str, str] | None = None, **kwargs):
-        return self._set_state("GET", url, headers=headers, **kwargs)
-
-    def post(
-        self,
-        url: str,
-        headers: dict[str, str] | None = None,
-        body: str | bytes | dict[str, Any] | None = None,
-        json: dict[str, Any] | None = None,
-        **kwargs,
-    ):
-        return self._set_state(
-            "POST", url, body=body, json=json, headers=headers, **kwargs
-        )
-
-    def put(
-        self,
-        url: str,
-        headers: dict[str, str] | None = None,
-        body: str | bytes | dict[str, Any] | None = None,
-        json: dict[str, Any] | None = None,
-        **kwargs,
-    ):
-        return self._set_state(
-            "PUT", url, body=body, json=json, headers=headers, **kwargs
-        )
-
-    def patch(
-        self,
-        url: str,
-        headers: dict[str, str] | None = None,
-        body: str | bytes | dict[str, Any] | None = None,
-        json: dict[str, Any] | None = None,
-        **kwargs,
-    ):
-        return self._set_state(
-            "PATCH", url, body=body, json=json, headers=headers, **kwargs
-        )
-
-    def delete(
-        self,
-        url: str,
-        headers: dict[str, str] | None = None,
-        body: str | bytes | dict[str, Any] | None = None,
-        json: dict[str, Any] | None = None,
-        **kwargs,
-    ):
-        return self._set_state(
-            "DELETE", url, body=body, json=json, headers=headers, **kwargs
-        )
-
-    def head(self, url: str, headers: dict[str, str] | None = None, **kwargs):
-        return self._set_state("HEAD", url, headers=headers, **kwargs)
-
-    def options(self, url: str, headers: dict[str, str] | None = None, **kwargs):
-        return self._set_state("OPTIONS", url, headers=headers, **kwargs)
-
-    def trace(self, url: str, headers: dict[str, str] | None = None, **kwargs):
-        return self._set_state("TRACE", url, headers=headers, **kwargs)
-
-    def connect(self, url: str, headers: dict[str, str] | None = None, **kwargs):
-        return self._set_state("CONNECT", url, headers=headers, **kwargs)
