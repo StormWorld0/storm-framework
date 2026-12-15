@@ -8,10 +8,16 @@ from .rawhttp import RawHttp
 from .normhttp import NormHttp
 
 
-class HTTPClient(HTTPState, HTTPMethod):
+class HTTPClientMeta(type):
+    def __call__(cls, *args, **kwargs):
+        instance = super().__call__(*args, **kwargs)
+        return instance._sending_request()
+
+
+class HTTPClient(HTTPState, HTTPMethod, metaclass=HTTPClientMeta):
     """OOP namespace for HTTP operations (Hardened Engine)"""
 
-    def _send_request(self):
+    def _sending_request(self):
         if self.rawhttp:
             return RawHttp.sending_rawhttp(self)
         else:
