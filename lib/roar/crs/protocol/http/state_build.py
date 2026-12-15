@@ -15,11 +15,11 @@ class HTTPState:
 
     def __init__(
         self,
-        method: str = "GET",
-        url: str | None = None,
-        headers: dict[str, str] | None = {},
-        body: str | bytes | dict[str, Any] = "",
-        json: dict[str, Any] = {},
+        method: str,
+        url: str,
+        headers: dict[str, str] | None = None,
+        body: str | bytes | dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
         timeout: int | float = 2.0,
         retry: int = 2,
         redirect: bool = True,
@@ -44,8 +44,10 @@ class HTTPState:
         self.cert = cert
         self.key = key
         self.ca = ca
+        _send_request()
 
-        if rawhttp:
+    def _send_request(self):
+        if self.rawhttp:
             return RawHttp(self)
         else:
             return NormHttp(self)
