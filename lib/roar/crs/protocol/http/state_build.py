@@ -15,8 +15,8 @@ class HTTPState:
 
     def __init__(
         self,
-        method: str,
         url: str,
+        method: str = "GET",
         headers: dict[str, str] | None = None,
         body: str | bytes | dict[str, Any] | None = None,
         json: dict[str, Any] | None = None,
@@ -30,7 +30,7 @@ class HTTPState:
         key: str = "",
         ca: str = "",
     ):
-        self.method = method
+        self.method = method.upper()
         self.url = url
         self.headers = headers
         self.body = body
