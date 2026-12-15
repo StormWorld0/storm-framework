@@ -13,8 +13,6 @@ class HTTPState:
     """Configuration Management"""
 
     def __init__(self):
-        self._rawhttp = rawhttp
-
         # Inheritance of rawhttp methods
         self.raw = RawHttp(state=self)
 
