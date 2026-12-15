@@ -5,7 +5,7 @@
 import json
 import base64
 
-from typing import Dict
+from typing import Dict, Any
 from .rawhttp import RawHttp
 
 
@@ -24,7 +24,6 @@ class IPCPayloadBuilder:
 
     @staticmethod
     def build(
-        state: HTTPState,
         method: str | None = None,
         url: str | None = None,
         headers: dict[str, str] | None = None,
