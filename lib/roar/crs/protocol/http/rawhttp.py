@@ -30,7 +30,7 @@ class RawHttp:
         timeout = state.timeout
         if timeout <= 0:
             raise ValueError(f"Timeout must be greater than {timeout}")
-            
+
         packet = IPCPayloadBuilder.build(
             method=state.method,
             url=state.url,
