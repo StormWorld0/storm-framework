@@ -9,10 +9,8 @@ class RawHttp:
     Each HTTP method will update `self.state` and return an instance of `HTTPState` (HTTPR).
     """
 
-    def __init__(self, state: object):
-        self._sending_rawhttp(state)
-
-    def _sending_rawhttp(self, state: object) -> HTTPResponse:
+    @staticmethod
+    def sending_rawhttp(state: object) -> HTTPResponse:
         headers = state.headers
         if headers is None:
             headers = {}
