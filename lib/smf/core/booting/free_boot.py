@@ -66,6 +66,7 @@ def sysboot():
         smf.printf("\n[*] Booting successfully stopped.")
         sys.exit(2)
     except Exception as e:
+        pid.kill_id("crs_engine")
         smf.printf(
             "[*] There was a failure while booting =>", e, file=sys.stderr, flush=True
         )
