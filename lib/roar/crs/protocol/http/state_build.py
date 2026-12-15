@@ -12,9 +12,43 @@ from .rawhttp import RawHttp
 class HTTPState:
     """Configuration Management"""
 
-    def __init__(self):
-        # Inheritance of rawhttp methods
-        self.raw = RawHttp(state=self)
+    def __init__(
+        self, 
+        method: str = "GET",
+        url: str | None = None, 
+        headers: dict[str, str] | None= {}, 
+        body: str | bytes | dict[str, Any] = "",
+        json: dict[str, Any] = {},
+        timeout: int | float = 2.0,
+        retry: int = 2,
+        redirect: bool = True,
+        verify: bool = False,
+        info_tls: bool = False,
+        rawhttp: bool = False,
+        cert: str = "",
+        key: str = "",
+        ca: str = "",
+    ):
+        self.method = method
+        self.url = url
+        self.headers = headers
+        self.body = body
+        self.json = json
+        self.timeout = timeout
+        self.retry = retry
+        self.redirect = redirect
+        self.verify = verify
+        self.info_tls = info_tls
+        self.rawhttp = rawhttp
+        self.cert = cert
+        self.key = key
+        self.ca = ca
+        
+        if rawhttp:
+            return RawHttp(self)
+        else:
+            return NormHttp(self)
+        
 
 
 class IPCPayloadBuilder:
@@ -35,7 +69,7 @@ class IPCPayloadBuilder:
         cert: str | None = None,
         key: str | None = None,
         ca: str | None = None,
-    ) -> Dict:
+    ) -> dict:
 
         body_str = ""
         encode = ""
