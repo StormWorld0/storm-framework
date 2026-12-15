@@ -20,7 +20,6 @@ class HTTPResponse:
         self.raw_response = raw_response
         self._status: str = raw_response.get("status", "UNKNOWN")
         self._message: str = raw_response.get("message", "UNKNOWN")
-        # Payload "Data" dari Go IPC
         self._data: Dict[str, Any] = raw_response.get("data", {})
         self._headers: Dict[str, str] = self._data.get("headers") or {}
 
@@ -107,99 +106,6 @@ class HTTPResponse:
         except json.JSONDecodeError:
             smf.printd("Failed to parse response body as JSON", level="WARN")
             return None
-
-    def _to_db_payload(
-        self,
-        method: str,
-        host: str,
-        tls: bool = False,
-    ) -> Dict[str, Any]:
-        """Mengubah response HTTP menjadi structured dictionary untuk db_api."""
-
-        res = parse_url(host)
-        ips = domain_to_ip(res["domain"])
-
-        ipv4 = ips["ipv4"]
-        ipv6 = ips["ipv6"]
-
-        primary_ip = ipv4[0] if ipv4 else ipv6[0] if ipv6 else None
-
-        server_header = self.get_headers("server")
-        content_type = self.get_headers("content-type", "unknown")
-
-        MAX_BODY_LEN = 4096
-        raw_body = self.body
-        is_truncated = False
-
-        if len(raw_body) > MAX_BODY_LEN:
-            raw_body = raw_body[:MAX_BODY_LEN]
-            is_truncated = True
-
-        extracted_port = res.get("port")
-        if not extracted_port:
-            extracted_port = 443 if res["scheme"] == "https" else 80
-
-        info = (
-            f"Status: {self.status_code} | Server: {server_header} | Proto: {self.proto}"[
-                :255
-            ]
-        )
-
-        note_data = {
-            "headers": self.headers,
-            "body_preview": raw_body,
-            "method": method,
-            "content_type": content_type,
-            "original_length": len(self.body),
-            "is_truncated": is_truncated,
-        }
-
-        tls_dict = None
-        if tls and self.tls:
-            tls_dict = {
-                "subject": self.tls.subject,
-                "issuer": self.tls.issuer,
-                "alt_name": self.tls.dns_name,
-                "not_after": self.tls.expires,
-                "protocol": (
-                    [self.tls.version]
-                    if getattr(self.tls, "version", "Unknown") != "Unknown"
-                    else []
-                ),
-                "cipher": (
-                    {"ciphers": [self.tls.cipher]}
-                    if getattr(self.tls, "cipher", "Unknown") != "Unknown"
-                    else {}
-                ),
-                "certificate": json.dumps(
-                    {
-                        "cert_chain": getattr(self.tls, "cert_chain", None),
-                        "hostname": getattr(self.tls, "hostname", None),
-                        "protocol": getattr(self.tls, "protocol", None),
-                        "handshake": getattr(self.tls, "handshake", None),
-                        "session_resume": getattr(self.tls, "session_resume", None),
-                    }
-                ),
-            }
-
-        payload = (
-            DataBuilder()
-            .add_host(
-                address=primary_ip,
-                hostname=[res["domain"]] if res.get("domain") else [],
-            )
-            .add_service(
-                port=int(extracted_port),
-                proto="tcp",
-                name="https" if res["scheme"] == "https" else "http",
-                state="open" if self.ok else "closed",
-                info=info,
-                tls_info=tls_dict,
-            )
-            .add_note(ntype="http.headers", data=note_data)
-            .build()
-        )
-        return payload
 
     def __bool__(self):
         """Membuka syntax: if r.ok:"""
