@@ -10,9 +10,9 @@ class RawHttp:
     """
 
     def __init__(self, state):
-        """
-        Internal dispatcher to validate and update centrally.
-        """
+        self._sending_rawhttp(state)
+
+    def _sending_rawhttp(self, state) -> HTTPResponse:
         headers = state.headers
         if headers is None:
             headers = {}
@@ -30,7 +30,7 @@ class RawHttp:
         timeout = state.timeout
         if timeout <= 0:
             raise ValueError(f"Timeout must be greater than {timeout}")
-
+            
         packet = IPCPayloadBuilder.build(
             method=state.method,
             url=state.url,
