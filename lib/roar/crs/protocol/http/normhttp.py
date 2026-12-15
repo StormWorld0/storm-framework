@@ -6,10 +6,8 @@ from ...endpoint import CRS
 class NormHttp:
     """Collection of normal http function methods"""
 
-    def __init__(self, state: object):
-        self._sending_normhttp(state)
-
-    def _sending_normhttp(self, state: object) -> HTTPResponse:
+    @staticmethod
+    def sending_normhttp(state: object) -> HTTPResponse:
         headers = state.headers
         if headers is None:
             headers = {}
