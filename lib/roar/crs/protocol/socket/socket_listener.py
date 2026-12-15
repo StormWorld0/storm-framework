@@ -88,7 +88,7 @@ class ClientListener(
         data: bytes,
         address: tuple[str, int],
         flags: int | None = None,
-    ) -> SocketResponse:
+    ) -> int:
         """Send datagram along with Host & Port"""
         self._ensure_open("sendto")
         host, port, _, _ = parse_addr(address)
@@ -106,7 +106,8 @@ class ClientListener(
         )
 
         resp = CRS.send(packet)
-        return SocketResponse(resp)
+        r = SocketResponse(resp)
+        return r.int_bytes
 
     def recvfrom(
         self,
