@@ -7,7 +7,7 @@ from ...endpoint import CRS
 class NormHttp(NormMethod):
     """Collection of normal http function methods"""
 
-    def _set_state(self, state) -> HTTPResponse:
+    def __init__(self, state) -> HTTPResponse:
         """
         Internal dispatcher to validate and update centrally.
         """
@@ -70,7 +70,7 @@ class NormHttp(NormMethod):
 
         packet = IPCPayloadBuilder.build(
             method=state.method,
-            url=url,
+            url=state.url,
             headers=headers,
             body=body,
             timeout=timeout,
