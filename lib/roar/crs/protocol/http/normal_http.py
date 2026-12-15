@@ -71,7 +71,7 @@ class HTTPMethod(NormMethod):
                 raise TypeError(f"Option 'ca' must be string, got {type(ca).__name__}")
 
         if timeout <= 0:
-            raise ValueError(f"Timeout must be greater than {value}")
+            raise ValueError(f"Timeout must be greater than {timeout}")
 
         packet = IPCPayloadBuilder.build(
             method=method,
