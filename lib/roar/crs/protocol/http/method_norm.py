@@ -1,3 +1,5 @@
+from typing import Any
+
 class NormMethod:
 
     def get(
