@@ -35,9 +35,7 @@ class ClientListener(
             flags=flags,
             mode="sendall",
         )
-
-        resp = CRS.send(packet)
-        r = SocketResponse(resp)
+        r = SocketResponse(CRS.send(packet))
         return r.int_bytes
 
     def send(
@@ -57,9 +55,7 @@ class ClientListener(
             flags=flags,
             mode="send",
         )
-
-        resp = CRS.send(packet)
-        r = SocketResponse(resp)
+        r = SocketResponse(CRS.send(packet))
         return r.int_bytes
 
     def recv(
@@ -79,9 +75,7 @@ class ClientListener(
             flags=flags,
             mode="recv",
         )
-
-        resp = CRS.send(packet)
-        return SocketResponse(resp)
+        return SocketResponse(CRS.send(packet))
 
     def sendto(
         self,
@@ -104,9 +98,7 @@ class ClientListener(
             flags=flags,
             mode="sendto",
         )
-
-        resp = CRS.send(packet)
-        r = SocketResponse(resp)
+        r = SocketResponse(CRS.send(packet))
         return r.int_bytes
 
     def recvfrom(
@@ -126,9 +118,7 @@ class ClientListener(
             flags=flags,
             mode="recvfrom",
         )
-
-        resp = CRS.send(packet)
-        return SocketResponse(resp)
+        return SocketResponse(CRS.send(packet))
 
     def shutdown(self, how: int) -> None:
         """Closing read/write"""
@@ -139,7 +129,6 @@ class ClientListener(
             how=how,
             mode="shutdown",
         )
-
         CRS.send(packet)
         return None
 
@@ -155,7 +144,6 @@ class ClientListener(
         is still active, close it manually with `closefd(fileno)`.
         """
         self._ensure_open("close")
-
         def closepy(val) -> None:
             if isinstance(val, bool):
                 return None
@@ -183,7 +171,6 @@ class ClientListener(
             cfd=self._cfd,
             mode="close-cfd",
         )
-
         self._is_closed_cfd = True
         CRS.send(packet)
         return None
