@@ -34,10 +34,3 @@ func ParseBody(body interface{}) (io.Reader, error) {
 		return bytes.NewReader(data), nil
 	}
 }
-
-func GetUserAgent(ua string) string {
-	if ua != "" {
-		return ua
-	}
-	return "storm-framework/3.0 (CRS Engine)"
-}
