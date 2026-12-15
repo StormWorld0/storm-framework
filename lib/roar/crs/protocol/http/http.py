@@ -7,6 +7,7 @@ from .methodmix import HTTPMethod
 from .rawhttp import RawHttp
 from .normhttp import NormHttp
 
+
 class HTTPClient(HTTPState, HTTPMethod):
     """OOP namespace for HTTP operations (Hardened Engine)"""
 
