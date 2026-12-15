@@ -63,27 +63,12 @@ class IPCPayloadBuilder:
         key: str | None = None,
         ca: str | None = None,
     ) -> dict:
-
-        body_str = ""
-        encode = ""
-        if isinstance(body, str):
-            body_bytes = body.encode("utf-8")
-            body_str = base64.b64encode(body_bytes).decode("utf-8")
-            encode = "string"
-        if isinstance(body, dict):
-            body_bytes = json.dumps(body).encode("utf-8")
-            body_str = base64.b64encode(body_bytes).decode("utf-8")
-            encode = "dict"
-        if isinstance(body, bytes):
-            body_str = base64.b64encode(body).decode("utf-8")
-            encode = "bytes"
-
         return {
             "primitive": "HTTP",
             "method": method,
             "url": url,
             "headers": headers or {},
-            "body": body_str,
+            "body": body or "",
             "redirect": redirect,
             "rawmode": rawhttp,
             "info_tls": info_tls,
@@ -93,5 +78,4 @@ class IPCPayloadBuilder:
             "tls-ca": ca,
             "retry": retry,
             "timeout": timeout,
-            "encoding": encode,
         }
