@@ -49,7 +49,7 @@ func getNameInfo(ctx *ExecutionContext) (string, string, error) {
 	}
 
 	var cHostIP *C.char
-	if addr != "" {
+	if *addr != "" {
 	    hostFinal := DerefString(addr, "")
 	    cHostIP := C.CString(hostFinal)
 		defer C.free(unsafe.Pointer(cHostIP))
