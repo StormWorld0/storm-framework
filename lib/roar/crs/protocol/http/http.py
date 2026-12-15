@@ -13,9 +13,9 @@ class HTTPClient(HTTPState, HTTPMethod):
 
     def _send_request(self):
         if self.rawhttp:
-            return RawHttp(self)
+            return RawHttp.sending_rawhttp(self)
         else:
-            return NormHttp(self)
+            return NormHttp.sending_normhttp(self)
 
     def __enter__(self):
         return self
