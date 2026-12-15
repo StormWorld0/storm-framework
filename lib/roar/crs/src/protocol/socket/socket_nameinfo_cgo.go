@@ -39,7 +39,6 @@ int call_getnameinfo(const char *ip_str, int port, uint32_t flowinfo, uint32_t s
 import "C"
 import (
 	"fmt"
-	"strconv"
 	"unsafe"
 )
 
