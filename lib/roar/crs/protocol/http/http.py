@@ -4,10 +4,17 @@
 from .gmixin import *  # noqa
 from .state_build import HTTPState
 from .methodmix import HTTPMethod
-
+from .rawhttp import RawHttp
+from .normhttp import NormHttp
 
 class HTTPClient(HTTPState, HTTPMethod):
     """OOP namespace for HTTP operations (Hardened Engine)"""
+
+    def _send_request(self):
+        if self.rawhttp:
+            return RawHttp(self)
+        else:
+            return NormHttp(self)
 
     def __enter__(self):
         return self
