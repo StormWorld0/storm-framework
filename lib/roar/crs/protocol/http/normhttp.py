@@ -4,10 +4,10 @@ from .method_norm import NormMethod
 from ...endpoint import CRS
 
 
-class NormHttp(NormMethod):
+class NormHttp:
     """Collection of normal http function methods"""
 
-    def __init__(self, state) -> HTTPResponse:
+    def __init__(self, state):
         """
         Internal dispatcher to validate and update centrally.
         """
