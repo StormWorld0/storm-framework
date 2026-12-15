@@ -31,9 +31,7 @@ class SocketResolver:
             flags=flags,
             mode="getaddrinfo",
         )
-
-        resp = CRS.send(packet)
-        response = SocketResponse(resp)
+        response = SocketResponse(CRS.send(packet))
         return response.addrinfo
 
     def getnameinfo(
@@ -56,9 +54,7 @@ class SocketResolver:
             flags=flags,
             mode="getnameinfo",
         )
-
-        resp = CRS.send(packet)
-        response = SocketResponse(resp)
+        response = SocketResponse(CRS.send(packet))
         return response.nameinfo
 
     def getsockname(self) -> tuple[str, int]:
@@ -68,9 +64,7 @@ class SocketResolver:
             state=self,
             mode="getsockname",
         )
-
-        resp = CRS.send(packet)
-        response = SocketResponse(resp)
+        response = SocketResponse(CRS.send(packet))
         return response.local_ip
 
     def getpeername(self) -> tuple[str, int]:
@@ -80,7 +74,5 @@ class SocketResolver:
             state=self,
             mode="getpeername",
         )
-
-        resp = CRS.send(packet)
-        response = SocketResponse(resp)
+        response = SocketResponse(CRS.send(packet))
         return response.remote_ip
