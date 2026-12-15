@@ -26,7 +26,7 @@ func ExecuteRaw(req packet.RequestPacket, timeout time.Duration) packet.Response
 	}
 
 	// Otomatis konversi body (string/bytes/json) menjadi io.Reader
-	bodyReader, err := ParseBody(req.Encoding, req.Body)
+	bodyReader, err := ParseBody(req.Body)
 	if err != nil {
 		return BuildErrorResponse("H-ERROR", "rawhttp", "Body parse error: "+err.Error())
 	}
@@ -35,7 +35,6 @@ func ExecuteRaw(req packet.RequestPacket, timeout time.Duration) packet.Response
 	headers := make(map[string][]string)
 	headers["Host"] = []string{parsedURL.Host}
 	headers["User-Agent"] = []string{GetUserAgent(req.UA)}
-	
 	for k, v := range req.Headers {
 		headers[k] = []string{v}
 	}
