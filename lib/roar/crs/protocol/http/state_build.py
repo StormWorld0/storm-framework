@@ -7,6 +7,7 @@ import base64
 
 from typing import Any
 from .rawhttp import RawHttp
+from .normhttp import NormHttp
 
 
 class HTTPState:
