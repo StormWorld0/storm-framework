@@ -25,9 +25,9 @@ class SocketResolver:
             state=self,
             host=address,
             serv=service,
-            addr_fam=family,
-            stype=type,
-            sproto=proto,
+            family=family,
+            type=type,
+            proto=proto,
             flags=flags,
             mode="getaddrinfo",
         )
