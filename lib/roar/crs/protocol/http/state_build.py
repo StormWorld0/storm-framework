@@ -2,12 +2,10 @@
 # -- License SMF
 # -- Author zxelzy
 
-import smf
 import json
 import base64
 
 from typing import Dict
-from apps.utility.colors import CC
 from .rawhttp import RawHttp
 
 
@@ -41,7 +39,7 @@ class IPCPayloadBuilder:
         key: str | None = None,
         ca: str | None = None,
     ) -> Dict:
-        
+
         body_str = ""
         encode = ""
         if isinstance(body, str):
@@ -70,6 +68,6 @@ class IPCPayloadBuilder:
             "tls-key": key,
             "tls-ca": ca,
             "retry": retry,
-            "timeout":timeout,
+            "timeout": timeout,
             "encoding": encode,
         }
