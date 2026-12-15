@@ -1,3 +1,5 @@
+from lib.proto import http
+
 metadata = {
     "Name": "Testing HTTP GET",
     "Description": """
@@ -12,15 +14,10 @@ Testing HTTPR GET
 REQUIRED_OPTIONS = {"URL": ""}
 
 
-def execute(options, log, net):
+def execute(options, log):
     url = options.get("URL")
-    http = net.HTTPR()
     try:
-        http.timeout(10.0)
-        http.setoptions(retry=2, verify=False)
-        http.get(url)
-        resp = http.run()
-
+        resp = http.request(url, timeout=10)
         if resp.ok:
             log.printf("Server =>", resp.get_headers("server", "UNKNOWN"))
             log.printf("Status =>", resp.status_code)
