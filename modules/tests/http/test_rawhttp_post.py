@@ -1,3 +1,5 @@
+from lib.proto import http
+
 metadata = {
     "Name": "Testing HTTP POST",
     "Description": """
@@ -14,20 +16,13 @@ REQUIRED_OPTIONS = {"URL": ""}
 
 def execute(options, log, net):
     url = options.get("URL")
-
-    http = net.HTTPR()
     try:
-        http.timeout(10.0)
-        http.setoptions(retry=2, verify=False)
-
-        # Header & Raw Binary Body (mengandung NULL byte \x00 & non-printable bytes)
+        # Header & Raw Binary Body (contains NULL bytes \x00 & non-printable bytes)
         headers = {"Content-Type": "application/octet-stream"}
-        payload_bytes = b"\x00\x01\x02\xff\xfe\xfd_RAW_SOCKET_"
+        data = b"\x00\x01\x02\xff\xfe\xfd"
 
-        # Tembak POST dengan Body Bytes
-        http.rawhttp.post(url, headers=headers, body=payload_bytes)
-        resp = http.run()
-
+        # Shoot POST with Body Bytes
+        resp = http.request(url, method=http.POST, headers=headers, body=data, timeout=10, raw=True)
         if resp.ok:
             log.printf("Server =>", resp.get_headers("server", "UNKNOWN"))
             log.printf("Status =>", resp.status_code)
