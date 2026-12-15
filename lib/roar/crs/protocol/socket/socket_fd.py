@@ -25,10 +25,8 @@ class ListenFD:
             mode="fileno-clt",
         )
 
-        resp = CRS.send(packet)
-        response = SocketResponse(resp)
-
-        if uds := response._data.get("client_uds"):
+        resp = SocketResponse(CRS.send(packet))
+        if uds := resp._data.get("client_uds"):
             fd = real_fd(uds)
             self._local_client_fd = fd
             return self._local_client_fd
