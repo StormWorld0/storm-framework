@@ -5,6 +5,7 @@ from .response import HTTPResponse
 from .method_norm import NormMethod
 from ...endpoint import CRS
 
+
 class HTTPMethod(NormMethod):
     """Collection of normal http function methods"""
 
