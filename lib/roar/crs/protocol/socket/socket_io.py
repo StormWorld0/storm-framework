@@ -23,9 +23,7 @@ class SocketIO:
             flags=flags,
             mode="sendall",
         )
-
-        resp = CRS.send(packet)
-        r = SocketResponse(resp)
+        r = SocketResponse(CRS.send(packet))
         return r.int_bytes
 
     def sendfile(
@@ -43,9 +41,7 @@ class SocketIO:
             count=count,
             mode="sendfile",
         )
-
-        resp = CRS.send(packet)
-        r = SocketResponse(resp)
+        r = SocketResponse(CRS.send(packet))
         return r.int_bytes
 
     def send(
@@ -64,9 +60,7 @@ class SocketIO:
             flags=flags,
             mode="send",
         )
-
-        resp = CRS.send(packet)
-        r = SocketResponse(resp)
+        r = SocketResponse(CRS.send(packet))
         return r.int_bytes
 
     def recv(
@@ -85,9 +79,7 @@ class SocketIO:
             flags=flags,
             mode="recv",
         )
-
-        resp = CRS.send(packet)
-        return SocketResponse(resp)
+        return SocketResponse(CRS.send(packet))
 
     def sendto(
         self,
@@ -109,9 +101,7 @@ class SocketIO:
             flags=flags,
             mode="sendto",
         )
-
-        resp = CRS.send(packet)
-        r = SocketResponse(resp)
+        r = SocketResponse(CRS.send(packet))
         return r.int_bytes
 
     def recvfrom(
@@ -130,6 +120,4 @@ class SocketIO:
             flags=flags,
             mode="recvfrom",
         )
-
-        resp = CRS.send(packet)
-        return SocketResponse(resp)
+        return SocketResponse(CRS.send(packet))
