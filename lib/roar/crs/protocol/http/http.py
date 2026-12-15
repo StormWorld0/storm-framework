@@ -1,8 +1,9 @@
 # -- https://github.com/StormWorld0/storm-framework
 # -- License SMF
 # -- Author zxelzy
+
 from .state_build import HTTPState
-from .normal_http import HTTPMethod
+from .methodmix import HTTPMethod
 
 
 class HTTPClient(HTTPState, HTTPMethod):
