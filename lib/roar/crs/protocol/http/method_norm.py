@@ -1,9 +1,9 @@
 class NormMethod:
 
     def get(
-        self, 
-        url: str, 
-        headers: dict[str, str] | None = None, 
+        self,
+        url: str,
+        headers: dict[str, str] | None = None,
         timeout: int | float | None = None,
         cert: str | None = None,
         key: str | None = None,
@@ -14,8 +14,8 @@ class NormMethod:
         info_tls: bool | None = None,
     ):
         return self._set_state(
-            method="GET", 
-            url=url, 
+            method="GET",
+            url=url,
             headers=headers,
             timeout=timeout,
             cert=cert,
@@ -43,11 +43,11 @@ class NormMethod:
         info_tls: bool | None = None,
     ):
         return self._set_state(
-            method="POST", 
-            url=url, 
-            body=body, 
-            json=json, 
-            headers=headers, 
+            method="POST",
+            url=url,
+            body=body,
+            json=json,
+            headers=headers,
             timeout=timeout,
             cert=cert,
             key=key,
@@ -74,11 +74,11 @@ class NormMethod:
         info_tls: bool | None = None,
     ):
         return self._set_state(
-            method="PUT", 
-            url=url, 
-            body=body, 
-            json=json, 
-            headers=headers, 
+            method="PUT",
+            url=url,
+            body=body,
+            json=json,
+            headers=headers,
             timeout=timeout,
             cert=cert,
             key=key,
@@ -108,8 +108,8 @@ class NormMethod:
             method="PATCH",
             url=url,
             body=body,
-            json=json, 
-            headers=headers, 
+            json=json,
+            headers=headers,
             timeout=timeout,
             cert=cert,
             key=key,
@@ -136,11 +136,11 @@ class NormMethod:
         info_tls: bool | None = None,
     ):
         return self._set_state(
-            method="DELETE", 
-            url=url, 
-            body=body, 
-            json=json, 
-            headers=headers, 
+            method="DELETE",
+            url=url,
+            body=body,
+            json=json,
+            headers=headers,
             timeout=timeout,
             cert=cert,
             key=key,
@@ -152,8 +152,8 @@ class NormMethod:
         )
 
     def head(
-        self, 
-        url: str, 
+        self,
+        url: str,
         headers: dict[str, str] | None = None,
         timeout: int | float | None = None,
         cert: str | None = None,
@@ -165,9 +165,9 @@ class NormMethod:
         info_tls: bool | None = None,
     ):
         return self._set_state(
-            method="HEAD", 
-            url=url, 
-            headers=headers, 
+            method="HEAD",
+            url=url,
+            headers=headers,
             timeout=timeout,
             cert=cert,
             key=key,
@@ -179,8 +179,8 @@ class NormMethod:
         )
 
     def options(
-        self, 
-        url: str, 
+        self,
+        url: str,
         headers: dict[str, str] | None = None,
         timeout: int | float | None = None,
         cert: str | None = None,
@@ -192,8 +192,8 @@ class NormMethod:
         info_tls: bool | None = None,
     ):
         return self._set_state(
-            method="OPTIONS", 
-            url=url, 
+            method="OPTIONS",
+            url=url,
             headers=headers,
             timeout=timeout,
             cert=cert,
@@ -206,35 +206,8 @@ class NormMethod:
         )
 
     def trace(
-        self, 
-        url: str, 
-        headers: dict[str, str] | None = None, 
-        timeout: int | float | None = None,
-        cert: str | None = None,
-        key: str | None = None,
-        ca: str | None = None,
-        retry: int | None = None,
-        redirect: bool | None = None,
-        verify: bool | None = None,
-        info_tls: bool | None = None,
-    ):
-        return self._set_state(
-            method="TRACE", 
-            url=url,
-            headers=headers, 
-            timeout=timeout,
-            cert=cert,
-            key=key,
-            ca=ca,
-            retry=retry,
-            redirect=redirect,
-            verify=verify,
-            info_tls=info_tls,
-        )
-
-    def connect(
-        self, 
-        url: str, 
+        self,
+        url: str,
         headers: dict[str, str] | None = None,
         timeout: int | float | None = None,
         cert: str | None = None,
@@ -246,9 +219,9 @@ class NormMethod:
         info_tls: bool | None = None,
     ):
         return self._set_state(
-            method="CONNECT", 
+            method="TRACE",
             url=url,
-            headers=headers, 
+            headers=headers,
             timeout=timeout,
             cert=cert,
             key=key,
@@ -258,5 +231,30 @@ class NormMethod:
             verify=verify,
             info_tls=info_tls,
         )
-        
-        
+
+    def connect(
+        self,
+        url: str,
+        headers: dict[str, str] | None = None,
+        timeout: int | float | None = None,
+        cert: str | None = None,
+        key: str | None = None,
+        ca: str | None = None,
+        retry: int | None = None,
+        redirect: bool | None = None,
+        verify: bool | None = None,
+        info_tls: bool | None = None,
+    ):
+        return self._set_state(
+            method="CONNECT",
+            url=url,
+            headers=headers,
+            timeout=timeout,
+            cert=cert,
+            key=key,
+            ca=ca,
+            retry=retry,
+            redirect=redirect,
+            verify=verify,
+            info_tls=info_tls,
+        )
