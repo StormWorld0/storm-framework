@@ -105,6 +105,8 @@ class ObjectTLS:
             raise TypeError("'settimeout' does not support boolean")
         if not isinstance(value, (float, int)):
             raise TypeError("'settimeout' only supports float or int.")
+        if value <= 0:
+            raise ValueError("'settimeout' invalid value")
 
         self.state.timeout = value
         return self
