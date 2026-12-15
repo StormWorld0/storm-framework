@@ -47,9 +47,9 @@ class SocketCore:
 
         packet = IPCPayloadBuilder.build(
             state=self,
-            addr_fam=family,
-            stype=type,
-            sproto=proto,
+            family=family,
+            type=type,
+            proto=proto,
             fileno=uds,
             mode="socket",
         )
