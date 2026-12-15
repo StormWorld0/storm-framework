@@ -41,8 +41,8 @@ func BuildSuccessResponse(resp *http.Response, infoTLS bool, engine string) pack
 
 	meta := map[string]interface{}{
 		"status_code": resp.StatusCode,
-		"body":        string(bodyBytes),
 		"headers":     headers,
+		"body":        string(bodyBytes),
 		"engine":      engine,
 	}
 
