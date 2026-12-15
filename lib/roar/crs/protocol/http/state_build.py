@@ -22,7 +22,7 @@ class HTTPState:
         redirect: bool = True,
         verify: bool = False,
         info_tls: bool = False,
-        rawhttp: bool = False,
+        raw: bool = False,
         cert: str = "",
         key: str = "",
         ca: str = "",
@@ -37,7 +37,7 @@ class HTTPState:
         self.redirect = redirect
         self.verify = verify
         self.info_tls = info_tls
-        self.rawhttp = rawhttp
+        self.rawhttp = raw
         self.cert = cert
         self.key = key
         self.ca = ca
