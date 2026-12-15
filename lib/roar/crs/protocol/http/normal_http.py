@@ -86,7 +86,6 @@ class HTTPMethod(NormMethod):
             rawhttp=False,
         )
         return HTTPResponse(CRS.send(packet))
-        
 
     # ------------------------------------------------------------------
     # HTTP Method Interfaces
