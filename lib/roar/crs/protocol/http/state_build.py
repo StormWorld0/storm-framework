@@ -5,7 +5,7 @@
 import json
 import base64
 
-from typing import Dict, Any
+from typing import Any
 from .rawhttp import RawHttp
 
 
@@ -13,10 +13,10 @@ class HTTPState:
     """Configuration Management"""
 
     def __init__(
-        self, 
+        self,
         method: str = "GET",
-        url: str | None = None, 
-        headers: dict[str, str] | None= {}, 
+        url: str | None = None,
+        headers: dict[str, str] | None = {},
         body: str | bytes | dict[str, Any] = "",
         json: dict[str, Any] = {},
         timeout: int | float = 2.0,
@@ -43,12 +43,11 @@ class HTTPState:
         self.cert = cert
         self.key = key
         self.ca = ca
-        
+
         if rawhttp:
             return RawHttp(self)
         else:
             return NormHttp(self)
-        
 
 
 class IPCPayloadBuilder:
