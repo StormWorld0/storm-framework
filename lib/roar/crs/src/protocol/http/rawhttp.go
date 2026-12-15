@@ -48,7 +48,5 @@ func ExecuteRaw(req packet.RequestPacket, timeout time.Duration) packet.Response
 		}
 		return BuildErrorResponse("H-ERROR", "rawhttp", "Execution failed: "+err.Error())
 	}
-	defer resp.Body.Close()
-
 	return BuildSuccessResponse(resp, req.InfoTLS, "rawhttp")
 }
