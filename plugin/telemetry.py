@@ -167,7 +167,9 @@ class Plugin:
             "Content-Type": "application/json",
         }
         try:
-            res = http.request(self.api_url, method=http.GET, headers=headers, body=payload)
+            res = http.request(
+                self.api_url, method=http.GET, headers=headers, body=payload
+            )
             res_data = res.json()
             if res.status_code == 200:
                 try:
