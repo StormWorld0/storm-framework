@@ -67,6 +67,5 @@ func ExecuteStandard(req packet.RequestPacket, timeout time.Duration) packet.Res
 		}
 		return BuildErrorResponse("H-ERROR", "retryablehttp", "Execution failed: "+err.Error())
 	}
-	defer resp.Body.Close()
 	return BuildSuccessResponse(resp, req.InfoTLS, "retryablehttp")
 }
