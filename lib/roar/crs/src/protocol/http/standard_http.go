@@ -43,7 +43,7 @@ func ExecuteStandard(req packet.RequestPacket, timeout time.Duration) packet.Res
 		}
 	}
 
-	bodyReader, err := ParseBody(req.Encoding, req.Body)
+	bodyReader, err := ParseBody(req.Body)
 	if err != nil {
 		return BuildErrorResponse("H-ERROR", "retryablehttp", "Body parse error: "+err.Error())
 	}
@@ -68,6 +68,5 @@ func ExecuteStandard(req packet.RequestPacket, timeout time.Duration) packet.Res
 		return BuildErrorResponse("H-ERROR", "retryablehttp", "Execution failed: "+err.Error())
 	}
 	defer resp.Body.Close()
-
 	return BuildSuccessResponse(resp, req.InfoTLS, "retryablehttp")
 }
