@@ -15,7 +15,6 @@ class SocketState:
         self.proto = proto
 
         self.keepalive = True
-        self.mode = "socket"
         self.infotls = False
         self.flag = True
         # CRS session isolation
@@ -51,10 +50,10 @@ class IPCPayloadBuilder:
         host: str | None = None,
         port: int | None = None,
         serv: str | int | None = None,
-        data: str | bytes = b"",
-        addr_fam: int | None = None,
-        stype: int | None = None,
-        sproto: int | None = None,
+        data: str | bytes | None = None,
+        family: int | None = None,
+        type: int | None = None,
+        proto: int | None = None,
         level: int | None = None,
         name: int | None = None,
         value: int | None = None,
@@ -82,10 +81,10 @@ class IPCPayloadBuilder:
 
         # Encoding data payload
         data_bytes = b""
-        if data:
-            data_bytes = (
-                data.encode("utf-8") if isinstance(data, (str, int, float)) else data
-            )
+        if data is not None:
+            if not isinstance(data, (str, bytes)):
+                raise TypeError("Invalid data is not bytes or string")
+            data_bytes = data.encode("utf-8") if isinstance(data, str) else data
 
         return {
             "primitive": "SOCKET",
@@ -93,9 +92,9 @@ class IPCPayloadBuilder:
             "host": host,
             "port": port,
             "timeout": timeout if timeout is not None else state.timeout,
-            "addr-fam": addr_fam if addr_fam is not None else state.family,
-            "stype": stype if stype is not None else state.type,
-            "sproto": sproto if sproto is not None else state.proto,
+            "family": family if family is not None else state.family,
+            "type": type if type is not None else state.type,
+            "proto": proto if proto is not None else state.proto,
             "service": serv,
             "data": data_bytes,
             "opt-level": level,
