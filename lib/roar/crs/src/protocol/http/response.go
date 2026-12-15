@@ -27,6 +27,8 @@ func BuildErrorResponse(status string, engine string, message string) packet.Res
 
 // BuildSuccessResponse handles output normalization for both engines
 func BuildSuccessResponse(resp *http.Response, infoTLS bool, engine string) packet.ResponsePacket {
+	defer resp.Body.Close()
+	
 	bodyBytes, _ := io.ReadAll(io.LimitReader(resp.Body, MaxResponseBodySize))
 
 	headers := make(map[string]interface{})
