@@ -13,6 +13,7 @@ try:
     from ..banner_hlp import banner as style
 except ImportError as e:
     smf.printf(f"Error import interface =>", e, file=sys.stderr)
+    smf.printd("Error import interface", e, level="ERROR")
     sys.exit(2)
 
 
