@@ -8,7 +8,7 @@ import (
 )
 
 // ParseBody mendukung berbagai tipe data dari (bytes, string, reader, struct/json)
-func ParseBody(encoding string, body interface{}) (io.Reader, error) {
+func ParseBody(body interface{}) (io.Reader, error) {
 	if body == nil {
 		return nil, nil
 	}
