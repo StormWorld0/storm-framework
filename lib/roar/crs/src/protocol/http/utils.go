@@ -5,33 +5,15 @@ import (
 	"bytes"
 	"strings"
 	"encoding/json"
-    "encoding/base64"
 )
 
 // ParseBody mendukung berbagai tipe data dari (bytes, string, reader, struct/json)
-func ParseBody(encoding string, rawBody interface{}) (io.Reader, error) {
-	if rawBody == nil {
+func ParseBody(encoding string, body interface{}) (io.Reader, error) {
+	if body == nil {
 		return nil, nil
 	}
-
-	strBody, _ := rawBody.(string)
-	bodyDec, err := base64.StdEncoding.DecodeString(strBody)
-	if err != nil {
-	    return nil, err
-    }
 	
-	var bodyFinal interface{}
-	if encoding == "string" {
-		bodyFinal = string(bodyDec)
-	} else if encoding == "bytes" {
-		bodyFinal = bodyDec
-	} else if encoding == "dict" {
-		bodyFinal = bodyDec
-	} else {
-		bodyFinal = rawBody
-	}
-
-	switch b := bodyFinal.(type) {
+	switch b := body.(type) {
 	case string:
 		if b == "" {
 			return nil, nil
@@ -45,8 +27,6 @@ func ParseBody(encoding string, rawBody interface{}) (io.Reader, error) {
 	case io.Reader:
 		return b, nil
 	default:
-		// Jika modul mengirim map atau struct, otomatis di-encode sebagai JSON.
-		// Sangat berguna untuk eksploitasi API modern.
 		data, err := json.Marshal(b)
 		if err != nil {
 			return nil, err
