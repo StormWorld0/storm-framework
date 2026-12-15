@@ -4,12 +4,11 @@ import (
 	"io"
 	"net/http"
 	"strings"
-
 	"github.com/StormWorld0/storm-framework/lib/roar/crs/src/packet"
 	ctls "github.com/StormWorld0/storm-framework/lib/roar/crs/src/tls"
 )
 
-const MaxResponseBodySize = 2 << 20 // 2MB Hard Limit prevents Memory Exhaustion/DoS
+const MaxResponseBodySize = 5 << 20 // 5MB Hard Limit prevents Memory Exhaustion/DoS
 
 func BuildErrorResponse(status string, engine string, message string) packet.ResponsePacket {
 	switch status {
