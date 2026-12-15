@@ -6,10 +6,10 @@ from ...endpoint import CRS
 class NormHttp:
     """Collection of normal http function methods"""
 
-    def __init__(self, state):
-        """
-        Internal dispatcher to validate and update centrally.
-        """
+    def __init__(self, state: object):
+        self._sending_normhttp(state)
+
+    def _sending_normhttp(self, state: object) -> HTTPResponse:
         headers = state.headers
         if headers is None:
             headers = {}
