@@ -144,6 +144,7 @@ class ClientListener(
         is still active, close it manually with `closefd(fileno)`.
         """
         self._ensure_open("close")
+
         def closepy(val) -> None:
             if isinstance(val, bool):
                 return None
