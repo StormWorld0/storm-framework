@@ -7,7 +7,7 @@ import os
 import smf
 
 from apps.utility.colors import CC
-from lib.roar.crs.net_api import HTTPR
+from lib.proto import http
 from rootmap import ROOT
 
 
@@ -15,7 +15,7 @@ def check_update():
     # Url to github data json
     url = "https://raw.githubusercontent.com/StormWorld0/storm-framework/main/data/data.json"
     try:
-        resp = HTTPR().timeout(0.8).get(url).run()
+        resp = http.request(url)
         latest_version = resp.json()["version"]
 
         # Get local json data
