@@ -1,3 +1,5 @@
+from lib.proto import http
+
 metadata = {
     "Name": "Testing HTTP POST",
     "Description": """
@@ -12,22 +14,15 @@ Testing HTTPR POST
 REQUIRED_OPTIONS = {"URL": ""}
 
 
-def execute(options, log, net):
+def execute(options, log):
     url = options.get("URL")
-
-    http = net.HTTPR()
     try:
-        http.timeout(10.0)
-        http.setoptions(retry=2, verify=False)
-
-        # Header & Body Teks
+        # Header & Body Text
         headers = {"Content-Type": "text/plain"}
-        payload_str = "testing"
+        data = "testing"
 
-        # Tembak POST dengan Body String
-        http.post(url, headers=headers, body=payload_str)
-        resp = http.run()
-
+        # Shoot POST with Body String
+        resp = http.request(url, method=http.POST, headers=headers, body=data, timeout=10)
         if resp.ok:
             log.printf("Server =>", resp.get_headers("server", "UNKNOWN"))
             log.printf("Status =>", resp.status_code)
