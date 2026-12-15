@@ -64,7 +64,7 @@ class NormHttp:
             body = json.dumps(json)
         elif body is None:
             body = ""
-            
+
         packet = IPCPayloadBuilder.build(
             method=state.method,
             url=state.url,
