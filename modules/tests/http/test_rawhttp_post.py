@@ -22,7 +22,9 @@ def execute(options, log, net):
         data = b"\x00\x01\x02\xff\xfe\xfd"
 
         # Shoot POST with Body Bytes
-        resp = http.request(url, method=http.POST, headers=headers, body=data, timeout=10, raw=True)
+        resp = http.request(
+            url, method=http.POST, headers=headers, body=data, timeout=10, raw=True
+        )
         if resp.ok:
             log.printf("Server =>", resp.get_headers("server", "UNKNOWN"))
             log.printf("Status =>", resp.status_code)
