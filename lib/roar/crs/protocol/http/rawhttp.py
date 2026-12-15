@@ -9,20 +9,13 @@ class RawHttp:
     Each HTTP method will update `self.state` and return an instance of `HTTPState` (HTTPR).
     """
 
-    def __init__(self, state):
+    def __init__(self, state: object):
         self._sending_rawhttp(state)
 
-    def _sending_rawhttp(self, state) -> HTTPResponse:
+    def _sending_rawhttp(self, state: object) -> HTTPResponse:
         headers = state.headers
         if headers is None:
             headers = {}
-
-        json = state.json
-        body = state.body
-        if json is not None:
-            body = json.dumps(json)
-        elif body is None:
-            body = ""
 
         if not isinstance(headers, dict):
             raise TypeError(f"Headers must be a Dict, got {type(headers).__name__}")
@@ -30,6 +23,13 @@ class RawHttp:
         timeout = state.timeout
         if timeout <= 0:
             raise ValueError(f"Timeout must be greater than {timeout}")
+
+        json = state.json
+        body = state.body
+        if json is not None:
+            body = json.dumps(json)
+        elif body is None:
+            body = ""
 
         packet = IPCPayloadBuilder.build(
             method=state.method,
