@@ -14,9 +14,7 @@ class ListenResolv:
             cfd=self._cfd,
             mode="getsockname",
         )
-
-        resp = CRS.send(packet)
-        response = SocketResponse(resp)
+        response = SocketResponse(CRS.send(packet))
         return response.local_ip
 
     def getpeername(self) -> tuple[str, int]:
@@ -27,7 +25,5 @@ class ListenResolv:
             cfd=self._cfd,
             mode="getpeername",
         )
-
-        resp = CRS.send(packet)
-        response = SocketResponse(resp)
+        response = SocketResponse(CRS.send(packet))
         return response.remote_ip
