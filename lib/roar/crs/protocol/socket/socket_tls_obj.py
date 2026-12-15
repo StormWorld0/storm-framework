@@ -29,9 +29,7 @@ class ObjectTLS:
             flags=flags,
             mode="sendall",
         )
-
-        resp = CRS.send(packet)
-        r = SocketResponse(resp)
+        r = SocketResponse(CRS.send(packet))
         return r.int_bytes
 
     def send(
@@ -50,9 +48,7 @@ class ObjectTLS:
             flags=flags,
             mode="send",
         )
-
-        resp = CRS.send(packet)
-        r = SocketResponse(resp)
+        r = SocketResponse(CRS.send(packet))
         return r.int_bytes
 
     def recv(
@@ -71,9 +67,7 @@ class ObjectTLS:
             flags=flags,
             mode="recv",
         )
-
-        resp = CRS.send(packet)
-        return SocketResponse(resp)
+        return SocketResponse(CRS.send(packet))
 
     def setsockopt(
         self,
@@ -90,7 +84,6 @@ class ObjectTLS:
             value=value,
             mode="setsockopt",
         )
-
         CRS.send(packet)
         return None
 
@@ -120,9 +113,7 @@ class ObjectTLS:
             name=name,
             mode="getsockopt",
         )
-
-        resp = CRS.send(packet)
-        r = SocketResponse(resp)
+        r = SocketResponse(CRS.send(packet))
         return r._data.get("val_opt")
 
     def getsockname(self) -> tuple[str, int]:
@@ -132,9 +123,7 @@ class ObjectTLS:
             state=self.state,
             mode="getsockname",
         )
-
-        resp = CRS.send(packet)
-        response = SocketResponse(resp)
+        response = SocketResponse(CRS.send(packet))
         return response.local_ip
 
     def getpeername(self) -> tuple[str, int]:
@@ -144,9 +133,7 @@ class ObjectTLS:
             state=self.state,
             mode="getpeername",
         )
-
-        resp = CRS.send(packet)
-        response = SocketResponse(resp)
+        response = SocketResponse(CRS.send(packet))
         return response.remote_ip
 
     def close(self, fileno: int | object | None = None) -> None:
