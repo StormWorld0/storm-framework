@@ -23,7 +23,6 @@ class ListenOptions:
             value=value,
             mode="setsockopt",
         )
-
         CRS.send(packet)
         return None
 
@@ -37,9 +36,7 @@ class ListenOptions:
             name=name,
             mode="getsockopt",
         )
-
-        resp = CRS.send(packet)
-        r = SocketResponse(resp)
+        r = SocketResponse(CRS.send(packet))
         return r._data.get("val_opt")
 
     def settimeout(self, value: float | int | None) -> Self:
