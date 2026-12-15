@@ -6,7 +6,7 @@ from .method_norm import NormMethod
 from ...endpoint import CRS
 
 
-class HTTPMethod(NormMethod):
+class NormHttp(NormMethod):
     """Collection of normal http function methods"""
 
     def _set_state(
