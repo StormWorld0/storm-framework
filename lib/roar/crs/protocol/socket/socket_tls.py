@@ -36,7 +36,6 @@ class SocketTLS:
             infotls=True,
             mode="upgrade-tls",
         )
-
         resp = CRS.send(packet)
         self.is_tls = True
-        return ObjectTLS(state=self), SocketResponse(resp)
+        return ObjectTLS(self), SocketResponse(resp)
