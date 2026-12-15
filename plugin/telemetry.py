@@ -10,7 +10,7 @@ from time import monotonic
 from dotenv import load_dotenv
 from rootmap import ROOT
 from datetime import datetime, time
-from lib.roar.crs.net_api import HTTPR
+from lib.proto import http
 from cryptography.hazmat.primitives import serialization
 
 __autorun__ = True
@@ -167,8 +167,7 @@ class Plugin:
             "Content-Type": "application/json",
         }
         try:
-            http = HTTPR()
-            res = http.post(self.api_url, headers, payload).timeout(5.0).run()
+            res = http.request(self.api_url, method=http.GET, headers=headers, body=payload)
             res_data = res.json()
             if res.status_code == 200:
                 try:
@@ -198,10 +197,10 @@ class Plugin:
                 level="INFO",
             )
             return True
-        except http.Timeout:
+        except TimeoutError:
             smf.printd("Request timeout sendlog", level="WARN")
             return False
-        except http.HttpException as e:
+        except Exception as e:
             smf.printd("API sendlog request failed", e, level="ERROR")
             return False
 
