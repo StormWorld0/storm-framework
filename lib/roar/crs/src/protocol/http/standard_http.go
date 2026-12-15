@@ -2,7 +2,6 @@ package http
 
 import (
 	"net/http"
-	"net/url"
 	"errors"
 	"time"
 	"net"
@@ -16,11 +15,6 @@ func ExecuteStandard(req packet.RequestPacket, timeout time.Duration) packet.Res
 	retryOptions.RetryMax = req.Retry
 
 	client := retryablehttp.NewClient(retryOptions)
-
-	parsedURL, err := url.Parse(req.URL)
-	if err != nil {
-		return BuildErrorResponse("H-ERROR", "retryablehttp", "Invalid URL: "+err.Error())
-	}
 
 	tlsCfg, err := buildCustomTLSConfig(req)
 	if err != nil {
@@ -53,8 +47,6 @@ func ExecuteStandard(req packet.RequestPacket, timeout time.Duration) packet.Res
 		return BuildErrorResponse("H-ERROR", "retryablehttp", "Request creation failed: "+err.Error())
 	}
 
-	httpReq.Header.Set("Host", parsedURL.Host)
-	httpReq.Header.Set("User-Agent", GetUserAgent(req.UA))
 	for key, value := range req.Headers {
         httpReq.Header.Set(key, value)
     }
