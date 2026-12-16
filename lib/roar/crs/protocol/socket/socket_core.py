@@ -80,7 +80,7 @@ class SocketCore:
             mode="listen",
         )
 
-        resp = CRS.send(packet)
+        CRS.send(packet)
         return None
 
     def accept(self) -> tuple[object, tuple[str, int]]:
