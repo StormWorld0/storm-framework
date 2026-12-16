@@ -3,8 +3,11 @@
 # -- Author zxelzy
 
 from .helper._cmixin import *  # noqa
+from ...endpoint import CRS
 
-from .state_build import SocketState
+from .validate import parse_hint, parse_addr
+from .response import SocketResponse
+from .state_build import SocketState, IPCPayloadBuilder
 from .constants import ConstantsMix
 
 from .socket_core import SocketCore
@@ -78,9 +81,23 @@ def getaddrinfo(
     sockaddr in the form of tuple ip, port, flowinfo, scope_id depends
     ipv4 or ipv6.
     """
-    sock = socket()
-    return sock.getaddrinfo(address, service, family, type, proto, flags)
+    state = SocketState()
+    if flags is not None:
+        flags = parse_hint(flags)
 
+    packet = IPCPayloadBuilder.build(
+        state=state,
+        host=address,
+        serv=service,
+        family=family,
+        type=type,
+        proto=proto,
+        flags=flags,
+        mode="getaddrinfo",
+    )
+    response = SocketResponse(CRS.send(packet))
+    return response.addrinfo
+    
 
 def getnameinfo(
     address: tuple[str, int, int, int],
@@ -92,5 +109,19 @@ def getnameinfo(
 
     This function can return `tuple[str, str]`
     """
-    sock = socket()
-    return sock.getnameinfo(address, flags)
+    state = SocketState()
+    host, port, flow, scope = parse_addr(address)
+    if flags is not None:
+        flags = parse_hint(flags)
+
+    packet = IPCPayloadBuilder.build(
+        state=state,
+        host=host,
+        port=port,
+        flowinfo=flow,
+        scopeid=scope,
+        flags=flags,
+        mode="getnameinfo",
+    )
+    response = SocketResponse(CRS.send(packet))
+    return response.nameinfo
