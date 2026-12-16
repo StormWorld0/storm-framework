@@ -23,12 +23,6 @@ class HTTPClient(HTTPState, HTTPMethod, metaclass=HTTPClientMeta):
         else:
             return NormHttp.sending_normhttp(self)
 
-    def __enter__(self):
-        return self
-
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        return False
-
 
 class request(HTTPClient):
     pass
