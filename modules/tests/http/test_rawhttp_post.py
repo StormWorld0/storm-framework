@@ -19,7 +19,7 @@ def execute(options, log, net):
     try:
         # Header & Raw Binary Body (contains NULL bytes \x00 & non-printable bytes)
         headers = {"Content-Type": "application/octet-stream"}
-        data = b"\x00\x01\x02\xff\xfe\xfd"
+        data = b"\x00\x01\x02\xff\xfe\xfd_crs_engine"
 
         # Shoot POST with Body Bytes
         resp = http.request(
@@ -28,6 +28,6 @@ def execute(options, log, net):
         if resp.ok:
             log.printf("Server =>", resp.get_headers("server", "UNKNOWN"))
             log.printf("Status =>", resp.status_code)
-            log.printf("Body   =>", resp.body[:1000])
+            log.printf("Body   =>", resp.body)
     except Exception as e:
         log.printf("Error http requests =>", e)
