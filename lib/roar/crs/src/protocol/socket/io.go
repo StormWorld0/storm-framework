@@ -34,7 +34,7 @@ func ExecuteWrite(conn net.Conn, buf []byte, timeout time.Duration) (int, error)
 	}
 
 	if timeout > 0 {
-	    conn.SetWriteDeadline(time.Now().Add(timeout))
+	    _ = conn.SetWriteDeadline(time.Now().Add(timeout))
 	    defer conn.SetWriteDeadline(time.Time{})
 	}
 	
@@ -58,7 +58,7 @@ func ExecuteRead(conn net.Conn, readSize int, timeout time.Duration) ([]byte, in
 	}
 
 	if timeout > 0 {
-	    conn.SetReadDeadline(time.Now().Add(timeout))
+	    _ = conn.SetReadDeadline(time.Now().Add(timeout))
 	    defer conn.SetReadDeadline(time.Time{})
     }
 	
@@ -76,11 +76,11 @@ func ExecuteSendSyscall6(fd int, buf []byte, timeout time.Duration, flags int) (
 
 	if timeout > 0 {
 		tv := unix.NsecToTimeval(timeout.Nanoseconds())
-		unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
+		_ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
 
 		defer func() {
 			zeroTv := unix.Timeval{Sec: 0, Usec: 0}
-		    unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
+		    _ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
 		}()
 	}
 
@@ -107,11 +107,11 @@ func ExecuteSendAllSyscall6(fd int, buf []byte, timeout time.Duration, flags int
 
 	if timeout > 0 {
 		tv := unix.NsecToTimeval(timeout.Nanoseconds())
-		unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
+		_ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
 
 		defer func() {
 			zeroTv := unix.Timeval{Sec: 0, Usec: 0}
-		    unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
+		    _ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
 		}()
 	}
 
@@ -153,11 +153,11 @@ func ExecuteSendFile(outfd int, file string, offset int64, count int64, timeout 
 
 	if timeout > 0 {
 		tv := unix.NsecToTimeval(timeout.Nanoseconds())
-		unix.SetsockoptTimeval(outfd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
+		_ = unix.SetsockoptTimeval(outfd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
 
 		defer func() {
 			zeroTv := unix.Timeval{Sec: 0, Usec: 0}
-		    unix.SetsockoptTimeval(outfd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
+		    _ = unix.SetsockoptTimeval(outfd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
 		}()
 	}
 
@@ -203,11 +203,11 @@ func ExecuteSendToSyscall6(fd int, buf []byte, sa unix.Sockaddr, timeout time.Du
 
 	if timeout > 0 {
 		tv := unix.NsecToTimeval(timeout.Nanoseconds())
-		unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
+		_ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
 
 		defer func() {
 			zeroTv := unix.Timeval{Sec: 0, Usec: 0}
-			unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
+			_ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
 		}()
 	}
 
@@ -263,11 +263,11 @@ func ExecuteRecvFromSyscall6(fd int, readSize int, timeout time.Duration, flag i
 
 	if timeout > 0 {
 		tv := unix.NsecToTimeval(timeout.Nanoseconds())
-		unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_RCVTIMEO, &tv)
+		_ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_RCVTIMEO, &tv)
 
 		defer func() {
 			zeroTv := unix.Timeval{Sec: 0, Usec: 0}
-			unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_RCVTIMEO, &zeroTv)
+			_ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_RCVTIMEO, &zeroTv)
 		}()
 	}
 
