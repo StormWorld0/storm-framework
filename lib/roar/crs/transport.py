@@ -448,7 +448,10 @@ class CRSD:
                     msg_id, {"status": "ERROR", "message": "Response lost or engine died"}
                 )
             if was_closed:
-                return {"ok": False, "error": "UDS slot closed while waiting for response"}
+                return {
+                    "ok": False,
+                    "error": "UDS slot closed while waiting for response",
+                }
 
             return res_dict, {}
         except (BrokenPipeError, ConnectionResetError, OSError):
