@@ -448,10 +448,12 @@ class CRSD:
                     msg_id, {"status": "ERROR", "message": "Response lost or engine died"}
                 )
             if was_closed:
-                return {
-                    "ok": False,
-                    "error": "UDS slot closed while waiting for response",
-                }
+                smf.printd(
+                    f"pending request {msg_id}", 
+                    f"UDS slot ({entry["slot_id"]}) closed:{entry["closed"]}, while waiting for response", 
+                    level="WARN"
+                )
+                return {}, {}
 
             return res_dict, {}
         except (BrokenPipeError, ConnectionResetError, OSError):
@@ -459,7 +461,7 @@ class CRSD:
             cls._ensure_healthy_pool()
             return {
                 "status": "BROKEN",
-                "message": f"(CRS.send) experienced BrokenPipe on slot {slot.slot_id}",
+                "message": f"(CRSD.send) experienced BrokenPipe on slot {slot.slot_id}",
             }, {}
         except Exception as e:
             smf.printd("Error send IPC CRS", e, level="ERROR")
