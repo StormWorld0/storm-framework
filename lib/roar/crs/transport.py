@@ -3,6 +3,7 @@
 # -- Author: zxelzy
 
 from dataclasses import dataclass, field
+from typing import TypedDict
 import os
 import select
 import socket
@@ -29,6 +30,12 @@ class _UDSConnSlot:
     reader_thread: threading.Thread | None = None
 
 
+class PendingReq(TypedDict):
+    event: threading.Event
+    slot_id: int
+    closed: bool
+
+
 class CRSD:
     """IPC via Linux Abstract UDS Pool + MessagePack (Thread-Safe & Correlation by msg_id)."""
 
@@ -41,7 +48,7 @@ class CRSD:
     _pool_lock = threading.Lock()
     _dict_lock = threading.Lock()
 
-    _pending_requests: dict[str, threading.Event] = {}
+    _pending_requests: dict[str, PendingReq] = {}
     _responses: dict[str, dict] = {}
     _stderr_thread: threading.Thread | None = None
 
@@ -314,7 +321,7 @@ class CRSD:
                         with cls._dict_lock:
                             if msg_id in cls._pending_requests:
                                 cls._responses[msg_id] = res_dict
-                                cls._pending_requests[msg_id].set()
+                                cls._pending_requests[msg_id]["event"].set()
         except (
             OSError,
             msgpack.exceptions.UnpackValueError,
@@ -329,9 +336,11 @@ class CRSD:
                 with cls._init_lock:
                     if cls._process is my_proc:
                         cls._process = None
-                with cls._dict_lock:
-                    for event in cls._pending_requests.values():
-                        event.set()
+            with cls._dict_lock:
+                for entry in cls._pending_requests.values():
+                    if entry["slot_id"] == slot.slot_id:
+                        entry["closed"] = True
+                        entry["event"].set()
 
     @classmethod
     def _stderr_reader(cls, my_proc: subprocess.Popen):
@@ -382,9 +391,13 @@ class CRSD:
             req_timeout = 60.0
 
         event = threading.Event()
-
+        pending_entry = {
+            "event": event,
+            "slot_id": slot.slot_id,
+            "closed": False,
+        }
         with cls._dict_lock:
-            cls._pending_requests[msg_id] = event
+            cls._pending_requests[msg_id] = pending_entry
 
         try:
             smf.printd("Data dict send data", req_payload, level="DEBUG")
@@ -429,9 +442,13 @@ class CRSD:
                         }, {}
 
             with cls._dict_lock:
+                entry = cls._pending_requests.get(msg_id)
+                was_closed = bool(entry and entry["closed"])
                 res_dict = cls._responses.pop(
                     msg_id, {"status": "ERROR", "message": "Response lost or engine died"}
                 )
+            if was_closed:
+                return {"ok": False, "error": "UDS slot closed while waiting for response"}
 
             return res_dict, {}
         except (BrokenPipeError, ConnectionResetError, OSError):
