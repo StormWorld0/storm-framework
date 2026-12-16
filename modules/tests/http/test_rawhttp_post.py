@@ -18,7 +18,10 @@ def execute(options, log, net):
     url = options.get("URL")
     try:
         # Header & Raw Binary Body (contains NULL bytes \x00 & non-printable bytes)
-        headers = {"Content-Type": "application/octet-stream"}
+        headers = {
+            "Content-Type": "application/octet-stream",
+            "User-Agent": "You are ugly"
+        }
         data = b"\x00\x01\x02\xff\xfe\xfd_crs_engine"
 
         # Shoot POST with Body Bytes
