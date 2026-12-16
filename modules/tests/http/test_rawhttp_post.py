@@ -20,7 +20,7 @@ def execute(options, log, net):
         # Header & Raw Binary Body (contains NULL bytes \x00 & non-printable bytes)
         headers = {
             "Content-Type": "application/octet-stream",
-            "User & Agent": "You are ugly",
+            "User&Agent": "You are ugly",
         }
         data = b"\x00\x01\x02\xff\xfe\xfd_crs_engine"
 
