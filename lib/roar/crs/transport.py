@@ -49,7 +49,7 @@ class CRSD:
     def _read_ready_sock_name(
         cls, proc: subprocess.Popen, fallback_name: str, timeout: float = 3.0
     ) -> str:
-        """Membaca baris pertama stdout dari crs_engine sebagai nama abstract socket."""
+        """Reads the first line of stdout from crs_engine as the name of an abstract socket"""
         if proc.stdout is None:
             return fallback_name
 
@@ -116,7 +116,7 @@ class CRSD:
 
     @classmethod
     def _cleanup_runtime_locked(cls):
-        """Membersihkan pool socket dan state lokal."""
+        """Cleaning up socket pools and local state"""
         with cls._pool_lock:
             slots = list(cls._pool)
             cls._pool.clear()
@@ -182,7 +182,7 @@ class CRSD:
                 retired_slots.extend(fresh_slots)
                 fresh_slots = []
             else:
-                # Ganti slot yang memang masih unhealthy terlebih dahulu
+                # Replace the slot that is still unhealthy first
                 for idx, slot in enumerate(cls._pool):
                     if not slot.healthy and fresh_slots:
                         new_slot = fresh_slots.pop(0)
@@ -190,13 +190,13 @@ class CRSD:
                         cls._pool[idx] = new_slot
                         retired_slots.append(slot)
 
-                # Tambah slot baru jika jumlah pool masih kurang dari POOL_SIZE
+                # Add new slots if the pool size is still less than POOL_SIZE
                 while len(cls._pool) < POOL_SIZE and fresh_slots:
                     new_slot = fresh_slots.pop(0)
                     new_slot.slot_id = len(cls._pool)
                     cls._pool.append(new_slot)
 
-                # Sisa slot yang tidak terpakai ditutup
+                # Remaining unused slots are closed
                 retired_slots.extend(fresh_slots)
 
             healthy_exists = any(s.healthy for s in cls._pool)
@@ -377,9 +377,9 @@ class CRSD:
             and not isinstance(raw_timeout, bool)
             and raw_timeout > 0
         ):
-            req_timeout: float | None = float(raw_timeout) + 1.0
+            req_timeout: float | None = float(raw_timeout) + 2.0
         else:
-            req_timeout = 100.0
+            req_timeout = 60.0
 
         event = threading.Event()
 
@@ -407,11 +407,11 @@ class CRSD:
             elapsed = 0.0
 
             while True:
-                # Tunggu event terlebih dahulu
+                # Wait for the event first
                 if event.wait(timeout=wait_interval) or event.is_set():
                     break
 
-                # Cek status proses engine terbaru
+                # Check the latest engine process status
                 current_proc = cls._process
                 if current_proc is None or current_proc.poll() is not None:
                     return {
@@ -419,7 +419,7 @@ class CRSD:
                         "message": "Engine crashed or restarted while waiting for response",
                     }, {}
 
-                # Hanya hitung elapsed dan cek timeout jika req_timeout diatur (bukan None)
+                # Count elapsed and check timeout
                 if req_timeout is not None:
                     elapsed += wait_interval
                     if elapsed >= req_timeout:
