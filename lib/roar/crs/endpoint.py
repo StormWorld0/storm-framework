@@ -14,5 +14,5 @@ class CRS:
                     yield data
 
         # Management Exception
-        eg.gate_stream(_process_data(resp, err))
+        _ = eg.gate_stream(_process_data(resp, err))
         return resp
