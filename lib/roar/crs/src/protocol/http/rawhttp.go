@@ -33,6 +33,7 @@ func ExecuteRaw(req packet.RequestPacket, timeout time.Duration) packet.Response
 
 	// Normalisasi Headers: Injeksi manual ke map[string][]string sesuai standar ProjectDiscovery
 	headers := make(map[string][]string)
+	headers["Host"] = []string{parsedURL.Host}
 	for k, v := range req.Headers {
 		headers[k] = []string{v}
 	}
