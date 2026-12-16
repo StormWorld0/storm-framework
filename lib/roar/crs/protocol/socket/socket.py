@@ -97,7 +97,7 @@ def getaddrinfo(
     )
     response = SocketResponse(CRS.send(packet))
     return response.addrinfo
-    
+
 
 def getnameinfo(
     address: tuple[str, int, int, int],
