@@ -2,6 +2,7 @@ import re
 import sys
 import smf
 from apps.utility.colors import CC, C
+from lib.proto import http
 
 metadata = {
     "Name": "Searching for website header",
@@ -21,7 +22,7 @@ public or look for other loopholes to exploit weaknesses.
 REQUIRED_OPTIONS = {"URL": ""}
 
 
-def execute(options, net):
+def execute(options):
     """Checking the security header of a URL."""
     url = options.get("URL")
 
@@ -31,13 +32,10 @@ def execute(options, net):
     smf.printf()
     smf.printf(f"{CC.CYAN} CHECKING THE HEADER =>{CC.RESET}", url)
     try:
-        http = net.HTTPR()
-        http.get(url)
-        http.timeout(5.0).setoptions(verify=False, redirect=False)
-        r = http.run()
+        r = http.request(url, redirect=False, timeout=5)
 
         for header, value in r.headers.items():
-            smf.printf(f"  {CC.YELLOW}{header}:{C.RESET} {value}")
+            smf.printf(f"  {CC.YELLOW}{header}:{CC.RESET} {value}")
 
         # Cek status
         if r.ok:
@@ -47,30 +45,30 @@ def execute(options, net):
             server = r.get_headers("Server")
             if server:
                 if re.search(r"\d+\.\d+", server):
-                    smf.printf(f"[!]{C.ERROR} Server Version Exposed:{C.RESET}", server)
+                    smf.printf(f"[!]{CC.RED} Server Version Exposed:{CC.RESET}", server)
                 else:
                     smf.printf(
-                        f"[✓]{C.SUCCESS} Server identified without version disclosure:{C.RESET}",
+                        f"[✓]{CC.GREEN} Server identified without version disclosure:{CC.RESET}",
                         server,
                     )
             else:
-                smf.printf(f"[✓]{C.SUCCESS} Server header not found or hidden.{C.RESET}")
+                smf.printf(f"[✓]{CC.GREEN} Server header not found or hidden.{CC.RESET}")
 
             # Check X-Powered-By to find out the backend server
             xpb = r.get_headers("X-Powered-By")
             if xpb:
-                smf.printf(f"[!]{C.ERROR} Backend Technology Exposed:{C.RESET}", xpb)
+                smf.printf(f"[!]{CC.RED} Backend Technology Exposed:{CC.RESET}", xpb)
             else:
-                smf.printf(f"[✓]{C.SUCCESS} X-Powered-By header not present.{C.RESET}")
+                smf.printf(f"[✓]{CC.GREEN} X-Powered-By header not present.{CC.RESET}")
 
             # Check X-Frame-Options Security Header (Clickjacking Prevention)
             xfo = r.get_headers("X-Frame-Options")
             if "X-Frame-Options" not in r.headers:
                 smf.printf(
-                    f"[!]{C.ERROR} X-Frame-Options header is MISSING. Potential for Clickjacking.{C.RESET}"
+                    f"[!]{CC.RED} X-Frame-Options header is MISSING. Potential for Clickjacking.{CC.RESET}"
                 )
             else:
-                smf.printf(f"[✓]{C.SUCCESS} X-Frame-Options:{C.RESET}", xfo)
+                smf.printf(f"[✓]{CC.GREEN} X-Frame-Options:{CC.RESET}", xfo)
 
             # Strict-Transport-Security (Downgrade Prevention)
             hsts = r.get_headers("Strict-Transport-Security")
@@ -78,62 +76,58 @@ def execute(options, net):
                 "https://"
             ):
                 smf.printf(
-                    f"[!]{C.ERROR} The Strict-Transport-Security header is MISSING. HTTP Downgrade Risks.{C.RESET}"
+                    f"[!]{CC.RED} The Strict-Transport-Security header is MISSING. HTTP Downgrade Risks.{CC.RESET}"
                 )
             else:
-                smf.printf(f"[✓]{C.SUCCESS} Strict-Transport-Security:{C.RESET}", hsts)
+                smf.printf(f"[✓]{CC.GREEN} Strict-Transport-Security:{CC.RESET}", hsts)
 
             # 1. Check Content-Security-Policy (XSS Prevention)
             csp = r.get_headers("Content-Security-Policy")
             if "Content-Security-Policy" not in r.headers:
                 smf.printf(
-                    f"[!]{C.ERROR} CSP Header MISSING. Risk of Cross-Site Scripting (XSS).{C.RESET}"
+                    f"[!]{CC.RED} CSP Header MISSING. Risk of Cross-Site Scripting (XSS).{CC.RESET}"
                 )
             else:
-                smf.printf(f"[✓]{C.SUCCESS} Content-Security-Policy:{C.RESET}", csp)
+                smf.printf(f"[✓]{CC.GREEN} Content-Security-Policy:{CC.RESET}", csp)
 
             # 2. Cek X-Content-Type-Options (Pencegahan MIME Sniffing)
             if r.get_headers("X-Content-Type-Options") != "nosniff":
                 smf.printf(
-                    f"[!]{C.ERROR} X-Content-Type-Options is MISSING or misconfigured. Risk of MIME Sniffing.{C.RESET}"
+                    f"[!]{CC.RED} X-Content-Type-Options is MISSING or misconfigured. Risk of MIME Sniffing.{CC.RESET}"
                 )
             else:
-                smf.printf(f"[✓]{C.SUCCESS} X-Content-Type-Options:{C.RESET} nosnif")
+                smf.printf(f"[✓]{CC.GREEN} X-Content-Type-Options:{CC.RESET} nosnif")
 
             # 3. Cek Referrer-Policy (Pencegahan Kebocoran Data URL)
             rp = r.get_headers("Referrer-Policy")
             if "Referrer-Policy" not in r.headers:
                 smf.printf(
-                    f"[!]{C.ERROR} Referrer-Policy header MISSING. Potential data leakage via Referrer header.{C.RESET}"
+                    f"[!]{CC.RED} Referrer-Policy header MISSING. Potential data leakage via Referrer header.{CC.RESET}"
                 )
             else:
-                smf.printf(f"[✓]{C.SUCCESS} Referrer-Policy:{C.RESET}", rp)
+                smf.printf(f"[✓]{CC.GREEN} Referrer-Policy:{CC.RESET}", rp)
 
             set_cookie = r.get_headers("Set-Cookie")
             if set_cookie:
                 cookie_lower = str(set_cookie).lower()
 
                 if "httponly" not in cookie_lower:
-                    smf.printf(f"[!]{C.ERROR} Cookie missing 'HttpOnly' flag.{C.RESET}")
+                    smf.printf(f"[!]{CC.RED} Cookie missing 'HttpOnly' flag.{CC.RESET}")
 
                 if url.startswith("https://") and "secure" not in cookie_lower:
-                    smf.printf(f"[!]{C.ERROR} Cookie missing 'Secure' flag.{C.RESET}")
+                    smf.printf(f"[!]{CC.RED} Cookie missing 'Secure' flag.{CC.RESET}")
 
                 if "samesite" not in cookie_lower:
-                    smf.printf(f"[!]{C.ERROR} Cookie missing 'SameSite' flag.{C.RESET}")
+                    smf.printf(f"[!]{CC.RED} Cookie missing 'SameSite' flag.{CC.RESET}")
             smf.printf()
         else:
             smf.printf(f"[!] {CC.YELLOW}Error Response =>{CC.RESET}", r.status_code)
             smf.printf(f"[!] {CC.RED}{r.status} =>{CC.RESET}{CC.YELLOW}", r.message)
             smf.printf()
-
-    except KeyboardInterrupt:
-        return
-    except http.HttpException as e:
+    except Exception as e:
         smf.printf(
             f"{C.ERROR}[!] ERROR WHILE CONNECTING TO {url} =>",
             e,
             file=sys.stderr,
             flush=True,
         )
-        return
