@@ -449,9 +449,9 @@ class CRSD:
                 )
             if was_closed:
                 smf.printd(
-                    f"pending request {msg_id}", 
-                    f"UDS slot ({entry["slot_id"]}) closed:{entry["closed"]}, while waiting for response", 
-                    level="WARN"
+                    f"pending request {msg_id}",
+                    f"UDS slot ({entry["slot_id"]}) closed:{entry["closed"]}, while waiting for response",
+                    level="WARN",
                 )
                 return {}, {}
 
