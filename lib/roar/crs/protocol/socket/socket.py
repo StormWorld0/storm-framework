@@ -166,3 +166,27 @@ def getnameinfo(
     )
     response = SocketResponse(CRS.send(packet))
     return response.nameinfo
+
+
+def gethostname() -> str | None:
+    """Retrieving local network hostname"""
+    packet = IPCPayloadBuilder.build(
+        state=SocketState(),
+        mode="gethostname",
+    )
+    resp = SocketResponse(CRS.send(packet))
+    return resp._data.get("hostname", None)
+
+
+def getuname() -> tuple[str, str, str, str, str]:
+    """Retrieving Unix Name information.
+
+    Returns a tuple of 5 strings namely: sysname, 
+    nodename, release, version, mechine.
+    """
+    packet = IPCPayloadBuilder.build(
+        state=SocketState(),
+        mode="getuname",
+    )
+    resp = SocketResponse(CRS.send(packet))
+    return resp._uname
