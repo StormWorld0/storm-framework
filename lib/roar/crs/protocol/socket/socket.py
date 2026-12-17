@@ -122,10 +122,13 @@ def fromfd(fd, family, type, proto=0):
     descriptor.  The remaining arguments are the same as for socket().
     """
     nfd = os.dup(fd)
+    sock = None
     try:
-        return socket(family, type, proto, nfd)
+        sock = socket(family, type, proto, nfd)
+        return sock
     except:
-        os.close(nfd)
+        if sock is not None:
+            sock.close(nfd)
         raise
 
 
