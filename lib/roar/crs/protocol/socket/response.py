@@ -108,6 +108,19 @@ class SocketResponse:
         return (host, serv)
 
     @property
+    def _uname(self) -> tuple[str, str, str, str, str]:
+        """Returns a 'tuple' from getuname"""
+        if self.status != "SUCCESS":
+            return ("", "", "", "", "")
+
+        sysn = self._data.get("sysname", "")
+        node = self._data.get("nodename", "")
+        rels = self._data.get("release", "")
+        vers = self._data.get("version", "")
+        mech = self._data.get("mechine", "")
+        return sysn, node, rels, vers, mech
+
+    @property
     def rtt_ms(self) -> float:
         """Round Trip Time in milliseconds"""
         return self._data.get("rtt_ms", 0)
