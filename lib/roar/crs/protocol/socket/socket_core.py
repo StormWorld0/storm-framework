@@ -155,6 +155,18 @@ class SocketCore:
         self.close()
         return value
 
+    def dup(self) -> object:
+        """
+        dup() -> socket object
+
+        Duplicate the socket. Return a new socket object connected to the same
+        system resource. The new socket is non-inheritable.
+        """
+        fd = os.dup(self.fileno())
+        sock = self.__class__(self.family, self.type, self.proto, fileno=fd)
+        sock.settimeout(self.gettimeout())
+        return sock
+
     def shutdown(self, how: int) -> None:
         """Closing read/write"""
         self._ensure_open("shutdown")
