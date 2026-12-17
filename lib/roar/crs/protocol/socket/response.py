@@ -117,8 +117,8 @@ class SocketResponse:
         node = self._data.get("nodename", "")
         rels = self._data.get("release", "")
         vers = self._data.get("version", "")
-        mech = self._data.get("mechine", "")
-        return sysn, node, rels, vers, mech
+        mach = self._data.get("machine", "")
+        return sysn, node, rels, vers, mach
 
     @property
     def rtt_ms(self) -> float:
