@@ -19,9 +19,8 @@ func resolveSockAddr(req packet.RequestPacket) (unix.Sockaddr, error) {
 	}
 
 	hostStr := DerefString(addr, "")
-	portStr := DerefString(port, "0")
+	portInt := DerefInt(port, 0)
 	
-	ports, _ := strconv.Atoi(portStr)
 	ips, err := net.LookupIP(hostStr)
 	if err != nil || len(ips) == 0 {
 		return nil, fmt.Errorf("DNS Resolution failed: %s", hostStr)
@@ -33,13 +32,13 @@ func resolveSockAddr(req packet.RequestPacket) (unix.Sockaddr, error) {
 			if ip6 := ip.To16(); ip6 != nil && ip.To4() == nil {
 				var addr16 [16]byte
 				copy(addr16[:], ip6)
-				return &unix.SockaddrInet6{Port: ports, Addr: addr16}, nil
+				return &unix.SockaddrInet6{Port: portInt, Addr: addr16}, nil
 			}
 		} else {
 			if ip4 := ip.To4(); ip4 != nil {
 				var addr4 [4]byte
 				copy(addr4[:], ip4)
-				return &unix.SockaddrInet4{Port: ports, Addr: addr4}, nil
+				return &unix.SockaddrInet4{Port: portInt, Addr: addr4}, nil
 			}
 		}
 	}
