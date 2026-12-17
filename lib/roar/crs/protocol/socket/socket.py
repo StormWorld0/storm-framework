@@ -182,7 +182,7 @@ def getuname() -> tuple[str, str, str, str, str]:
     """Retrieving Unix Name information.
 
     Returns a tuple of 5 strings namely: sysname,
-    nodename, release, version, mechine.
+    nodename, release, version, machine.
     """
     packet = IPCPayloadBuilder.build(
         state=SocketState(),
