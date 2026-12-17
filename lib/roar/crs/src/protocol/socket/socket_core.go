@@ -119,7 +119,7 @@ func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 
 	if err := unix.Connect(ctx.RawFD, sockAddr); err != nil {
-		// Timeout on FD blocking
+		// Timeout on FD blocking & Timeout
 		if !ctx.StatusNB && ctx.Timeout > 0 {
 			if err == unix.EINPROGRESS {
 				return packet.ResponsePacket{Status: "S-TIMEOUT", Message: "Connection timeout: " + err.Error()}
@@ -153,29 +153,29 @@ func handleCreate(ctx *ExecutionContext) packet.ResponsePacket {
 	if err != nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Failed to create socket: " + err.Error()}
 	}
-	
-	errChan := make(chan error, 1)
-	go func() {
-		errChan <- unix.Connect(fd, sockAddr)
-	}()
 
-	var timeoutChan <-chan time.Time
 	if ctx.Timeout > 0 {
-		timeoutChan = time.After(ctx.Timeout)
-	}
+		tv := unix.NsecToTimeval(ctx.Timeout.Nanoseconds())
+		_ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
 
-	select {
-	case err := <-errChan:
-		if err != nil {
-			unix.Close(fd)
-			if err == unix.ECONNREFUSED {
-				return packet.ResponsePacket{Status: "S-CRE", Message: "Connection refused: " + err.Error()}
-			}
-			return packet.ResponsePacket{Status: "S-ERROR", Message: "Connection failed: " + err.Error()}
-		}
-	case <-timeoutChan:
+		defer func() {
+			zeroTv := unix.Timeval{Sec: 0, Usec: 0}
+			_ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
+		}()
+	}
+	
+	if err := unix.Connect(fd, sockAddr); err != nil {
 		unix.Close(fd)
-		return packet.ResponsePacket{Status: "S-TIMEOUT", Message: "Failed to connect due to timeout"}
+		// Timeout on FD blocking & Timeout
+		if ctx.Timeout > 0 {
+			if err == unix.EINPROGRESS {
+				return packet.ResponsePacket{Status: "S-TIMEOUT", Message: "Connection timeout: " + err.Error()}
+			}
+		}
+		if err == unix.ECONNREFUSED {
+			return packet.ResponsePacket{Status: "S-CRE", Message: "Connection refused: " + err.Error()}
+		}
+		return packet.ResponsePacket{Status: "S-ERROR", Message: "Connection failed: " + err.Error()}
 	}
 	_ = setFDCloExec(fd)
 	ctx.SaveSession(fd)
