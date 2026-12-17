@@ -181,7 +181,7 @@ def gethostname() -> str | None:
 def getuname() -> tuple[str, str, str, str, str]:
     """Retrieving Unix Name information.
 
-    Returns a tuple of 5 strings namely: sysname, 
+    Returns a tuple of 5 strings namely: sysname,
     nodename, release, version, mechine.
     """
     packet = IPCPayloadBuilder.build(
