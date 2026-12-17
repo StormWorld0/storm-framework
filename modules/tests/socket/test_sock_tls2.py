@@ -88,6 +88,7 @@ def execute(options, log):
         key_tmp.write(key_pem)
         key_tmp.close()
 
+        log.printi("Target tls", f"Host: {host}, Port: {port}")
         log.printi(f"Connecting (plain TCP) ...")
         sock = socket.create_connection((host, port), timeout=2)
 
