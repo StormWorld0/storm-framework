@@ -120,7 +120,7 @@ def execute(options, log):
             log.printw("Failed to perform TLS Recv!")
             return
 
-        log.prints("Raw Bytes =>", resp.raw_bytes)
+        log.prints("Raw Bytes =>", resp)
     except ssl.SSLError as e:
         log.printw("TLS Error =>", e)
     except ConnectionRefusedError as e:
