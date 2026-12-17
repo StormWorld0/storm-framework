@@ -42,14 +42,15 @@ class Socket(
             self.close()
 
     def __repr__(self):
-        s = "<%s.%s%s fd=%i, family=%s, type=%s, proto=%i" \
-            % (self.__class__.__module__,
-               self.__class__.__qualname__,
-               " [closed]" if self._is_closed else "",
-               self.fileno(),
-               self.family,
-               self.type,
-               self.proto)
+        s = "<%s.%s%s fd=%i, family=%s, type=%s, proto=%i" % (
+            self.__class__.__module__,
+            self.__class__.__qualname__,
+            " [closed]" if self._is_closed else "",
+            self.fileno(),
+            self.family,
+            self.type,
+            self.proto,
+        )
         if not self._is_closed:
             try:
                 saddr = self.getsockname()
@@ -63,7 +64,7 @@ class Socket(
                     s += ", paddr=%s" % str(paddr)
             except (OSError, AttributeError):
                 pass
-        s += '>'
+        s += ">"
         return s
 
 
