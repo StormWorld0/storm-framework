@@ -1,6 +1,7 @@
 package socket
 
 import (
+	"os"
 	"time"
 	"bytes"
 	"golang.org/x/sys/unix"
@@ -67,4 +68,12 @@ func handleGetUName(ctx *ExecutionContext) packet.ResponsePacket {
 			"mechine":  charsToString(uts.Machine[:]),
 		},
 	}
+}
+
+func handleGetHostName(ctx *ExecutionContext) packet.ResponsePacket {
+	host, err := os.Hostname()
+	if err != nil {
+		return packet.ResponsePacket{Status: "S-ERROR", Message: "Failed to gethostname: " + err.Error()}
+	}
+	return packet.ResponsePacket{Status: "SUCCESS", Data: map[string]interface{}{"hostname": host}}
 }
