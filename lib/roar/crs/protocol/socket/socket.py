@@ -83,7 +83,10 @@ def create_connection(
                 sock.close()
 
     if len(exception):
-        raise OSError(f"create_connection failed {exception}")
+        try:
+            raise OSError(f"create_connection failed {exception}")
+        finally:
+            exception.clear()
     else:
         raise OSError("getaddrinfo returns an empty list")
 
