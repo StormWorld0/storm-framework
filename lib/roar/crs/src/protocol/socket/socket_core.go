@@ -129,6 +129,7 @@ func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 			return packet.ResponsePacket{Status: "S-CRE", Message: "Connection refused: " + err.Error()}
 		}
 		if err == unix.EINPROGRESS {
+			ctx.SaveSession(ctx.RawFD)
 			return packet.ResponsePacket{Status: "S-EGEB", Message: "Connection: " + err.Error()}
 		}
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Connection failed: " + err.Error()}
