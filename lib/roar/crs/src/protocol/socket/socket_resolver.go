@@ -2,6 +2,8 @@ package socket
 
 import (
 	"time"
+	"bytes"
+	"golang.org/x/sys/unix"
 	"github.com/StormWorld0/storm-framework/lib/roar/crs/src/packet"
 )
 
@@ -38,3 +40,31 @@ func handleGetNameInfo(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 }
 
+
+// Helper to convert [65]byte array to clean string without null-terminator
+func charsToString(ca []byte) string {
+	n := bytes.IndexByte(ca, 0)
+	if n == -1 {
+		return string(ca)
+	}
+	return string(ca[:n])
+}
+func handleGetUName(ctx *ExecutionContext) packet.ResponsePacket {
+	var uts unix.Utsname
+
+	// Calling the Uname syscall
+	if err := unix.Uname(&uts); err != nil {
+		return packet.ResponsePacket{Status: "S-ERROR", Message: "Failed to fetch uname info: " + err.Error()}
+	}
+	
+	return packet.ResponsePacket{
+		Status: "SUCCESS",
+		Data: map[string]interface{}{
+			"sysname":  charsToString(uts.Sysname[:]),
+			"nodename": charsToString(uts.Nodename[:]),
+			"release":  charsToString(uts.Release[:]),
+			"version":  charsToString(uts.Version[:]),
+			"mechine":  charsToString(uts.Machine[:]),
+		},
+	}
+}
