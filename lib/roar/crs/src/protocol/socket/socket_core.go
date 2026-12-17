@@ -109,7 +109,7 @@ func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 	}
 
 	if ctx.Timeout > 0 {
-		tv := unix.NsecToTimeval(timeout.Nanoseconds())
+		tv := unix.NsecToTimeval(ctx.Timeout.Nanoseconds())
 		_ = unix.SetsockoptTimeval(ctx.RawFD, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
 
 		defer func() {
