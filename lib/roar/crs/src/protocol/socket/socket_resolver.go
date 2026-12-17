@@ -65,7 +65,7 @@ func handleGetUName(ctx *ExecutionContext) packet.ResponsePacket {
 			"nodename": charsToString(uts.Nodename[:]),
 			"release":  charsToString(uts.Release[:]),
 			"version":  charsToString(uts.Version[:]),
-			"mechine":  charsToString(uts.Machine[:]),
+			"machine":  charsToString(uts.Machine[:]),
 		},
 	}
 }
