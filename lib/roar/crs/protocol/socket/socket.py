@@ -52,16 +52,17 @@ class socket(Socket):
 
 _GLOBAL_DEFAULT_TIMEOUT = object()
 
+
 def create_connection(
-    address: tuple[str, int], 
+    address: tuple[str, int],
     timeout: int | float = _GLOBAL_DEFAULT_TIMEOUT,
 ) -> socket:
-    """ Connect to *address* and return the socket object.
-    
-    Connect to 'address' (a 2-tuple(host, port)) and return the 
-    socket object.  Passing the optional 'timeout' parameter will 
-    set the 'timeout' on the socket instance before attempting to connect. 
-    If no 'timeout' is supplied, the global default timeout setting 
+    """Connect to *address* and return the socket object.
+
+    Connect to 'address' (a 2-tuple(host, port)) and return the
+    socket object.  Passing the optional 'timeout' parameter will
+    set the 'timeout' on the socket instance before attempting to connect.
+    If no 'timeout' is supplied, the global default timeout setting
     returned by :func:`getdefaulttimeout` is used.
     """
     host, port, _, _ = parse_addr(address)
@@ -80,12 +81,11 @@ def create_connection(
             exception.append(exc)
             if sock is not None:
                 sock.close()
-        
+
     if len(exception):
         raise OSError(f"create_connection failed {exception}")
     else:
         raise OSError("getaddrinfo returns an empty list")
-        
 
 
 def fromfd(fd, family, type, proto=0):
