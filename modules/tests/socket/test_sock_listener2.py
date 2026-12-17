@@ -26,7 +26,7 @@ def _setup_listener(log):
     log.printi("Server RawFD  =>", sock.fileno())
 
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.bind(("127.0.0.1", 0))
+    sock.bind((socket.gethostname(), 0))
 
     host, port = sock.getsockname()
     log.printi("Bound to Address =>", f"{host}:{port}")
