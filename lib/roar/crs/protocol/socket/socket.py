@@ -37,12 +37,34 @@ class Socket(
     def __enter__(self):
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        self.close()
+    def __exit__(self, *args):
+        if not self._is_closed:
+            self.close()
 
     def __repr__(self):
-        tls_state = "TLS" if self.is_tls else "TCP"
-        return f"<Socket host='{self.host}:{self.port}' proto='{tls_state}' sessid='{self.sessid}' closed={self._is_closed}>"
+        s = "<%s.%s%s fd=%i, family=%s, type=%s, proto=%i" \
+            % (self.__class__.__module__,
+               self.__class__.__qualname__,
+               " [closed]" if self._is_closed else "",
+               self.fileno(),
+               self.family,
+               self.type,
+               self.proto)
+        if not self._is_closed:
+            try:
+                saddr = self.getsockname()
+                if saddr:
+                    s += ", saddr=%s" % str(saddr)
+            except (OSError, AttributeError):
+                pass
+            try:
+                paddr = self.getpeername()
+                if paddr:
+                    s += ", paddr=%s" % str(paddr)
+            except (OSError, AttributeError):
+                pass
+        s += '>'
+        return s
 
 
 # alt class for calling socket.socket()
