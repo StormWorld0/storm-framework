@@ -32,6 +32,8 @@ var handlers = map[string]CommandHandler{
 	"getsockname": handleGetSockName,
 	"setblocking": handleSetBlocking,
 	"getblocking": handleGetBlocking,
+	"gethostname": handleGetHostName,
+	"getuname":    handleGetUName,
 }
 
 // A socket is an entry point for executing a connection using POSIX-like primitive operations.
