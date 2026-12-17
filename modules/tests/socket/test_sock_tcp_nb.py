@@ -18,9 +18,13 @@ REQUIRED_OPTIONS = {"HOST": "", "PORT": ""}
 def execute(options, log):
     host = options.get("HOST")
     port = options.get("PORT")
-
+    sock = None
+    sel = None
     try:
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.settimeout(2)
+
+        log.printi("Target", f"Host: {host}, Port: {port}")
         sock.connect((host, port))
 
         log.printi("IP Local  =>", sock.getsockname())
@@ -52,9 +56,9 @@ def execute(options, log):
                     sel.modify(s, selectors.EVENT_READ)
 
                 if mask & selectors.EVENT_READ:
-                    chunk = s.recv(1024)
+                    resp = s.recv(4096)
                     sel.unregister(s)
-                    log.prints("Received =>", chunk)
+                    log.prints("Received =>", resp.raw_bytes)
                     break
             else:
                 continue
@@ -62,5 +66,7 @@ def execute(options, log):
     except Exception as e:
         log.printw("Socket testing failed =>", e)
     finally:
-        sel.close()
-        sock.close(sock)
+        if sel is not None:
+            sel.close()
+        if sock is not None:
+            sock.close(sock)
