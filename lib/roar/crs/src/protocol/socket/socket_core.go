@@ -108,29 +108,30 @@ func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: err.Error()}
 	}
 
-	errChan := make(chan error, 1)
-	go func() {
-		errChan <- unix.Connect(ctx.RawFD, sockAddr)
-	}()
-
-	var timeoutChan <-chan time.Time
 	if ctx.Timeout > 0 {
-		timeoutChan = time.After(ctx.Timeout)
+		tv := unix.NsecToTimeval(timeout.Nanoseconds())
+		_ = unix.SetsockoptTimeval(ctx.RawFD, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
+
+		defer func() {
+			zeroTv := unix.Timeval{Sec: 0, Usec: 0}
+			_ = unix.SetsockoptTimeval(ctx.RawFD, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
+		}()
 	}
 
-	select {
-	case err := <-errChan:
-		if err != nil {
-			if err == unix.ECONNREFUSED {
-				return packet.ResponsePacket{Status: "S-CRE", Message: "Connection refused: " + err.Error()}
-			}
+	if err := unix.Connect(ctx.RawFD, sockAddr); err != nil {
+		// Timeout on FD blocking
+		if !ctx.StatusNB && ctx.Timeout > 0 {
 			if err == unix.EINPROGRESS {
-				return packet.ResponsePacket{Status: "S-EGEB", Message: "Connection: " + err.Error()}
+				return packet.ResponsePacket{Status: "S-TIMEOUT", Message: "Connection timeout: " + err.Error()}
 			}
-			return packet.ResponsePacket{Status: "S-ERROR", Message: "Connection failed: " + err.Error()}
 		}
-	case <-timeoutChan:
-		return packet.ResponsePacket{Status: "S-TIMEOUT", Message: "Failed to connect due to timeout"}
+		if err == unix.ECONNREFUSED {
+			return packet.ResponsePacket{Status: "S-CRE", Message: "Connection refused: " + err.Error()}
+		}
+		if err == unix.EINPROGRESS {
+			return packet.ResponsePacket{Status: "S-EGEB", Message: "Connection: " + err.Error()}
+		}
+		return packet.ResponsePacket{Status: "S-ERROR", Message: "Connection failed: " + err.Error()}
 	}
 	
 	ctx.SaveSession(ctx.RawFD)
