@@ -80,6 +80,8 @@ def execute(options, log):
 
     cert_tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".pem")
     key_tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".pem")
+
+    tls_sock = None
     try:
         cert_tmp.write(cert_pem)
         cert_tmp.close()
@@ -118,7 +120,7 @@ def execute(options, log):
             log.printw("Failed to perform TLS Recv!")
             return
 
-        log.prints("Raw Bytes =>", resp)
+        log.prints("Raw Bytes =>", resp.raw_bytes)
     except ssl.SSLError as e:
         log.printw("TLS Error =>", e)
     except ConnectionRefusedError as e:
@@ -126,6 +128,7 @@ def execute(options, log):
     except OSError as e:
         log.printw("OS Error =>", e)
     finally:
-        tls_sock.close()
+        if tls_sock is not None:
+            tls_sock.close()
         os.unlink(cert_tmp.name)
         os.unlink(key_tmp.name)
