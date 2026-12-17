@@ -21,7 +21,7 @@ def execute(options, log):
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         log.printi("Socket created =>", sock.fileno())
 
-        sock.settimeout(1)
+        sock.settimeout(2)
         sock.connect((host, port))
         log.printi("IP Local  =>", sock.getsockname())
         log.printi("IP Server =>", sock.getpeername())
