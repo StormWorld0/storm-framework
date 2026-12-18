@@ -14,7 +14,6 @@ var handlers = map[string]CommandHandler{
 	"listen":      handleListen,
 	"accept":      handleAccept,
 	"connect":     handleConnect,
-	"create":      handleCreate,
 	"fileno":      handleFileno,
 	"fileno-clt":  handleFilenoClt,
 	"upgrade-tls": handleUpgradeTLS,
