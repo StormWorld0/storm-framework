@@ -9,13 +9,14 @@ def run_update():
         ["git", "diff", "--name-only", "HEAD", "origin/main"], stdout=subprocess.DEVNULL
     )
     print("Result: file confirmed, there are changes from the server.")
-    print("reset execution, update files to the latest version.")
+    print("Reset execution, update files to the latest version.")
     process = subprocess.run(
         ["git", "reset", "--hard", "origin/main"], stdout=subprocess.DEVNULL, check=True
     )
     if process.returncode != 0:
-        print(f"failed to update storm-framework")
-    print("update completed without any problems.")
+        print(f"Failed to update storm-framework.")
+    if process.returncode == 0:
+        print("Update completed without any problems.")
 
     try:
         from scripts.cpl import compiler
