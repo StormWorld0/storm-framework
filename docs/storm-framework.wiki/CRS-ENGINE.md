@@ -317,7 +317,7 @@ settimeout(value)
 **Value:** The input must be in the form of a float or Int.
 
 ```python
-gettimout()
+gettimeout()
 ```
 **Description:** Returns float or None.
 
