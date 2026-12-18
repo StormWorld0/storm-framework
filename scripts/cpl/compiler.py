@@ -31,7 +31,7 @@ def start_build():
     # Ignore folder list
     ignore_dirs = {".git", "__pycache__", "node_modules", "cache", "vendor", "docs"}
 
-    print("Run binary compilation.")
+    print("run binary compilation.")
 
     cores = safe_mode()
     count_bin = 0
@@ -63,9 +63,9 @@ def start_build():
         else:
             print("Compilation successful.")
     except KeyboardInterrupt:
-        print("Compiler Stop. Reinstall to continue.")
+        print("Compiler Stop. Reinstall or Update to continue.")
     except Exception as e:
-        print(f"Error compiler => {e}")
+        print(f"Error compiler: {e}")
         return
 
 
