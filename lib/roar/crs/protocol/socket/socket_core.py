@@ -109,33 +109,6 @@ class SocketCore:
         CRS.send(packet)
         return None
 
-    def create_connection(
-        self,
-        address: tuple[str, int],
-        timeout: float | int | None = None,
-    ) -> Self:
-        """Creating a TCP Stream connection"""
-        self._ensure_open("create")
-        self.family = self.AF_INET
-        self.type = self.SOCK_STREAM
-        self.proto = 0
-        host, port, _, _ = parse_addr(address)
-        if isinstance(timeout, bool):
-            raise TypeError("timeout does not support boolean")
-        if not isinstance(timeout, (int, float)):
-            raise TypeError("timeout only supports int or float")
-
-        packet = IPCPayloadBuilder.build(
-            state=self,
-            host=host,
-            port=port,
-            timeout=timeout,
-            mode="create",
-        )
-
-        CRS.send(packet)
-        return self
-
     def detach(self) -> int:
         """
         Take over the FD socket
