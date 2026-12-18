@@ -28,10 +28,12 @@ Currently CRS implements a subset of network protocols focused on the system's c
 ## 📖 Information
 
 **Name:** CRS Engine  
-**Version:** 1.0.0  
+**Version:** 2.1.0  
 **Objective:** Network library  
 **Language:** Golang  
 **License:** BSD 3-Clause License  
+**Code:** `lib/roar/crs/...`  
+**Import:** `lib/proto ...`  
 
 ### Protocol (available)
 
@@ -100,9 +102,9 @@ All protocols definitely have different parameters, here you can learn what para
 socket.socket([family, type, proto, fileno])
 ```
 **Parameter**
-- **family:** Address Family such as: `sock.AF_INET`, `sock.AF_INET6`, etc. | Optional default `AF_INET`
-- **type:** Sock Type like: `sock.SOCK_STREAM`, `sock.SOCK_DGRAM`, etc. | Optional default `SOCK_STREAM`
-- **proto:** Protocols such as: `sock.IPPROTO_IP`, etc. | Optional Default 0
+- **family:** Address Family such as: `socket.AF_INET`, `socket.AF_INET6`, etc. | Optional default `AF_INET`
+- **type:** Sock Type like: `socket.SOCK_STREAM`, `socket.SOCK_DGRAM`, etc. | Optional default `SOCK_STREAM`
+- **proto:** Protocols such as: `socket.IPPROTO_IP`, etc. | Optional Default 0
 - **fileno:** Can be filled with FD socket from external library. | Optional default None
 
 **Note:** Returns a socket object instance
@@ -144,7 +146,7 @@ sendto(data, address[, flags])
 ```python
 sendfile(file[, offset, count])
 ```
-- **file:** Files in the form of video.mp4, foto.jpg, etc. | str
+- **file:** Files in the form of video.mp4, foto.jpg, etc. | str file not FD.
 - **offset:** Sending from bytes to lowest. | Default: 0
 - **count:** Maximum size of bytes to be sent. | Default: None
 
@@ -292,8 +294,8 @@ conn, addr = accept()
 setsockopt(level, name[, value])
 ```
 **Parameter**
-- **level:** OptLevel such as: `sock.SOL_SOCKET`, etc.
-- **name:** OptName such as: `sock.SO_REUSEADDR`, `sock.TCP_NODELAY`, etc.
+- **level:** OptLevel such as: `socket.SOL_SOCKET`, etc.
+- **name:** OptName such as: `socket.SO_REUSEADDR`, `socket.TCP_NODELAY`, etc.
 - **value:** OptVal it is the value of a pointer to a Buffer Memory | int
 
 
@@ -348,10 +350,10 @@ socket.getaddrinfo(address, service[, family, type, proto, flags])
 **Parameter**
 - **address:** Hostname such as: example.com, etc.
 - **service:** Int (80, 8080, 443, etc.) or Str ("http", "https", etc.)
-- **family:** Address Family such as: `sock.AF_INET`, `sock.AF_INET6`, etc.
-- **type:** Sock Type like: `sock.SOCK_STREAM`, `sock.SOCK_DGRAM`, etc.
-- **proto:** Protocols such as: `sock.IPPROTO_IP`, etc. | Default 0
-- **flags:** AI_* such as: `sock.AI_PASSIVE`, `sock.AI_CANONNAME`, etc. | Optional Default 0.
+- **family:** Address Family such as: `socket.AF_INET`, `socket.AF_INET6`, etc.
+- **type:** Sock Type like: `socket.SOCK_STREAM`, `socket.SOCK_DGRAM`, etc.
+- **proto:** Protocols such as: `socket.IPPROTO_IP`, etc. | Default 0
+- **flags:** AI_* such as: `socket.AI_PASSIVE`, `socket.AI_CANONNAME`, etc. | Optional Default 0.
 
 **Response**: This function can return IPv4 with the format: `list[tuple[int, int, int, str, tuple[str, int]]]` or IPv6 with the format: `list[tuple[int, int, int, str, tuple[str, int, int, int]]]` and the order is family, socktype, protocol, cannonname, sockaddr.
 
