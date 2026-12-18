@@ -24,7 +24,7 @@ def update():
     if process.returncode != 0:
         print(f"failed to update storm-framework")
     print("update completed without any problems.")
-    
+
     try:
         from scripts.cpl import compiler
 
