@@ -7,8 +7,7 @@ def run_update():
     subprocess.run(["git", "fetch", "--all"], stdout=subprocess.DEVNULL)
     print("check changes: compare local (HEAD) with server (origin).")
     check_diff = subprocess.run(
-        ["git", "diff", "--name-only", "HEAD", "origin/main"],
-        stdout=subprocess.DEVNULL
+        ["git", "diff", "--name-only", "HEAD", "origin/main"], stdout=subprocess.DEVNULL
     )
     print("Result: file confirmed, there are changes from the server")
     print("reset execution, update files to the latest version...")
