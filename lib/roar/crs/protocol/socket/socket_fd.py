@@ -1,5 +1,5 @@
 from .state_build import IPCPayloadBuilder
-from .response import SocketResponse
+from .response import PrivateResponse
 from .utils_fd import real_fd
 from ...endpoint import CRS
 
@@ -25,8 +25,8 @@ class ListenFD:
             mode="fileno-clt",
         )
 
-        resp = SocketResponse(CRS.send(packet))
-        if uds := resp._data.get("client_uds"):
+        resp = PrivateResponse(CRS.send(packet))
+        if uds := resp.client_uds:
             fd = real_fd(uds)
             self._local_client_fd = fd
             return self._local_client_fd
@@ -54,8 +54,8 @@ class SocketFD:
             mode="fileno",
         )
 
-        resp = SocketResponse(CRS.send(packet))
-        if uds := resp._data.get("socket_uds"):
+        resp = PrivateResponse(CRS.send(packet))
+        if uds := resp.socket_uds:
             fd = real_fd(uds)
             self._sock_fd = fd
             return self._sock_fd
@@ -90,6 +90,5 @@ class SocketFD:
             mode="getblocking",
         )
 
-        resp = SocketResponse(CRS.send(packet))
-        is_block = resp._data.get("status-fd")
-        return is_block
+        resp = PrivateResponse(CRS.send(packet))
+        return resp.status_fd
