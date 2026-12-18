@@ -148,12 +148,11 @@ def getaddrinfo(
     sockaddr in the form of tuple ip, port, flowinfo, scope_id depends
     ipv4 or ipv6.
     """
-    state = SocketState()
     if flags is not None:
         flags = parse_hint(flags)
 
     packet = IPCPayloadBuilder.build(
-        state=state,
+        state=SocketState(),
         host=address,
         serv=service,
         family=family,
@@ -176,13 +175,12 @@ def getnameinfo(
 
     This function can return `tuple[str, str]`
     """
-    state = SocketState()
     host, port, flow, scope = parse_addr(address)
     if flags is not None:
         flags = parse_hint(flags)
 
     packet = IPCPayloadBuilder.build(
-        state=state,
+        state=SocketState(),
         host=host,
         port=port,
         flowinfo=flow,
