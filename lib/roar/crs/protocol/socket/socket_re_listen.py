@@ -1,5 +1,5 @@
 from .state_build import IPCPayloadBuilder
-from .response import SocketResponse, PrivateResponse
+from .response import PrivateResponse
 from ...endpoint import CRS
 
 
