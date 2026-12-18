@@ -139,51 +139,6 @@ func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(ctx.RawFD, 0)}
 }
 
-
-func handleCreate(ctx *ExecutionContext) packet.ResponsePacket {
-	if ctx.Req.SessionID == "" {
-		return packet.ResponsePacket{Status: "S-ERROR", Message: "SessionID is required for connect"}
-	}
-	ctx.SaveSessionHost(ctx.Req.Host)
-	
-	sockAddr, err := resolveSockAddr(ctx.Req)
-	if err != nil {
-		return packet.ResponsePacket{Status: "S-ERROR", Message: err.Error()}
-	}
-	fd, err := unix.Socket(unix.AF_INET, unix.SOCK_STREAM, 0)
-	if err != nil {
-		return packet.ResponsePacket{Status: "S-ERROR", Message: "Failed to create socket: " + err.Error()}
-	}
-
-	if ctx.Timeout > 0 {
-		tv := unix.NsecToTimeval(ctx.Timeout.Nanoseconds())
-		_ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
-
-		defer func() {
-			zeroTv := unix.Timeval{Sec: 0, Usec: 0}
-			_ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
-		}()
-	}
-	
-	if err := unix.Connect(fd, sockAddr); err != nil {
-		unix.Close(fd)
-		// Timeout on FD blocking & Timeout
-		if ctx.Timeout > 0 {
-			if err == unix.EINPROGRESS {
-				return packet.ResponsePacket{Status: "S-TIMEOUT", Message: "Connection timeout: " + err.Error()}
-			}
-		}
-		if err == unix.ECONNREFUSED {
-			return packet.ResponsePacket{Status: "S-CRE", Message: "Connection refused: " + err.Error()}
-		}
-		return packet.ResponsePacket{Status: "S-ERROR", Message: "Connection failed: " + err.Error()}
-	}
-	_ = setFDCloExec(fd)
-	ctx.SaveSession(fd)
-	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, 0)}
-}
-
-
 func handleShutdown(ctx *ExecutionContext) packet.ResponsePacket {
 	if ctx.CFD == -1 {
 		return packet.ResponsePacket{Status: "S-VALERR", Message: "No raw socket (FD) found for shutdown."}
