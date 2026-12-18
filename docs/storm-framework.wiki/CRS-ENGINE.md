@@ -97,19 +97,20 @@ All protocols definitely have different parameters, here you can learn what para
 
 **Open Socket**
 ```python
-sock = net.Socket()
-sock.socket(family, type, proto, fileno)
+socket.socket([family, type, proto, fileno])
 ```
 **Parameter**
 - **family:** Address Family such as: `sock.AF_INET`, `sock.AF_INET6`, etc. | Optional default `AF_INET`
 - **type:** Sock Type like: `sock.SOCK_STREAM`, `sock.SOCK_DGRAM`, etc. | Optional default `SOCK_STREAM`
 - **proto:** Protocols such as: `sock.IPPROTO_IP`, etc. | Optional Default 0
-- **fileno:** Can be filled with FD socket from external library such as `socket.socket` | Optional default None
+- **fileno:** Can be filled with FD socket from external library. | Optional default None
+
+**Note:** Returns a socket object instance
 
 
 **Connect to Socket**
 ```python
-sock.connect(address)
+connect(address)
 ```
 **Parameter**
 - **address:** tuple (host, port).
@@ -117,10 +118,10 @@ sock.connect(address)
 
 **Send Data**
 ```python
-sock.send(data, flags)
+send(data[, flags])
 ```
 ```python
-sock.sendall(data, flags)
+sendall(data[, flags])
 ```
 **Parameter**
 - **data:** Can be bytes / http request / payload etc.
@@ -130,7 +131,7 @@ sock.sendall(data, flags)
 
 
 ```python
-sock.sendto(data, address, flags)
+sendto(data, address[, flags])
 ```
 **Parameter**
 - **data:** Can be bytes / http request / payload etc.
@@ -141,7 +142,7 @@ sock.sendto(data, address, flags)
 
 
 ```python
-sock.sendfile(file, offset, count)
+sendfile(file[, offset, count])
 ```
 - **file:** Files in the form of video.mp4, foto.jpg, etc. | str
 - **offset:** Sending from bytes to lowest. | Default: 0
@@ -152,7 +153,7 @@ sock.sendfile(file, offset, count)
 
 **Viewing the buffer**
 ```python
-sock.recv(buffer, flags)
+recv(buffer[, flags])
 ```
 **Parameter**
 - **buffer:** To determine how many bytes of buffer to take.
@@ -173,7 +174,7 @@ sock.recv(buffer, flags)
 - **status_tls:** Returns a Boolean. If True=TLS is active. False=TLS is disabled.
 
 ```python
-sock.recvfrom(buffer, flags)
+recvfrom(buffer[, flags])
 ```
 **Parameter**
 - **buffer:** To determine how many bytes of buffer to take.
@@ -195,7 +196,7 @@ sock.recvfrom(buffer, flags)
 
 **TLS Upgrade**
 ```python
-tls_obj, resp = sock.uptls(cert, key, ca, verify)
+tls_obj, resp = sock.uptls(cert, key[, ca, verify])
 ```
 **Parameter**
 - **cert:** Path to the certificate file.
@@ -246,7 +247,7 @@ tls_obj, resp = sock.uptls(cert, key, ca, verify)
 
 **Bind**
 ```python
-sock.bind(address)
+bind(address)
 ```
 **Parameter**
 - **address:** Tuple (host, port).
@@ -254,7 +255,7 @@ sock.bind(address)
 
 **Listen**
 ```python
-sock.listen(backlog)
+listen([backlog])
 ```
 **Parameter**
 - **backlog:** Maximum limit of inbound connection queue allowed to hang before `accept()`.
@@ -262,7 +263,7 @@ sock.listen(backlog)
 
 **Accept**
 ```python
-conn, resp = sock.accept()
+conn, addr = accept()
 ```
 **Conn:** Returns a special object:
 - **sendall**
@@ -279,12 +280,12 @@ conn, resp = sock.accept()
 - **gettimeout**
 - **close**
 
-**Response:** Client address format `tuple[str, int]`.
+**addr:** Client address format `tuple[str, int]`.
 
 
 **Set Socket Options**
 ```python
-sock.setsockopt(level, name, value)
+setsockopt(level, name, value)
 ```
 **Parameter**
 - **level:** OptLevel such as: `sock.SOL_SOCKET`, etc.
@@ -294,35 +295,37 @@ sock.setsockopt(level, name, value)
 
 **Get Socket Options**
 ```python
-sock.getsockopt(level, name)
+getsockopt(level, name)
 ```
 **Response:** This function directly returns an int.
 
 
 **Timeout**
 ```python
-sock.settimeout(value)
+settimeout(value)
 ```
-**Description:** The timeout function is created to set a default timeout for all functions executed after it, eliminating the need to apply timeouts repeatedly in each function. Default = 0 Bloking.
+**Description:** The timeout function is created to set a default timeout for all functions executed after it, eliminating the need to apply timeouts repeatedly in each function. | Default = None
+
+**Note:** This function has nothing to do with the blocking or non-blocking status of the FD. Even though the timeout is set to not None, the default is that if the FD is blocking, it will still be blocking. It's just that with timeout it automatically sets setsockopttimeval in Go on each function call and resets it automatically after completion.
 
 **Value:** The input must be in the form of a float or Int.
 
 ```python
-sock.gettimout()
+gettimout()
 ```
 **Description:** Returns float or None.
 
 
 **Creating Connection**
 ```python
-sock.create_connection(address, timeout)
+socket.create_connection(address[, timeout])
 ```
 **Description:** This function is used to immediately open a connection quickly without having to perform socket() and connect() literacy because this is done automatically by the binary CRS. This makes it faster and requires less code. Send, receive, and uptls still require manual processing afterward.
 
 
 **Get Address Information**
 ```python
-sock.getaddrinfo(address, service, family, type, proto, flags)
+socket.getaddrinfo(address, service[, family, type, proto, flags])
 ```
 **Parameter**
 - **address:** Hostname such as: example.com, etc.
@@ -337,46 +340,79 @@ sock.getaddrinfo(address, service, family, type, proto, flags)
 
 **Get Name Info**
 ```python
-sock.getnameinfo(address, flags)
+socket.getnameinfo(address[, flags])
 ```
 - **address:** You can use two host and port elements, or four host, port, flowinfo, and scopeid elements. We recommend using only two host and port elements for future compatibility.
 
 **Response:** Returns a `tuple[str, str]` of (host, serv).
 
 
+**Get Host Name**
+```python
+socket.gethostname()
+```
+**Description:** This will return the local network hostname like: `localhost`, etc.
+
+```python
+socket.getuname()
+```
+**Description:** If more information is needed, this function will return a 5 element tuple, namely: sysname, nodename, release, version, machine.
+
+
+**Adoption of duplicate FD socket**
+```python
+fromfd(fd, family, type[, proto])
+```
+**Description:** It will perform `dup(fd)` and use the result of dup to open the socket and return a new socket object.
+
+
 **Get Socket Name**
 ```python
-sock.getsockname()
+getsockname()
 ```
 **Response:** Returns the local IP in the format `tuple[str, int]` (IP, Port).
 
 
 **Get Peer Name**
 ```python
-sock.getpeername()
+getpeername()
 ```
 **Response:** Returns the server IP in the format `tuple[str, int]` (IP, Port).
 
 
+**FD Duplication**
+```python
+dup()
+```
+**Description:** Performing Python FD duplication and return a new socket object connected to the same system resource. The new socket is non-inheritable.
+
+
 **Fileno**
 ```python
-sock.fileno()
+fileno()
 ```
-**Description:** This function returns the Python FD table number, and needs to be closed if it is called but not used. Can be closed with `sock.close(sock.fileno())` this will automatically close the Golang and Python FDs.
+**Description:** This function returns the Python FD table number, and needs to be closed if it is called but not used. Can be closed with `close(fileno())` this will automatically close the Golang and Python FDs.
 
 
 **Closing the connection**
 ```python
-sock.close(fileno)
+close([fileno])
 ```
 **Description:** This is used to close the connection when it is finished or when an error occurs, so that the connection does not hang and to avoid OOM.
 
-**Argument:** `fileno` It is optional to close the Python FD with `os.close()` running simultaneously with the Golang FD closure.
+**Argument:** `fileno` It is optional to close the Python FD with `os.close()` running simultaneously with the Golang FD closure. This argument can accept the same object instance as well as an int from fileno().
+
+
+**Closing Python**
+```python
+closefd()
+```
+**Description:** This function is to close the Python FD as an alternative that is not blocked by the closed status activated by the `close()` function.
 
 
 **Taking over ownership of FD**
 ```python
-sock.detach()
+detach()
 ```
 **Description:** `detach()` returns the FD number of the Python table process and it also automatically closes the FD of the Golang table process. The `detach` object is also always called in `SSLSocket` in `CPython`.
 
