@@ -196,7 +196,7 @@ recvfrom(buffer[, flags])
 
 **TLS Upgrade**
 ```python
-tls_obj, resp = sock.uptls(cert, key[, ca, verify])
+tls_obj, resp = uptls(cert, key[, ca, verify])
 ```
 **Parameter**
 - **cert:** Path to the certificate file.
@@ -208,11 +208,13 @@ tls_obj, resp = sock.uptls(cert, key[, ca, verify])
 - **sendall**
 - **send**
 - **recv**
+- **settimeout**
 - **setsockopt**
 - **getsockopt**
 - **getsockname**
 - **getpeername**
 - **close**
+- **closefd**
 
 **Response**
 - **status:** SUCCESS/WARN/ERROR/TIMEOUT.
@@ -278,14 +280,16 @@ conn, addr = accept()
 - **fileno**
 - **settimeout**
 - **gettimeout**
+- **shutdown**
 - **close**
+- **closefd**
 
 **addr:** Client address format `tuple[str, int]`.
 
 
 **Set Socket Options**
 ```python
-setsockopt(level, name, value)
+setsockopt(level, name[, value])
 ```
 **Parameter**
 - **level:** OptLevel such as: `sock.SOL_SOCKET`, etc.
