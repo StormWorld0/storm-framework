@@ -6,7 +6,7 @@ from ...endpoint import CRS
 
 from .helper._cmixin import *  # noqa
 from .validate import parse_hint, parse_addr
-from .response import SocketResponse, PrivateResponse
+from .response import PrivateResponse
 from .state_build import SocketState, IPCPayloadBuilder
 from .constants import ConstantsMix
 
