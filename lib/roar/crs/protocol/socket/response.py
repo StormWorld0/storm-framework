@@ -208,6 +208,21 @@ class PrivateResponse:
         return self._data.get("val_opt", None)
 
     @property
+    def socket_uds(self) -> str:
+        """used by fileno"""
+        return self._data.get("socket_uds")
+
+    @property
+    def client_uds(self) -> str:
+        """used by fileno-clt"""
+        return self._data.get("client_uds")
+
+    @property
+    def status_fd(self) -> bool:
+        """used by getblocking"""
+        return self._data.get("status-fd")
+
+    @property
     def client_fd(self):
         """Returns Golang table CFD"""
         if not (fd := self._data.get("client_fd")):
