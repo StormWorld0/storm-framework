@@ -49,7 +49,7 @@ def parse_hint(*hints):
     def merge(value):
         nonlocal result
         if isinstance(value, bool):
-            raise TypeError("Boolean is not a valid flags")
+            raise TypeError("Boolean is not a valid hints")
         if isinstance(value, int):
             result |= value
             return
@@ -57,7 +57,7 @@ def parse_hint(*hints):
             for item in value:
                 merge(item)
             return
-        raise TypeError(f"Flags must be integers, list, or tuple")
+        raise TypeError(f"Hints must be integers, list, or tuple")
 
     for hint in hints:
         merge(hint)
