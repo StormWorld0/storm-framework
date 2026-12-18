@@ -52,75 +52,6 @@ class SocketResponse:
         return self._data.get("int_bytes", 0)
 
     @property
-    def remote_ip(self) -> tuple[str, int]:
-        """Return Server IP"""
-        addr = self._data.get("remote_ip", "unknown")
-        ip, port = addr.rsplit(":", 1)
-        return (ip, int(port))
-
-    @property
-    def local_ip(self) -> tuple[str, int]:
-        """Checking outgoing IP before going to global internet"""
-        val = self._data.get("local_ip", "unknown")
-        if isinstance(val, dict):
-            addr = val.get("Addr", 0)
-            port = val.get("Port", 0)
-            return (addr, int(port))
-
-        ip, port = val.rsplit(":", 1)
-        return (ip, int(port))
-
-    @property
-    def addrinfo(self) -> list[tuple]:
-        """Converts 'results' data from getaddrinfo to a standard tuple list."""
-        if self.status != "SUCCESS":
-            return []
-
-        results = self._data.get("results", [])
-        parsed = []
-
-        for item in results:
-            family = item.get("family", 0)
-            socktype = item.get("socktype", 0)
-            protocol = item.get("protocol", 0)
-            canonname = item.get("canonname", "")
-            ip = item.get("ip", "")
-            port = item.get("port")
-
-            if family == socket.AF_INET6:
-                flow = item.get("flowinfo", 0)
-                scope = item.get("scope_id", 0)
-                sockaddr = (ip, port, flow, scope)
-            else:
-                sockaddr = (ip, port)
-
-            parsed.append((family, socktype, protocol, canonname, sockaddr))
-        return parsed
-
-    @property
-    def nameinfo(self) -> tuple[str, str]:
-        """Returns a 'tuple' from getnameinfo"""
-        if self.status != "SUCCESS":
-            return ("", "")
-
-        host = self._data.get("host", "")
-        serv = self._data.get("service", "")
-        return (host, serv)
-
-    @property
-    def _uname(self) -> tuple[str, str, str, str, str]:
-        """Returns a 'tuple' from getuname"""
-        if self.status != "SUCCESS":
-            return ("", "", "", "", "")
-
-        sysn = self._data.get("sysname", "")
-        node = self._data.get("nodename", "")
-        rels = self._data.get("release", "")
-        vers = self._data.get("version", "")
-        mach = self._data.get("machine", "")
-        return sysn, node, rels, vers, mach
-
-    @property
     def rtt_ms(self) -> float:
         """Round Trip Time in milliseconds"""
         return self._data.get("rtt_ms", 0)
@@ -154,15 +85,6 @@ class SocketResponse:
             return TLSMetadata(tls_data)
         return None
 
-    def _client_fd(self):
-        """Returns Golang table CFD"""
-        if not (fd := self._data.get("client_fd")):
-            return -1
-        return fd
-
-    def __iter__(self):
-        return iter(self.addrinfo)
-
     def __bytes__(self):
         return self.raw_bytes
 
@@ -183,12 +105,12 @@ class SocketResponse:
         return NotImplemented
 
     def __eq__(self, other):
-        if isinstance(other, (bytes, bytearray, memoryview)):
+        if isinstance(other, (bytes, bytearray, memoryview, type(self))):
             return self.raw_bytes == other
         return NotImplemented
 
     def __ne__(self, other):
-        if isinstance(other, (bytes, bytearray, memoryview)):
+        if isinstance(other, (bytes, bytearray, memoryview, type(self))):
             return self.raw_bytes != other
         return NotImplemented
 
@@ -197,3 +119,90 @@ class SocketResponse:
 
     def __repr__(self):
         return f"<SocketResponse Status={self.status} Type={self.checked_type} RTT={self.rtt_ms}ms>"
+
+
+class PrivateResponse:
+    """a special class used by functions that directly return a non-object response"""
+
+    def __init__(self, raw_response: dict[str, Any]):
+        self._status: str = raw_response.get("status", "UNKNOWN")
+        self._data: dict[str, Any] = raw_response.get("data", {})
+
+    @property
+    def remote_ip(self) -> tuple[str, int]:
+        """Return Server IP"""
+        addr = self._data.get("remote_ip", "unknown")
+        ip, port = addr.rsplit(":", 1)
+        return (ip, int(port))
+
+    @property
+    def local_ip(self) -> tuple[str, int]:
+        """Checking outgoing IP before going to global internet"""
+        val = self._data.get("local_ip", "unknown")
+        if isinstance(val, dict):
+            addr = val.get("Addr", 0)
+            port = val.get("Port", 0)
+            return (addr, int(port))
+
+        ip, port = val.rsplit(":", 1)
+        return (ip, int(port))
+
+    @property
+    def addrinfo(self) -> list[tuple]:
+        """Converts 'results' data from getaddrinfo to a standard tuple list."""
+        if self._status != "SUCCESS":
+            return []
+
+        results = self._data.get("results", [])
+        parsed = []
+
+        for item in results:
+            family = item.get("family", 0)
+            socktype = item.get("socktype", 0)
+            protocol = item.get("protocol", 0)
+            canonname = item.get("canonname", "")
+            ip = item.get("ip", "")
+            port = item.get("port")
+
+            if family == socket.AF_INET6:
+                flow = item.get("flowinfo", 0)
+                scope = item.get("scope_id", 0)
+                sockaddr = (ip, port, flow, scope)
+            else:
+                sockaddr = (ip, port)
+
+            parsed.append((family, socktype, protocol, canonname, sockaddr))
+        return parsed
+
+    @property
+    def nameinfo(self) -> tuple[str, str]:
+        """Returns a 'tuple' from getnameinfo"""
+        if self._status != "SUCCESS":
+            return ("", "")
+
+        host = self._data.get("host", "")
+        serv = self._data.get("service", "")
+        return (host, serv)
+
+    @property
+    def uname(self) -> tuple[str, str, str, str, str]:
+        """Returns a 'tuple' from getuname"""
+        if self._status != "SUCCESS":
+            return ("", "", "", "", "")
+
+        sysn = self._data.get("sysname", "")
+        node = self._data.get("nodename", "")
+        rels = self._data.get("release", "")
+        vers = self._data.get("version", "")
+        mach = self._data.get("machine", "")
+        return sysn, node, rels, vers, mach
+
+    @property
+    def client_fd(self):
+        """Returns Golang table CFD"""
+        if not (fd := self._data.get("client_fd")):
+            return -1
+        return fd
+
+    def __iter__(self):
+        return iter(self.addrinfo)
