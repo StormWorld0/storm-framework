@@ -7,56 +7,6 @@ from ...endpoint import CRS
 class SocketResolver:
     """List all socket resolvers"""
 
-    def getaddrinfo(
-        self,
-        address: str,
-        service: str,
-        family: int | None = None,
-        type: int | None = None,
-        proto: int | None = None,
-        flags: int | None = None,
-    ) -> list[tuple]:
-        """Get IP address and Port information"""
-        self._ensure_open("getaddrinfo")
-        if flags is not None:
-            flags = parse_hint(flags)
-
-        packet = IPCPayloadBuilder.build(
-            state=self,
-            host=address,
-            serv=service,
-            family=family,
-            type=type,
-            proto=proto,
-            flags=flags,
-            mode="getaddrinfo",
-        )
-        response = SocketResponse(CRS.send(packet))
-        return response.addrinfo
-
-    def getnameinfo(
-        self,
-        address: tuple[str, int, int, int],
-        flags: int | None = None,
-    ) -> tuple[str, str]:
-        """Get Hostname and service from (IP, PORT)"""
-        self._ensure_open("getnameinfo")
-        host, port, flow, scope = parse_addr(address)
-        if flags is not None:
-            flags = parse_hint(flags)
-
-        packet = IPCPayloadBuilder.build(
-            state=self,
-            host=host,
-            port=port,
-            flowinfo=flow,
-            scopeid=scope,
-            flags=flags,
-            mode="getnameinfo",
-        )
-        response = SocketResponse(CRS.send(packet))
-        return response.nameinfo
-
     def getsockname(self) -> tuple[str, int]:
         """Get local socket IP"""
         self._ensure_open("getsockname")
