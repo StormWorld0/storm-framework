@@ -6,7 +6,7 @@ from ...endpoint import CRS
 
 from .helper._cmixin import *  # noqa
 from .validate import parse_hint, parse_addr
-from .response import SocketResponse
+from .response import SocketResponse, PrivateResponse
 from .state_build import SocketState, IPCPayloadBuilder
 from .constants import ConstantsMix
 
@@ -161,8 +161,8 @@ def getaddrinfo(
         flags=flags,
         mode="getaddrinfo",
     )
-    response = SocketResponse(CRS.send(packet))
-    return response.addrinfo
+    resp = PrivateResponse(CRS.send(packet))
+    return resp.addrinfo
 
 
 def getnameinfo(
@@ -188,8 +188,8 @@ def getnameinfo(
         flags=flags,
         mode="getnameinfo",
     )
-    response = SocketResponse(CRS.send(packet))
-    return response.nameinfo
+    resp = PrivateResponse(CRS.send(packet))
+    return resp.nameinfo
 
 
 def gethostname() -> str | None:
@@ -198,8 +198,8 @@ def gethostname() -> str | None:
         state=SocketState(),
         mode="gethostname",
     )
-    resp = SocketResponse(CRS.send(packet))
-    return resp._data.get("hostname", None)
+    resp = PrivateResponse(CRS.send(packet))
+    return resp.hostname
 
 
 def getuname() -> tuple[str, str, str, str, str]:
@@ -212,5 +212,5 @@ def getuname() -> tuple[str, str, str, str, str]:
         state=SocketState(),
         mode="getuname",
     )
-    resp = SocketResponse(CRS.send(packet))
-    return resp._uname
+    resp = PrivateResponse(CRS.send(packet))
+    return resp.uname
