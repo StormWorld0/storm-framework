@@ -31,7 +31,7 @@ def start_build():
     # Ignore folder list
     ignore_dirs = {".git", "__pycache__", "node_modules", "cache", "vendor", "docs"}
 
-    print("run binary compilation.")
+    print("Running a new binary compilation.")
 
     cores = safe_mode()
     count_bin = 0
