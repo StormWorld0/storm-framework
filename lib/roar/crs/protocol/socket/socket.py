@@ -86,7 +86,7 @@ def create_connection(
     socket object.  Passing the optional 'timeout' parameter will
     set the 'timeout' on the socket instance before attempting to connect.
     If no 'timeout' is supplied, the global default timeout setting
-    returned by :func:`getdefaulttimeout` is used.
+    returned by func:`gettimeout` is used.
     """
     host, port, _, _ = parse_addr(address)
     exception = []
