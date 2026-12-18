@@ -1,5 +1,5 @@
 from .state_build import IPCPayloadBuilder
-from .response import SocketResponse
+from .response import SocketResponse, PrivateResponse
 from ...endpoint import CRS
 from typing import Self
 
@@ -38,8 +38,8 @@ class SocketOptions:
             name=name,
             mode="getsockopt",
         )
-        r = SocketResponse(CRS.send(packet))
-        return r._data.get("val_opt")
+        resp = PrivateResponse(CRS.send(packet))
+        return resp.valopt
 
     def settimeout(self, value: float | int | None) -> Self:
         """Global Timeout"""
