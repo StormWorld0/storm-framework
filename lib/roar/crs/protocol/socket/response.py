@@ -198,6 +198,16 @@ class PrivateResponse:
         return sysn, node, rels, vers, mach
 
     @property
+    def hostname(self) -> str:
+        """returns the string used by gethostname"""
+        return self._data.get("hostname", "")
+
+    @property
+    def valopt(self) -> int | bytes | None:
+        """used by getsockopt"""
+        return self._data.get("val_opt", None)
+
+    @property
     def client_fd(self):
         """Returns Golang table CFD"""
         if not (fd := self._data.get("client_fd")):
