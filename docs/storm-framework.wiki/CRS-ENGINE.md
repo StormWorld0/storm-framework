@@ -320,6 +320,20 @@ gettimout()
 **Description:** Returns float or None.
 
 
+**Set FD status**
+```python
+setblocking(flag)
+```
+**Description:** Make status changes to Go and Python FDs (if any). You need to implement poll or epoll yourself on the Python side using the `selectors` library to handle non-blocking FDs.
+
+
+**Get FD status**
+```python
+getblocking()
+```
+**Description:** This will check the current status of the FD and will return a boolean. If blocking will return True and nonblock returns False.
+
+
 **Creating Connection**
 ```python
 socket.create_connection(address[, timeout])
