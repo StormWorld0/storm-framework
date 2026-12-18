@@ -2,7 +2,7 @@ import os
 
 from .socket_listener import ClientListener
 from .state_build import IPCPayloadBuilder
-from .response import SocketResponse
+from .response import SocketResponse, PrivateResponse
 from .validate import parse_addr, parse_hint
 from .utils_fd import build_uds
 from ...endpoint import CRS
@@ -91,8 +91,8 @@ class SocketCore:
             mode="accept",
         )
 
-        r = SocketResponse(CRS.send(packet))
-        return ClientListener(self, r._client_fd()), r.remote_ip
+        r = PrivateResponse(CRS.send(packet))
+        return ClientListener(self, r.client_fd), r.remote_ip
 
     def connect(self, address: tuple[str, int]) -> None:
         """Open Connection"""
