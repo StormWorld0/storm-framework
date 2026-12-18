@@ -14,9 +14,9 @@ def run_update():
         ["git", "reset", "--hard", "origin/main"], stdout=subprocess.DEVNULL, check=True
     )
     if process.returncode != 0:
-        print(f"Failed to update storm-framework.")
+        print("\nFailed to update storm-framework.")
     if process.returncode == 0:
-        print("Update completed without any problems.")
+        print("\nUpdate completed without any problems.")
 
     try:
         from scripts.cpl import compiler
