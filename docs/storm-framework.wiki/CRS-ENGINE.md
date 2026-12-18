@@ -442,22 +442,15 @@ detach()
 
 **DNS Lookup**
 ```python
-dns = net.DNSL()
-dns.query(domain, type, proto)
-dns.timeout(value)
-dns.setlimit(ratelimit, frate)
-resp = dns.run()
+dnsl.tcp(domain[, type, timeout])
+dnsl.udp(domain[, type, timeout])
 ```
 **Description:** DNSL are stateless, and you get a response immediately after each run.
 
 **Parameter**
 - **domain:** example.com | str.
 - **type:** DNS query type. Example: A, AAAA, TXT, etc. | Default A | str.
-- **proto:** Can TCP/UDP | Default TCP.
 - **timeout:** To limit the open connection time. | Default 5s
-- **ratelimit:** Blocking requests if the token runs out. | Default 150/1s | int.
-- **frate:** Fixed Rate Limit untuk upgrade (ratelimit) saat terkena WAF. | Default 10/1s | int
-- **con:** Number of Goroutines for Concurrency, allows to run parallel connections. | int.
 
 **Response**
 - **status:** ERROR/SUCCESS/TIMEOUT/WARNING.
@@ -476,48 +469,24 @@ resp = dns.run()
 
 **Standard HTTP**
 ```python
-http = net.HTTPR()
-http.get(url, headers)
-http.post(url, headers, body)
+http.request(url[, method, headers, body, json, timeout, retry, redirect, verify, info_tls, raw, cert, key, ca])
 # http methods provided: get, post, put, patch, etc.
 ```
 **Parameter**
 - **url:** https://example.com | str.
-- **header:** Example: {"User-Agent": "Storm-Framework/3.0 (CRS Engine)"} | Dict.
+- **method:** Can use constants `http.GET`, `http.POST`, etc. | str.
+- **headers:** Example: {"User-Agent": "Storm-Framework/3.0 (CRS Engine)"} | Dict.
 - **body:** Can be empty, can also be filled. | Default empty | str.
-
-
-**Raw HTTP**
-```python
-http.rawhttp.get(url, headers)
-http.rawhttp.post(url, headers, body)
-# http methods provided: get, post, put, patch, etc.
-```
-**Description:** Raw HTTP freely accepts custom or malformed headers or bodies.
-
-**Parameter**
-- **url:** https://example.com | str.
-- **header:** Example: {"User-Agent": "Storm-Framework/3.0 (CRS Engine)"} | Dict.
-- **body:** Can be empty, can also be filled. | Default empty | str or bytes.
-
-
-**HTTP Global Settings & Runing**
-```python
-http.setoptions(ca, retry, redirect, verify, tls)
-http.timeout(value)
-
-# Only runing returns a response
-resp = http.run()
-```
-**Description:** HTTP Requests are stateless, you can send them and get a response straight away.
-
-**Parameter**
-- **redirect:** To do a page redirect. | Default True. | Boolean.
-- **tls:** To display TLS information in the Response. | Default False | Boolean.
-- **verify:** True=Verifying client certificate. False=Skip verification. | Default True. | Boolean.
+- **json:** Automatically converts data into JSON format, use this if you want JSON format without having to encode it into JSON format manually.
+- **timeout:** To limit the open connection time. | Default 2s.
 - **retry:** Performs Retryable http / Retry connection if failed. | Default 2. | int.
-- **timeout:** To limit the open connection time. | Default 5s.
-- **ca:** Can path, can raw pem string, can base64. | Default Empty | str.
+- **redirect:** To do a page redirect. | Default True.
+- **verify:** True=Verifying client certificate. False=Skip verification.
+- **info_tls:** It can be activated by entering `cert`, `key`, `ca`. This is to receive the client-hello metadata response.
+- **raw:** Can only accept boolean True or False, enable if you need raw http request structure and loose RFC rules.
+- **cert:** Can path, can raw pem string. | Default Empty | str.
+- **key:** Can path, can raw pem string. | Default Empty | str.
+- **ca:** Can path, can raw pem string. | Default Empty | str.
 
 **Response**
 - **status:** ERROR/SUCCESS/TIMEOUT/WARNING.
@@ -558,15 +527,17 @@ resp = http.run()
 - **Status:** `Stateful`
 - **Inheritance**
 ```python
-sock = net.Socket()
+from lib.proto import socket
 
 # Open Socket
-sock.socket(family, type, proto)
+sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+# Create a tcp stream connection
+sock = socket.create_connection((address), timeout=2)
 
 # Get Python table FD
 sock.fileno()
 
-# Open connection to Socket
+sock.settimeout(2)
 sock.connect(("127.0.0.1", 0))
 
 sock.getsockname()
@@ -576,40 +547,42 @@ sock.getsockopt(level, name)
 
 # Send Data
 sock.send(data, flags)
-sock.sendto(data, ("127.0.0.1", 443), flags)
+sock.sendto(data, (socket.gethostname(), 0), flags)
 
 # Buffer Fetching
 sock.recv(buffer, flags)
 sock.recvfrom(buffer, flags)
 
 # TLS Upgrade has legacy
-sock.uptls(cert, key, ca, verify)
+tls, _ = sock.uptls(cert, key, ca, verify)
 
-# Automatically be on a TLS encrypted connection. Except: sendto and recvfrom.
-sock.send()
-sock.recv()
+# Automatically be on a TLS encrypted connection.
+tls.sendall()
+tls.send()
+tls.recv()
 
 # Closing Connection
-sock.close()
+sock.close(sock.fileno()) # Close Go & Close Python
+sock.close() # close Go
+sock.close(sock) # Close Go & Close Python
+sock.closefd() # close Python
 
-# Timeout function
-sock.settimeout(value)
-sock.gettimeout() # Returns float or None
-
-# Create a tcp stream connection
-sock.create_connection((address))
-
-# socket argument function
-sock.AF_*
-sock.SOCK_*
-sock.IPPROTO_*
+# socket constants
+socket.AF_*
+socket.SOCK_*
+socket.IPPROTO_*
+socket.IPPROTO_*
+socket.SOL_*
 ```
 ```python
-sock = net.Socket()
-resp = sock.getaddrinfo(...)
-
+resp = socket.getaddrinfo(...)
 # The response from getaddrinfo returns a `list[tuple]` with 5 elements
 # that is: [0]family, [1]socktype, [2]protocol, [3]canonname, [4]sockaddr
+
+af, type, proto, cname, sa = resp
+sock = socket.socket(af, type, proto)
+sock.connect(sa)
+socket.getnameinfo(sa)
 ```
 
 - **Response**
@@ -625,7 +598,7 @@ smf.printf(r.status, r.message)
 smf.printf(r.raw_bytes, r.hex_bytes, etc.)
 
 # TLS Upgrade
-r = sock.uptls(cert, key, ca, verify)
+_, r = sock.uptls(cert, key, ca, verify)
 smf.printf(r.status, r.message)
 smf.printf(r.tls.version, r.tls.cipher, etc.)
 ```
@@ -635,16 +608,16 @@ smf.printf(r.tls.version, r.tls.cipher, etc.)
 - **Status:** `Stateless`
 - **Response**
 ```python
-dns = net.DNSL()
-dns.timeout(0.2)       # Set Timeout
-resp = dns.run()       # Runing DNS and return response
+from lib.proto import dnsl
+resp = dnsl.tcp(domain, type, timeout)
+resp = dnsl.udp(domain, type, timeout)
 
 # Show response
 smf.printf(resp.status, resp.message)
 smf.printf(resp.rcode, resp.records, etc.)
 
 # Boolean SUCCESS
-if resp.ok:
+if resp:
 ```
 
 **3. HTTP Requests**
@@ -652,14 +625,8 @@ if resp.ok:
 - **Status:** `Stateless`
 - **Response**
 ```python
-path_ca = "/path/path/ca.pem"
-
-http = net.HTTPR(...)
-http.setoptions(path_ca, 2, true, true, true) # Set CA, retry, redirect, verify tls, tls response
-http.timeout(5.0)
-http.get()
-http.rawhttp.post()
-resp = http.run() # Runing HTTP and return response
+from lib.proto import http
+resp = http.request(url, http.PUT, ...)
 
 # Show response
 smf.printf(resp.status, resp.message)
@@ -667,7 +634,7 @@ smf.printf(resp.status_code, resp.tls.cipher, etc.)
 smf.printf(resp.get_headers("server", "unknown"))
 
 # Boolean SUCCESS
-if resp.ok:
+if resp:
 ```
 
 
