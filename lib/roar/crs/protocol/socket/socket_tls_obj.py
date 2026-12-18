@@ -113,8 +113,8 @@ class ObjectTLS:
             name=name,
             mode="getsockopt",
         )
-        r = SocketResponse(CRS.send(packet))
-        return r._data.get("val_opt")
+        resp = PrivateResponse(CRS.send(packet))
+        return resp.valopt
 
     def getsockname(self) -> tuple[str, int]:
         """Get local socket IP"""
