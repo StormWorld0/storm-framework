@@ -1,5 +1,5 @@
 from .state_build import IPCPayloadBuilder
-from .response import SocketResponse
+from .response import SocketResponse, PrivateResponse
 from ...endpoint import CRS
 
 
@@ -13,8 +13,8 @@ class SocketResolver:
             state=self,
             mode="getsockname",
         )
-        response = SocketResponse(CRS.send(packet))
-        return response.local_ip
+        resp = PrivateResponse(CRS.send(packet))
+        return resp.local_ip
 
     def getpeername(self) -> tuple[str, int]:
         """Get socket server IP"""
@@ -23,5 +23,5 @@ class SocketResolver:
             state=self,
             mode="getpeername",
         )
-        response = SocketResponse(CRS.send(packet))
-        return response.remote_ip
+        resp = PrivateResponse(CRS.send(packet))
+        return resp.remote_ip
