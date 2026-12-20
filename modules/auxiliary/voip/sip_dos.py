@@ -1,6 +1,5 @@
 from lib.proto import socket
 import random
-import smf
 
 metadata = {
     "Name": "Session Initiation Protocol DoS",
