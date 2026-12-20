@@ -3,6 +3,7 @@ import threading
 import time
 import smf
 
+from lib.proto import socket
 from apps.utility.colors import CC
 from argparse import Namespace
 from typing import Iterable, List, Tuple
@@ -162,13 +163,11 @@ def settings_payload(settings: Iterable[Tuple[int, int]]) -> bytes:
 # 통신 유지용
 def recv_exact(sock, n: int) -> bytes:
     chunks = bytearray()
-
     while len(chunks) < n:
         chunk = sock.recv(n - len(chunks))
-        if not chunk.raw_bytes:
+        if not chunk:
             raise EOFError("socket closed")
-        chunks += chunk.raw_bytes
-
+        chunks += chunk
     return bytes(chunks)
 
 
@@ -203,25 +202,21 @@ def service_peer_frames(sock, seconds: float) -> dict:
     while time.monotonic() < deadline:
         try:
             frame_type, flags, _stream_id, payload = read_frame(sock)
-
-        except sock.Timeout:
-            continue
-
-        except (EOFError, sock.SocketError):
+        except Exception:
             break
 
         if frame_type == FRAME_SETTINGS and not (flags & FLAG_ACK):
             counts["settings"] += 1
             try:
                 sock.sendall(h2_frame(FRAME_SETTINGS, FLAG_ACK, 0, b""))
-            except sock.SocketError:
+            except Exception:
                 break
 
         elif frame_type == FRAME_PING and not (flags & FLAG_ACK):
             counts["ping"] += 1
             try:
                 sock.sendall(h2_frame(FRAME_PING, FLAG_ACK, 0, payload))
-            except sock.SocketError:
+            except Exception:
                 break
 
         elif frame_type == FRAME_GOAWAY:
@@ -269,9 +264,8 @@ def send_header_block(
 
 
 # TCP 연결 이후 HTTP/2 연결 수립 함수 (HTTP h2c 방식에서 사용하는 방법)
-def connect_h2c(net, host: str, port: int, initial_window: int):
-    sock = net.Socket()
-    sock.create_connection((host, port), timeout=5)
+def connect_h2c(host: str, port: int, initial_window: int):
+    sock = socket.create_connection((host, port), timeout=5)
 
     # h2c direct mode:
     # TCP connect -> HTTP/2 client preface -> SETTINGS
@@ -313,10 +307,10 @@ def drip_window(sock, stream_ids: List[int], amount: int) -> None:
 
 
 # HTTP/2 통신
-def run_connection(conn_id: int, args: Namespace, block: bytes, net) -> None:
+def run_connection(conn_id: int, args: Namespace, block: bytes) -> None:
     try:
-        sock = connect_h2c(net, args.host, args.port, args.initial_window)
-    except sock.SocketError as e:
+        sock = connect_h2c(args.host, args.port, args.initial_window)
+    except Exception as e:
         smf.printf(
             f"{CC.RED}conn={CC.RESET}{conn_id} {CC.RED}connect_failed={CC.RESET}{e}",
             flush=True,
@@ -332,14 +326,14 @@ def run_connection(conn_id: int, args: Namespace, block: bytes, net) -> None:
         for stream_id in stream_ids:
             frames += send_header_block(sock, stream_id, block)
 
-    except sock.SocketError as e:
+    except Exception as e:
         print(
             f"{CC.RED}conn={CC.RESET}{conn_id} {CC.RED}send_failed={CC.RESET}{e}",
             flush=True,
         )
         try:
             sock.close()
-        except sock.SocketError as e:
+        except OSError as e:
             smf.printd(f"Conn={conn_id} Sending Failed", e, level="ERROR")
         return
 
@@ -377,8 +371,7 @@ def run_connection(conn_id: int, args: Namespace, block: bytes, net) -> None:
         if args.drip_interval > 0 and time.monotonic() < stop_at:
             try:
                 drip_window(sock, stream_ids, args.drip_bytes)
-            except sock.SocketError as e:
-                smf.printd("CONNECTION FAILED", e, level="ERROR")
+            except Exception:
                 break
         else:
             break
@@ -390,11 +383,11 @@ def run_connection(conn_id: int, args: Namespace, block: bytes, net) -> None:
 
     try:
         sock.close()
-    except sock.SocketError:
+    except OSError:
         pass
 
 
-def execute(options, net):
+def execute(options):
     host = options.get("IP")
     port = options.get("PORT")
     server = options.get("SERVER")
@@ -449,7 +442,7 @@ def execute(options, net):
     )
 
     threads = [
-        threading.Thread(target=run_connection, args=(i, conn, block, net), daemon=False)
+        threading.Thread(target=run_connection, args=(i, conn, block), daemon=False)
         for i in range(loop)
     ]
 
