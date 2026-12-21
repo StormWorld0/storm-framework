@@ -1,7 +1,6 @@
 import threading
 import tempfile
 import time
-import smf
 import os
 from lib.proto import socket
 
