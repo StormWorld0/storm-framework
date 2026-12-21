@@ -53,7 +53,7 @@ func htons(p int) uint16 {
 func parseStAddr(sa unix.Sockaddr) (addrPtr any, addrLen uint32, err error) {
 	switch v := sa.(type) {
 	case nil:
-		return 0, 0, nil, nil
+		return nil, 0, nil
 	case *unix.SockaddrInet4:
 		raw := unix.RawSockaddrInet4{
 			Family: unix.AF_INET,
@@ -70,7 +70,7 @@ func parseStAddr(sa unix.Sockaddr) (addrPtr any, addrLen uint32, err error) {
 		}
 		return &raw, uint32(unix.SizeofSockaddrInet6), nil
 	default:
-		return 0, 0, nil, fmt.Errorf("unsupported sockaddr type %T", sa)
+		return nil, 0, fmt.Errorf("unsupported sockaddr type %T", sa)
 	}
 }
 
