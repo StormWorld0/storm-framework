@@ -69,37 +69,6 @@ func ExecuteRead(conn net.Conn, readSize int, timeout time.Duration) ([]byte, in
 
 // --- READ/WRITE RawFD ---
 
-func ExecuteSendSyscall6(fd int, buf []byte, timeout time.Duration, flags int) (int, error) {
-	if buf == nil {
-		return -1, nil
-	}
-
-	if timeout > 0 {
-		tv := unix.NsecToTimeval(timeout.Nanoseconds())
-		_ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &tv)
-
-		defer func() {
-			zeroTv := unix.Timeval{Sec: 0, Usec: 0}
-		    _ = unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_SNDTIMEO, &zeroTv)
-		}()
-	}
-
-	var bufPtr unsafe.Pointer
-	if len(buf) > 0 {
-		bufPtr = unsafe.Pointer(&buf[0])
-	}
-	
-	r1, _, e1 := unix.Syscall6(unix.SYS_SENDTO, uintptr(fd), uintptr(bufPtr), 
-								uintptr(len(buf)), uintptr(flags), 0, 0)
-	if e1 != 0 { 
-		return 0, e1 
-	}
-	if len(buf) > 0 {
-		runtime.KeepAlive(buf) 
-	}
-	return int(r1), nil
-}
-
 func ExecuteSendAllSyscall6(fd int, buf []byte, timeout time.Duration, flags int) (int, error) {
 	if buf == nil {
 		return -1, nil
