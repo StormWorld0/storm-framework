@@ -30,7 +30,7 @@ func ReleaseBuffer(bufPtr *[]byte) {
 
 func ExecuteWrite(conn net.Conn, buf []byte, timeout time.Duration) (int, error) {
 	if buf == nil {
-		return -1, nil
+		return -2, nil
 	}
 
 	if timeout > 0 {
@@ -71,7 +71,7 @@ func ExecuteRead(conn net.Conn, readSize int, timeout time.Duration) ([]byte, in
 
 func ExecuteSendAllSyscall6(fd int, buf []byte, timeout time.Duration, flags int) (int, error) {
 	if buf == nil {
-		return -1, nil
+		return -2, nil
 	}
 
 	if timeout > 0 {
@@ -177,7 +177,7 @@ func ExecuteSendFile(outfd int, file string, offset int64, count int64, timeout 
 
 func ExecuteSendToSyscall6(fd int, buf []byte, sa unix.Sockaddr, timeout time.Duration, flags int) (int, error) {
 	if buf == nil {
-		return -1, nil
+		return -2, nil
 	}
 
 	if timeout > 0 {
