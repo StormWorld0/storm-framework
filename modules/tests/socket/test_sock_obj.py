@@ -1,4 +1,5 @@
 import inspect
+from lib.proto import socket
 
 metadata = {
     "Name": "Testing TCP Socket",
@@ -13,9 +14,8 @@ Loop available socket object names
 }
 
 
-def execute(options, log, net):
-    obj = net.Socket()
-    for name, method in inspect.getmembers(obj, callable):
+def execute(options, log):
+    for name, method in inspect.getmembers(socket.socket, callable):
         if name.startswith("_"):
             continue
         log.prints(name)
