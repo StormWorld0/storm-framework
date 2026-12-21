@@ -25,6 +25,7 @@ def _setup_server():
     sock.listen(1)
     return host, port, sock, True
 
+
 def _setup_accept(sock):
     result = []
 
@@ -41,6 +42,7 @@ def _setup_accept(sock):
     conn, addr = result[0]
     return conn, addr
 
+
 def _recvmsg(sock):
     data = b""
     while True:
@@ -50,11 +52,12 @@ def _recvmsg(sock):
         data += chunk
     return bytes(data)
 
+
 def execute(options, log):
     sock = None
     sockc = None
     conn = None
-    
+
     host, port, sock, val = _setup_server()
     if not val:
         raise
@@ -71,14 +74,14 @@ def execute(options, log):
         count = sockc.sendfile(f.name)
         if count == 0:
             raise
-            
+
         log.printi("Bytes sent =>", count)
         time.sleep(0.01)
 
         rawb = _recvmsg(conn)
         if rawb == b"":
             raise
-            
+
         log.prints("Bytes received =>", rawb)
     except Exception as e:
         log.printd("Error testing sendfile", e, level="ERROR")
@@ -90,6 +93,3 @@ def execute(options, log):
         if conn is not None:
             conn.close()
         os.unlink(f.name)
-
-        
-        
