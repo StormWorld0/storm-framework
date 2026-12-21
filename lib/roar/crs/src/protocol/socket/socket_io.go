@@ -31,7 +31,7 @@ func handleSendAll(ctx *ExecutionContext) packet.ResponsePacket {
 	    	}
 	    	return packet.ResponsePacket{Status: "S-ERROR", Message: "SendAll failed: " + err.Error()}
     	}
-		if n == -1 {
+		if n == -2 {
 		    return packet.ResponsePacket{Status: "S-VALERR", Message: "Buffer not sent because it is nil"}
 		}
 	    ctx.SaveSession(ctx.RawFD)
@@ -46,7 +46,7 @@ func handleSendAll(ctx *ExecutionContext) packet.ResponsePacket {
 	if err != nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "SendAll failed: " + err.Error()}
 	}
-	if n == -1 {
+	if n == -2 {
 		return packet.ResponsePacket{Status: "S-VALERR", Message: "Buffer not sent because it is nil"}
 	}
 	ctx.SaveSession(ctx.Conn)
@@ -114,7 +114,7 @@ func handleSend(ctx *ExecutionContext) packet.ResponsePacket {
 		    }
 			return packet.ResponsePacket{Status: "S-ERROR", Message: "Send failed: " + err.Error()}
 		}
-		if n == -1 {
+		if n == -2 {
 		    return packet.ResponsePacket{Status: "S-VALERR", Message: "Buffer not sent because it is nil"}
 		}
 		ctx.SaveSession(ctx.RawFD)
@@ -129,7 +129,7 @@ func handleSend(ctx *ExecutionContext) packet.ResponsePacket {
 	if err != nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Send failed: " + err.Error()}
 	}
-	if n == -1 {
+	if n == -2 {
 		return packet.ResponsePacket{Status: "S-VALERR", Message: "Buffer not sent because it is nil"}
 	}
 	ctx.SaveSession(ctx.Conn)
@@ -235,7 +235,7 @@ func handleSendTo(ctx *ExecutionContext) packet.ResponsePacket {
 		}
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Sendto failed: " + err.Error()}
 	}
-	if n == -1 {
+	if n == -2 {
 		return packet.ResponsePacket{Status: "S-VALERR", Message: "Buffer not sent because it is nil"}
 	}
 	ctx.SaveSession(ctx.RawFD)
