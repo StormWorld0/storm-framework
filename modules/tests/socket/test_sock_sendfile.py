@@ -66,6 +66,7 @@ def execute(options, log):
 
     acceptv = []
     accept_event = threading.Event()
+
     def _accept():
         try:
             acceptv.append(_setup_accept(sock))
@@ -80,7 +81,7 @@ def execute(options, log):
 
     if not accept_event.wait(timeout=2.0):
         raise TimeoutError("Accept timeout")
-        
+
     conn, addr = acceptv[0]
     log.printi("Client:", addr)
 
