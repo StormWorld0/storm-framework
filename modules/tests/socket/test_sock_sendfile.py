@@ -43,12 +43,14 @@ def _setup_accept(sock):
 
 def _recvmsg(sock):
     data = b""
-    while True:
-        chunk = sock.recv(4096)
-        if chunk == b"":
-            break
-        data += chunk
-    return bytes(data)
+    try:
+        while True:
+            chunk = sock.recv(4096)
+            if chunk == b"":
+                break
+            data += chunk
+    except:
+        return bytes(data)
 
 
 def execute(options, log):
@@ -97,12 +99,7 @@ def execute(options, log):
         log.printi("Bytes sent =>", count)
         sockc.shutdown(socket.SHUT_WR)
 
-        try:
-            rawb = _recvmsg(conn)
-        except EOFError:
-            pass
-
-        log.prints("Bytes received =>", rawb)
+        log.prints("Bytes received =>", _recvmsg(conn))
     except Exception as e:
         log.printd("Error testing sendfile", e, level="ERROR")
     finally:
