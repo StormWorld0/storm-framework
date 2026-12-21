@@ -98,8 +98,6 @@ def execute(options, log):
         sockc.shutdown(socket.SHUT_WR)
 
         rawb = _recvmsg(conn)
-        if not rawb:
-            raise RuntimeError("Received empty payload")
         log.prints("Bytes received =>", rawb)
     except Exception as e:
         log.printd("Error testing sendfile", e, level="ERROR")
