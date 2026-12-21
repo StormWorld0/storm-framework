@@ -89,7 +89,6 @@ def execute(options, log):
     f.close()
     try:
         count = sockc.sendfile(f.name)
-        sockc.shutdown(socket.SHUT_WR)
         if count == 0:
             raise
 
