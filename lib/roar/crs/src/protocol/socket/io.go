@@ -211,27 +211,27 @@ func ExecuteSendToSyscall6(fd int, buf []byte, sa unix.Sockaddr, timeout time.Du
 		}()
 	}
 
-	addrPtr, addrLen, keepAddr, err := parseStAddr(sa)
+	addrPtr, addrLen, err := parseStAddr(sa)
 	if err != nil {
 		return 0, err
 	}
-	var bufPtr uintptr
+	var bufPtr *[]byte
 	if len(buf) > 0 {
-		bufPtr = uintptr(unsafe.Pointer(&buf[0]))
+		bufPtr = &buf[0]
 	}
-	var lenPtr uintptr
+	var lenPtr uint32
 	if addrPtr != 0 {
-		lenPtr = uintptr(addrLen)
+		lenPtr = addrLen
 	}
 
-	r1, _, e1 := unix.Syscall6(unix.SYS_SENDTO, uintptr(fd), bufPtr, 
-							   uintptr(len(buf)), uintptr(flags), addrPtr, lenPtr)
+	r1, _, e1 := unix.Syscall6(unix.SYS_SENDTO, uintptr(fd), uintptr(unsafe.Pointer(bufPtr)), uintptr(len(buf)), 
+							   uintptr(flags), uintptr(unsafe.Pointer(addrPtr)), uintptr(lenPtr))
 
 	if len(buf) > 0 {
 		runtime.KeepAlive(buf)
 	}
 	if keepAddr != nil {
-		runtime.KeepAlive(keepAddr)
+		runtime.KeepAlive(addrPtr)
 	}
 	if e1 != 0 {
 		return 0, e1
