@@ -97,7 +97,11 @@ def execute(options, log):
         log.printi("Bytes sent =>", count)
         sockc.shutdown(socket.SHUT_WR)
 
-        rawb = _recvmsg(conn)
+        try:
+            rawb = _recvmsg(conn)
+        except EOFError:
+            pass
+            
         log.prints("Bytes received =>", rawb)
     except Exception as e:
         log.printd("Error testing sendfile", e, level="ERROR")
