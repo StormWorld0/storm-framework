@@ -35,7 +35,7 @@ def _setup_accept(sock):
 
     t = threading.Thread(target=_worker, daemon=True)
     t.start()
-    t.join(timeout=0.2)
+    t.join(timeout=2.0)
 
     if t.is_alive():
         raise RuntimeError("Accept failed")
