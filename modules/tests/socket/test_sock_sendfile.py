@@ -28,14 +28,12 @@ def _setup_server():
 
 def _setup_accept(sock):
     result = []
-
     def _worker():
         result.append(sock.accept())
 
     t = threading.Thread(target=_worker, daemon=True)
     t.start()
     t.join(timeout=2.0)
-
     if t.is_alive():
         raise RuntimeError("Accept failed")
 
@@ -57,56 +55,63 @@ def execute(options, log):
     sock = None
     sockc = None
     conn = None
+    tmp_path = None
 
-    host, port, sock, val = _setup_server()
-    if not val:
-        raise
-    log.printi("Target:", f"{host}:{port}")
-
-    acceptv = []
-    accept_event = threading.Event()
-
-    def _accept():
-        try:
-            acceptv.append(_setup_accept(sock))
-        finally:
-            accept_event.set()
-
-    acceptor_thread = threading.Thread(target=_accept, daemon=True)
-    acceptor_thread.start()
-
-    sockc = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    sockc.connect((host, port))
-
-    if not accept_event.wait(timeout=2.0):
-        raise TimeoutError("Accept timeout")
-
-    conn, addr = acceptv[0]
-    log.printi("Client:", addr)
-
-    f = tempfile.NamedTemporaryFile(delete=False, suffix=".txt")
-    f.write(b"Hello-World")
-    f.close()
     try:
-        count = sockc.sendfile(f.name)
-        if count == 0:
-            raise
+        host, port, sock, val = _setup_server()
+        if not val:
+            raise RuntimeError("Server setup failed")
+        log.printi("Target:", f"{host}:{port}")
 
+        accept_box = {}
+        accept_event = threading.Event()
+
+        def _accept():
+            try:
+                accept_box["peer"] = _setup_accept(sock)
+            except Exception as exc:
+                accept_box["error"] = exc
+            finally:
+                accept_event.set()
+
+        threading.Thread(target=_accept, daemon=True).start()
+
+        sockc = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sockc.connect((host, port))
+
+        if not accept_event.wait(timeout=2.0):
+            raise TimeoutError("Accept timeout")
+        if "error" in accept_box:
+            raise RuntimeError("Accept worker failed") from accept_box["error"]
+
+        conn, addr = accept_box["peer"]
+        log.printi("Client:", addr)
+
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".txt") as f:
+            f.write(b"Hello-World")
+            tmp_path = f.name
+
+        count = sockc.sendfile(tmp_path)
+        if count <= 0:
+            raise RuntimeError(f"Unexpected sendfile count: {count}")
         log.printi("Bytes sent =>", count)
-        time.sleep(0.01)
+        sockc.shutdown(socket.SHUT_WR)
 
         rawb = _recvmsg(conn)
-        if rawb == b"":
-            raise
-
+        if not rawb:
+            raise RuntimeError("Received empty payload")
         log.prints("Bytes received =>", rawb)
     except Exception as e:
         log.printd("Error testing sendfile", e, level="ERROR")
     finally:
-        if sock is not None:
-            sock.close()
-        if sockc is not None:
-            sockc.close()
-        if conn is not None:
-            conn.close()
-        os.unlink(f.name)
+        for s in (conn, sockc, sock):
+            if s is not None:
+                try:
+                    s.close()
+                except Exception:
+                    pass
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except Exception:
+                pass
