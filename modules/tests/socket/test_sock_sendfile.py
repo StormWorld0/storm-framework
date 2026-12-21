@@ -62,8 +62,18 @@ def execute(options, log):
     host, port, sock, val = _setup_server()
     if not val:
         raise
-    conn, addr = _setup_accept(sock)
-    log.printi("Target:", addr)
+    log.printi("Target:", f"{host}:{port}")
+
+    acceptv = []
+    def _accept():
+        acceptv.append(_setup_accept(sock))
+
+    acceptor_thread = threading.Thread(target=_accept, daemon=True)
+    acceptor_thread.start()
+    time.sleep(0.1)
+    
+    conn, addr = acceptv[0]
+    log.printi("Client:", addr)
 
     f = tempfile.NamedTemporaryFile(delete=False, suffix=".txt")
     smf.printf(b"Hello-World", end="", file=f)
