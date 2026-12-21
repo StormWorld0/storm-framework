@@ -38,7 +38,7 @@ def _setup_accept(sock):
     t.join(timeout=0.2)
 
     if t.is_alive():
-        raise
+        raise RuntimeError("Accept failed")
 
     conn, addr = result[0]
     return conn, addr
