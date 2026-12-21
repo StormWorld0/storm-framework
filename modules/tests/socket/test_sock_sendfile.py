@@ -65,13 +65,14 @@ def execute(options, log):
     log.printi("Target:", f"{host}:{port}")
 
     acceptv = []
+
     def _accept():
         acceptv.append(_setup_accept(sock))
 
     acceptor_thread = threading.Thread(target=_accept, daemon=True)
     acceptor_thread.start()
     time.sleep(0.1)
-    
+
     conn, addr = acceptv[0]
     log.printi("Client:", addr)
 
