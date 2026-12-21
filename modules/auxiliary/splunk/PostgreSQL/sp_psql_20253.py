@@ -1,8 +1,6 @@
-import requests
 import smf
 from lib.proto import http
 from apps.utility.colors import *
-from urllib3.exceptions import InsecureRequestWarning
 
 metadata = {
     # Unique Identification & Attribution Module
@@ -55,6 +53,7 @@ REQUIRED_OPTIONS = {
     "DOMAIN": "Splunk (example: splunk.com)",
     "PORT": "Splunk management port (example: 8089)",
 }
+
 
 def check_splunk(host: str, port: int = 8089, prefix: str = "en-US"):
     smf.printf(f"[+] {CC.BLUE}Target =>{CC.RESET} {host}:{port}")
