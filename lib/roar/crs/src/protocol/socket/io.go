@@ -98,9 +98,6 @@ func ExecuteSendAllSyscall6(fd int, buf []byte, timeout time.Duration, flags int
 			}
 			return 0, e1
 		}
-		if r1 == 0 {
-			break
-		}
 		n += int(r1)
 	}
 	return n, nil
@@ -165,9 +162,6 @@ func ExecuteSendFile(outfd int, file string, offset int64, count int64, timeout 
 				continue
 			}
 			return 0, e1
-		}
-		if r1 == 0 {
-			break
 		}
 		total += int(r1)
 	}
