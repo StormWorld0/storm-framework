@@ -140,7 +140,7 @@ func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 
 func handleShutdown(ctx *ExecutionContext) packet.ResponsePacket {
 	fd := ctx.RawFD
-	if ctx.CFD == -1 {
+	if ctx.CFD != -1 {
 		fd = ctx.CFD
 	}
 	if fd == -1 {
