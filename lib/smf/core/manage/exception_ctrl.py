@@ -22,6 +22,7 @@ class ExceptionGate:
         "S-TIMEOUT": TimeoutError,
         "S-ERROR": OSError,
         "S-WARN": OSError,
+        "S-EOF": EOFError,
         "S-VALERR": ValueError,
         "S-EGEB": BlockingIOError,
         # Exception HTTP
