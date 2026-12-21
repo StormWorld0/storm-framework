@@ -101,7 +101,7 @@ def execute(options, log):
             rawb = _recvmsg(conn)
         except EOFError:
             pass
-            
+
         log.prints("Bytes received =>", rawb)
     except Exception as e:
         log.printd("Error testing sendfile", e, level="ERROR")
