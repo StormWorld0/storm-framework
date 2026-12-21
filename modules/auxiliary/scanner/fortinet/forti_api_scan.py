@@ -1,4 +1,3 @@
-import sys
 import smf
 from lib.proto import http
 
