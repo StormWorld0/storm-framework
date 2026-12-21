@@ -1,6 +1,6 @@
 import ipaddress
 import smf
-
+from lib.proto import dnsl
 from apps.utility.colors import CC
 
 metadata = {
@@ -140,7 +140,7 @@ def execute(options, net, log):
     log.printi(f"DNS ENUMERATION For {domain}")
     try:
         for record_type in DNS_RECORDS:
-            resp = net.DNSL.tcp(domain, record_type, timeout=0.3)
+            resp = dnsl.tcp(domain, record_type, timeout=0.3)
 
             valid = resp.ok
             status = resp.status
