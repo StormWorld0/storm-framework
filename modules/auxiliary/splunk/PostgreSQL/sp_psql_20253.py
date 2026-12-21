@@ -1,6 +1,6 @@
 import requests
 import smf
-
+from lib.proto import http
 from apps.utility.colors import *
 from urllib3.exceptions import InsecureRequestWarning
 
@@ -56,10 +56,6 @@ REQUIRED_OPTIONS = {
     "PORT": "Splunk management port (example: 8089)",
 }
 
-# Disable SSL warnings
-requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
-
-
 def check_splunk(host: str, port: int = 8089, prefix: str = "en-US"):
     smf.printf(f"[+] {CC.BLUE}Target =>{CC.RESET} {host}:{port}")
     smf.printf(f"[*] {CC.YELLOW}Probing PostgreSQL sidecar endpoints...{CC.RESET}\n")
@@ -76,7 +72,7 @@ def check_splunk(host: str, port: int = 8089, prefix: str = "en-US"):
         try:
             smf.printf(f"{CC.CYAN}   ↪ Testing:{CC.RESET} {endpoint}", end=" ")
 
-            r = requests.head(url, verify=False, timeout=10, allow_redirects=True)
+            r = http.request(url, http.HEAD, verify=False, timeout=10, redirect=True)
             status = r.status_code
 
             if status in (200, 400, 500):
@@ -88,8 +84,7 @@ def check_splunk(host: str, port: int = 8089, prefix: str = "en-US"):
                 smf.printf(f"ℹ️{CC.YELLOW}  Not Found (HTTP 404){CC.RESET}")
             else:
                 smf.printf(f"{CC.YELLOW}HTTP {status}{CC.RESET}")
-
-        except requests.exceptions.RequestException as e:
+        except Exception as e:
             smf.printf(f"{CC.YELLOW}Connection failed:{CC.RESET} {str(e)[:60]}")
             smf.printd("CONNECTION FAILED", e, level="WARN")
 
