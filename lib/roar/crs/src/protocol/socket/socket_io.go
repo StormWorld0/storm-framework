@@ -98,7 +98,7 @@ func handleSend(ctx *ExecutionContext) packet.ResponsePacket {
 	
 	if fd != -1 {
 		flag := ParseFlags(ctx.Req.Flags)
-		n, err := ExecuteSendSyscall6(fd, ctx.Req.Data, ctx.Timeout, flag)
+		n, err := ExecuteSendToSyscall6(fd, ctx.Req.Data, nil, ctx.Timeout, flag)
 		if err != nil {
 			ctx.SaveSession(ctx.RawFD)
 		    if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
