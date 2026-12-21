@@ -84,12 +84,12 @@ func ExecuteSendSyscall6(fd int, buf []byte, timeout time.Duration, flags int) (
 		}()
 	}
 
-	var bufPtr uintptr
+	var bufPtr unsafe.Pointer
 	if len(buf) > 0 {
-		bufPtr = uintptr(unsafe.Pointer(&buf[0]))
+		bufPtr = unsafe.Pointer(&buf[0])
 	}
 	
-	r1, _, e1 := unix.Syscall6(unix.SYS_SENDTO, uintptr(fd), bufPtr, 
+	r1, _, e1 := unix.Syscall6(unix.SYS_SENDTO, uintptr(fd), uintptr(bufPtr), 
 								uintptr(len(buf)), uintptr(flags), 0, 0)
 	if e1 != 0 { 
 		return 0, e1 
@@ -224,8 +224,8 @@ func ExecuteSendToSyscall6(fd int, buf []byte, sa unix.Sockaddr, timeout time.Du
 		lenPtr = addrLen
 	}
 
-	r1, _, e1 := unix.Syscall6(unix.SYS_SENDTO, uintptr(fd), uintptr(bufPtr), uintptr(len(buf)), 
-							   uintptr(flags), uintptr(addrPtr), uintptr(lenPtr))
+	r1, _, e1 := unix.Syscall6(unix.SYS_SENDTO, uintptr(fd), uintptr(bufPtr),
+							   uintptr(len(buf)), uintptr(flags), uintptr(addrPtr), uintptr(lenPtr))
 
 	if len(buf) > 0 {
 		runtime.KeepAlive(buf)
@@ -271,18 +271,18 @@ func ExecuteRecvFromSyscall6(fd int, readSize int, timeout time.Duration, flag i
 		}()
 	}
 
-	var bufAddr uintptr
+	var bufAddr unsafe.Pointer
 	if len(buffer) > 0 {
-		bufAddr = uintptr(unsafe.Pointer(&buffer[0]))
+		bufAddr = unsafe.Pointer(&buffer[0])
 	}
 
 	var raw unix.RawSockaddrAny
 	addrLen := uint32(unsafe.Sizeof(raw))
-	addrPtr := uintptr(unsafe.Pointer(&raw))
-	lenPtr := uintptr(unsafe.Pointer(&addrLen))
+	addrPtr := unsafe.Pointer(&raw)
+	lenPtr := unsafe.Pointer(&addrLen)
 
-	r1, _, e1 := unix.Syscall6(unix.SYS_RECVFROM, uintptr(fd), bufAddr, 
-							   uintptr(len(buffer)), uintptr(flag), addrPtr, lenPtr)
+	r1, _, e1 := unix.Syscall6(unix.SYS_RECVFROM, uintptr(fd), uintptr(bufAddr),
+							   uintptr(len(buffer)), uintptr(flag), uintptr(addrPtr), uintptr(lenPtr))
 
 	if len(buffer) > 0 {
 		runtime.KeepAlive(buffer)
