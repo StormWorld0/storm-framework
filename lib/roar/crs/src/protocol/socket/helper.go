@@ -50,17 +50,17 @@ func htons(p int) uint16 {
 	binary.BigEndian.PutUint16(b[:], uint16(p))
 	return *(*uint16)(unsafe.Pointer(&b[0]))
 }
-func parseStAddr(sa unix.Sockaddr) (addrPtr any, addrLen uint32, err error) {
+func parseStAddr(sa unix.Sockaddr) (addrPtr unsafe.Pointer, addrLen uint32, keepAddr any, err error) {
 	switch v := sa.(type) {
 	case nil:
-		return nil, 0, nil
+		return nil, 0, nil, nil
 	case *unix.SockaddrInet4:
 		raw := unix.RawSockaddrInet4{
 			Family: unix.AF_INET,
 			Port:   htons(v.Port),
 			Addr:   v.Addr,
 		}
-		return &raw, uint32(unix.SizeofSockaddrInet4), nil
+		return unsafe.Pointer(&raw), uint32(unix.SizeofSockaddrInet4), &raw, nil
 	case *unix.SockaddrInet6:
 		raw := unix.RawSockaddrInet6{
 			Family:   unix.AF_INET6,
@@ -68,9 +68,9 @@ func parseStAddr(sa unix.Sockaddr) (addrPtr any, addrLen uint32, err error) {
 			Addr:     v.Addr,
 			Scope_id: v.ZoneId,
 		}
-		return &raw, uint32(unix.SizeofSockaddrInet6), nil
+		return unsafe.Pointer(&raw), uint32(unix.SizeofSockaddrInet6), &raw, nil
 	default:
-		return nil, 0, fmt.Errorf("unsupported sockaddr type %T", sa)
+		return nil, 0, nil, fmt.Errorf("unsupported sockaddr type %T", sa)
 	}
 }
 
