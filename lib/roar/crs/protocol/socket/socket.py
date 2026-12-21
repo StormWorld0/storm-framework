@@ -73,12 +73,12 @@ class socket(Socket):
     pass
 
 
-_GLOBAL_DEFAULT_TIMEOUT = object()
+_DEFAULT_TIMEOUT = object()
 
 
 def create_connection(
     address: tuple[str, int],
-    timeout: int | float = _GLOBAL_DEFAULT_TIMEOUT,
+    timeout: int | float = _DEFAULT_TIMEOUT,
 ) -> socket:
     """Connect to *address* and return the socket object.
 
@@ -95,7 +95,7 @@ def create_connection(
         sock = None
         try:
             sock = socket(af, type, proto)
-            if timeout is not _GLOBAL_DEFAULT_TIMEOUT:
+            if timeout is not _DEFAULT_TIMEOUT:
                 sock.settimeout(timeout)
             sock.connect(sa)
             exception.clear()
