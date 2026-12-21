@@ -48,7 +48,7 @@ def _recvmsg(sock):
     data = b""
     while True:
         chunk = sock.recv(4096)
-        if chunk == 0:
+        if chunk == b"":
             break
         data += chunk
     return bytes(data)
@@ -65,14 +65,22 @@ def execute(options, log):
     log.printi("Target:", f"{host}:{port}")
 
     acceptv = []
-
+    accept_event = threading.Event()
     def _accept():
-        acceptv.append(_setup_accept(sock))
+        try:
+            acceptv.append(_setup_accept(sock))
+        finally:
+            accept_event.set()
 
     acceptor_thread = threading.Thread(target=_accept, daemon=True)
     acceptor_thread.start()
-    time.sleep(0.1)
 
+    sockc = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sockc.connect((host, port))
+
+    if not accept_event.wait(timeout=2.0):
+        raise TimeoutError("Accept timeout")
+        
     conn, addr = acceptv[0]
     log.printi("Client:", addr)
 
@@ -80,10 +88,8 @@ def execute(options, log):
     smf.printf(b"Hello-World", end="", file=f)
     f.close()
     try:
-        sockc = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sockc.connect((host, port))
-
         count = sockc.sendfile(f.name)
+        sockc.shutdown(socket.SHUT_WR)
         if count == 0:
             raise
 
