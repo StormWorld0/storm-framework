@@ -7,13 +7,13 @@ import (
 
 
 func handleSocket(ctx *ExecutionContext) packet.ResponsePacket {
-	afInt := ParseAF(ctx.Req.AF)
-	sInt := ParseSockType(ctx.Req.SType)
-	protoInt := ParseProtocol(ctx.Req.SProto)
+	family := ParseAF(ctx.Req.AF)
+	stype := ParseSockType(ctx.Req.SType)
+	proto := ParseProtocol(ctx.Req.SProto)
 	udsPath := ctx.Req.UdsPath
 
 	if udsPath == nil {
-	    fd, err := unix.Socket(afInt, sInt, protoInt)
+	    fd, err := unix.Socket(family, stype, proto)
 	    if err != nil {
 		    return packet.ResponsePacket{Status: "S-ERROR", Message: "Failed to create socket: " + err.Error()}
 	    }
@@ -78,7 +78,7 @@ func handleAccept(ctx *ExecutionContext) packet.ResponsePacket {
 	nFD, sa, err := unix.Accept(ctx.RawFD)
 	if err != nil {
 		if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
-			return packet.ResponsePacket{Status: "S-TIMEOUT", Message: "Accept timeout expired. No incoming connections."}
+			return packet.ResponsePacket{Status: "S-EGEB", Message: err.Error()}
 		}
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Accept failed: " + err.Error()}
 	}
@@ -139,15 +139,19 @@ func handleConnect(ctx *ExecutionContext) packet.ResponsePacket {
 }
 
 func handleShutdown(ctx *ExecutionContext) packet.ResponsePacket {
+	fd := ctx.RawFD
 	if ctx.CFD == -1 {
+		fd = ctx.CFD
+	}
+	if fd == -1 {
 		return packet.ResponsePacket{Status: "S-VALERR", Message: "No raw socket (FD) found for shutdown."}
 	}
 
 	how := ParseHow(ctx.Req.How)
-	if err := unix.Shutdown(ctx.CFD, how); err != nil {
+	if err := unix.Shutdown(fd, how); err != nil {
 		return packet.ResponsePacket{Status: "S-ERROR", Message: "Shutdown failed: " + err.Error()}
 	}
 
-	ctx.SaveSessionCFD(ctx.CFD)
-	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(ctx.CFD, 0)}
+	ctx.SaveSession(ctx.RawFD)
+	return packet.ResponsePacket{Status: "SUCCESS", Data: ctx.GenerateMetadataFD(fd, 0)}
 }
