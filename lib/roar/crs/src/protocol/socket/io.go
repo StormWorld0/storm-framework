@@ -98,6 +98,9 @@ func ExecuteSendAllSyscall6(fd int, buf []byte, timeout time.Duration, flags int
 			}
 			return 0, e1
 		}
+		if r1 == 0 {
+			break
+		}
 		n += int(r1)
 	}
 	return n, nil
@@ -144,6 +147,8 @@ func ExecuteSendFile(outfd int, file string, offset int64, count int64, timeout 
 		}
 	}
 
+	infd := int(f.Fd())
+
 	const maxChunk int64 = 1024 * 1024 * 1024 // 1GiB Max
 	var total int = 0
 	for offset < fEnd {
@@ -151,15 +156,20 @@ func ExecuteSendFile(outfd int, file string, offset int64, count int64, timeout 
 		if chunk > maxChunk {
 			chunk = maxChunk
 		}
+
+		r1, _, e1 := unix.Syscall6(unix.SYS_SENDFILE, uintptr(outfd), uintptr(infd),
+								  uintptr(unsafe.Pointer(&offset)), uintptr(chunk), 0, 0)
 		
-	    n1, e0 := unix.Sendfile(outfd, int(f.Fd()), &offset, int(chunk))
-		if e0 != nil {
-			if e0 == unix.EINTR {
+		if e1 != 0 {
+			if e1 == unix.EINTR {
 				continue
 			}
-			return 0, e0
+			return 0, e1
 		}
-		total += int(n1)
+		if r1 == 0 {
+			break
+		}
+		total += int(r1)
 	}
 	return total, nil
 }
