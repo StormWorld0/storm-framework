@@ -1,6 +1,5 @@
 import threading
 import tempfile
-import time
 import os
 from lib.proto import socket
 
@@ -28,6 +27,7 @@ def _setup_server():
 
 def _setup_accept(sock):
     result = []
+
     def _worker():
         result.append(sock.accept())
 
