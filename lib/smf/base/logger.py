@@ -57,18 +57,22 @@ class Logger:
         else:
             smf.printf(f"[~] {CC.RED}{label}{CC.RESET}", desc)
 
-    def printf(self, *args) -> None:
+    def printf(self, *args, **kwargs) -> None:
         if not args:
             smf.printf()
             return
 
         label = args[0]
         desc = " ".join(str(v) for v in args[1:])
+        end = kwargs.get("end", "\n")
+        sep = kwargs.get("sep", " ")
+        file = kwargs.get("file", None)
+        flush = kwargs.get("flush", False)
 
         if not desc:
-            smf.printf(f"{CC.WHITE}{label}{CC.RESET}")
+            smf.printf(label, sep=sep, end=end, file=file, flush=flush)
         else:
-            smf.printf(f"{CC.WHITE}{label}{CC.RESET}", desc)
+            smf.printf(label, desc, sep=sep, end=end, file=file, flush=flush)
 
     def printd(self, *args, **kwargs) -> None:
         if not args:
