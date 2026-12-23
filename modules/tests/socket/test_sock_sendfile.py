@@ -110,8 +110,4 @@ def execute(options, log):
                     s.close()
                 except Exception:
                     pass
-        if tmp_path and os.path.exists(tmp_path):
-            try:
-                os.unlink(tmp_path)
-            except Exception:
-                pass
+        
