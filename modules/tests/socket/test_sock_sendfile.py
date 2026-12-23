@@ -108,4 +108,3 @@ def execute(options, log):
                 os.unlink(tmp_path)
             except Exception:
                 pass
-                
