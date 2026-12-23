@@ -35,13 +35,13 @@ impl<'py> OutputDestination<'py> {
     pub fn write(&self, ob: &Bound<'_, PyAny>) -> PrintResult<()> {
         match self {
             OutputDestination::Stdout => {
-                let data = object_to_string(ob)
+                let data = object_to_string(ob)?;
                 let stdout = io::stdout();
                 let mut handle = stdout.lock(); // Efficiency: Manual lock
                 handle.write_all(data.as_bytes())?;
             }
             OutputDestination::Stderr => {
-                let data = object_to_string(ob)
+                let data = object_to_string(ob)?;
                 let stderr = io::stderr();
                 let mut handle = stderr.lock();
                 handle.write_all(data.as_bytes())?;
