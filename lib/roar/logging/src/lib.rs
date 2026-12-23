@@ -8,15 +8,15 @@ mod database;
 mod telemetry;
 
 use pyo3::prelude::*;
-use pyo3::types::{PyModule, PyTuple, PyString};
+use pyo3::types::{PyModule, PyTuple};
 
 #[pyfunction]
 #[pyo3(signature = (*args, sep=" ", end="\n", file=None, flush=false))]
 fn printf(
     py: Python<'_>,
     args: &Bound<'_, PyTuple>,
-    sep: &Bound<'_, PyString>,
-    end: &Bound<'_, PyString>,
+    sep: &str,
+    end: &str,
     file: Option<&Bound<'_, PyAny>>,
     flush: bool,
 ) -> PyResult<()> {
