@@ -1,0 +1,43 @@
+use libc::{sa_family_t, sockaddr, sockaddr_in, sockaddr_in6, socklen_t};
+use std::mem::{size_of, zeroed};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+
+pub enum SockAddr {
+    V4(sockaddr_in),
+    V6(sockaddr_in6),
+}
+
+impl SockAddr {
+    pub fn v4(ip: Ipv4Addr, port: u16) -> Self {
+        let mut raw: sockaddr_in = unsafe { zeroed() };
+        raw.sin_family = libc::AF_INET as sa_family_t;
+        raw.sin_port = port.to_be();
+        raw.sin_addr.s_addr = u32::from_ne_bytes(ip.octets());
+        Self::V4(raw)
+    }
+
+    pub fn v6(ip: Ipv6Addr, port: u16, flowinfo: u32, scope_id: u32) -> Self {
+        let mut raw: sockaddr_in6 = unsafe { zeroed() };
+        raw.sin_family = libc::AF_INET6 as sa_family_t;
+        raw.sin_port = port.to_be();
+        raw.sin6_flowinfo = flowinfo.to_be();
+        raw.sin6_addr.s6_addr = ip.octets();
+        raw.sin6_scope_id = scope_id;
+        Self::V6(raw)
+    }
+
+    pub fn parse(ip: &str, port: u16, flowinfo: u32, scope_id: u32) -> Result<Self, libc::c_int> {
+        match ip.parse::<IpAddr>() {
+            Ok(IpAddr::V4(v4)) => Ok(Self::v4(v4, port)),
+            Ok(IpAddr::V6(v6)) => Ok(Self::v6(v6, port, flowinfo, scope_id)),
+            Err(_) => Err(libc::EINVAL),
+        }
+    }
+
+    pub fn as_ptr_len(&self) -> (*const sockaddr, socklen_t) {
+        match self {
+            Self::V4(raw) => (raw as *const _ as *const sockaddr, size_of::<sockaddr_in>() as socklen_t),
+            Self::V6(raw) => (raw as *const _ as *const sockaddr, size_of::<sockaddr_in6>() as socklen_t),
+        }
+    }
+}
