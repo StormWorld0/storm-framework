@@ -15,8 +15,8 @@ use pyo3::types::{PyModule, PyTuple};
 fn printf(
     py: Python<'_>,
     args: &Bound<'_, PyTuple>,
-    sep: &str,
-    end: &str,
+    sep: &Bound<'_, PyString>,
+    end: &Bound<'_, PyString>,
     file: Option<&Bound<'_, PyAny>>,
     flush: bool,
 ) -> PyResult<()> {
