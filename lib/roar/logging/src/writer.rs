@@ -43,6 +43,9 @@ impl<'py> OutputDestination<'py> {
                 let mut handle = stderr.lock();
                 handle.write_all(data.as_bytes())?;
             }
+            OutputDestination::File(obj) => {
+                obj.call_method1("write", (data,))?;
+            }
         }
         Ok(())
     }
@@ -55,6 +58,7 @@ impl<'py> OutputDestination<'py> {
                 // call_method1 can now be called directly without additional FFI context switch.
                 obj.call_method1("write", (data,))?;
             }
+            OutputDestination::Stdout | OutputDestination::Stderr => {}
         }
         Ok(())
     }
