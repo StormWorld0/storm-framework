@@ -1,7 +1,6 @@
 // -- https://github.com/StormWorld0/storm-framework
 // -- SMF License
 use pyo3::prelude::*;
-use crate::converters::object_to_string;
 use crate::writer::OutputDestination;
 use crate::errors::PrintResult;
 
@@ -21,8 +20,7 @@ pub fn core_print(
     for (idx, obj) in objects.iter().enumerate() {
         // Due to iteration on &[Bound<'_, PyAny>], the variable 'obj' here
         // automatically of type &Bound<'_, PyAny>.
-        let s = object_to_string(obj)?;
-        dest.write(&s)?;
+        dest.write(obj)?;
         
         // Write separator if not the last element
         if idx < objects.len() - 1 {
