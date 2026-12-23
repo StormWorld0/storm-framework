@@ -1,7 +1,7 @@
 // -- https://github.com/StormWorld0/storm-framework
 // -- SMF License
 use pyo3::prelude::*;
-use pyo3::types::PyString;
+use crate::converters::object_to_string;
 use crate::writer::OutputDestination;
 use crate::errors::PrintResult;
 
@@ -16,23 +16,35 @@ pub fn core_print(
     // Initialize destination (Stdout or Python file object)
     // The 'file' parameter is now of type Option<&Bound<'_, PyAny>>
     let dest = OutputDestination::from_py_object(file, _py)?;
-    let sep_py = PyString::new(_py, sep);
-    let end_py = PyString::new(_py, end);
+    let is_std = match file {
+        None => true,
+        Some(f) => {
+            let sys = py.import("sys")?;
+            let stdout = sys.getattr("stdout")?;
+            let stderr = sys.getattr("stderr")?;
+            f.is(&stdout) || f.is(&stderr)
+        }
+    };
     
     // Optimization: Write directly to buffer (Streaming)
     for (idx, obj) in objects.iter().enumerate() {
         // Due to iteration on &[Bound<'_, PyAny>], the variable 'obj' here
         // automatically of type &Bound<'_, PyAny>.
-        dest.write(obj)?;
+        if is_std {
+            let data = object_to_string(obj)?;
+            dest.write(data)?;
+        } else {
+            dest.write_file(obj)?;
+        }
         
         // Write separator if not the last element
         if idx < objects.len() - 1 {
-            dest.write(sep_py.as_any())?;
+            dest.write(sep)?;
         }
     }
     
     // Write the closing character (end)
-    dest.write(end_py.as_any())?;
+    dest.write(end)?;
     
     // Flush if requested
     if flush {
