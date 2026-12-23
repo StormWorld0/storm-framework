@@ -1,21 +1,22 @@
 // -- https://github.com/StormWorld0/storm-framework
 // -- SMF License
 use pyo3::prelude::*;
-use pyo3::types::PyString;
 use crate::writer::OutputDestination;
 use crate::errors::PrintResult;
 
 pub fn core_print(
     _py: Python<'_>,
     objects: &[Bound<'_, PyAny>], // Slice contains Bound objects, not legacy GIL references
-    sep: &Bound<'_, PyString>,
-    end: &Bound<'_, PyString>,
+    sep: &str,
+    end: &str,
     file: Option<&Bound<'_, PyAny>>, // Option that wraps a reference to a Bound object
     flush: bool,
 ) -> PrintResult<()> {
     // Initialize destination (Stdout or Python file object)
     // The 'file' parameter is now of type Option<&Bound<'_, PyAny>>
     let dest = OutputDestination::from_py_object(file, _py)?;
+    let sep_py = PyAny::new(_py, sep);
+    let end_py = PyAny::new(_py, end);
     
     // Optimization: Write directly to buffer (Streaming)
     for (idx, obj) in objects.iter().enumerate() {
@@ -25,12 +26,12 @@ pub fn core_print(
         
         // Write separator if not the last element
         if idx < objects.len() - 1 {
-            dest.write(sep.as_any())?;
+            dest.write(sep_py)?;
         }
     }
     
     // Write the closing character (end)
-    dest.write(end.as_any())?;
+    dest.write(end_py)?;
     
     // Flush if requested
     if flush {
