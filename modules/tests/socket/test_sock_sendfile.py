@@ -1,7 +1,6 @@
 import threading
 import tempfile
 import smf
-import os
 from lib.proto import socket
 
 metadata = {
@@ -110,4 +109,3 @@ def execute(options, log):
                     s.close()
                 except Exception:
                     pass
-        
