@@ -1,6 +1,7 @@
 import threading
 import tempfile
 import smf
+import os
 from lib.proto import socket
 
 metadata = {
@@ -42,15 +43,8 @@ def _setup_accept(sock):
 
 
 def _recvmsg(sock):
-    data = b""
-    try:
-        while True:
-            chunk = sock.recv(4096)
-            if chunk == b"":
-                break
-            data += chunk
-    except:
-        return bytes(data)
+    chunk = sock.recv(4096)
+    return bytes(chunk)
 
 
 def execute(options, log):
@@ -109,3 +103,9 @@ def execute(options, log):
                     s.close()
                 except Exception:
                     pass
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except Exception:
+                pass
+                
