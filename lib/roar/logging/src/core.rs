@@ -24,12 +24,12 @@ pub fn core_print(
         
         // Write separator if not the last element
         if idx < objects.len() - 1 {
-            dest.write(sep)?;
+            dest.write(sep.as_any())?;
         }
     }
     
     // Write the closing character (end)
-    dest.write(end)?;
+    dest.write(end.as_any())?;
     
     // Flush if requested
     if flush {
