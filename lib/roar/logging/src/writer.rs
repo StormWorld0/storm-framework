@@ -2,7 +2,6 @@
 // -- SMF License
 use pyo3::prelude::*;
 use std::io::{self, Write};
-use crate::converters::object_to_string;
 use crate::errors::{PrintError, PrintResult};
 
 // Enums now store Bound pointer entities that are intrinsically 
@@ -32,25 +31,29 @@ impl<'py> OutputDestination<'py> {
         }
     }
 
-    pub fn write(&self, ob: &Bound<'_, PyAny>) -> PrintResult<()> {
+    pub fn write(&self, data: &str) -> PrintResult<()> {
         match self {
             OutputDestination::Stdout => {
-                let data = object_to_string(ob)?;
                 let stdout = io::stdout();
                 let mut handle = stdout.lock(); // Efficiency: Manual lock
                 handle.write_all(data.as_bytes())?;
             }
             OutputDestination::Stderr => {
-                let data = object_to_string(ob)?;
                 let stderr = io::stderr();
                 let mut handle = stderr.lock();
                 handle.write_all(data.as_bytes())?;
             }
+        }
+        Ok(())
+    }
+
+    pub fn write_file(&self, data: &Bound<'_, PyAny>) -> PrintResult<()> {
+        match self {
             OutputDestination::File(obj) => {
                 // Python::with_gil removal!
                 // The Rust compiler knows that 'obj' (Bound) only exists if the GIL is valid.
                 // call_method1 can now be called directly without additional FFI context switch.
-                obj.call_method1("write", (ob,))?;
+                obj.call_method1("write", (data,))?;
             }
         }
         Ok(())
