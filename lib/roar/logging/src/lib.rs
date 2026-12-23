@@ -8,7 +8,7 @@ mod database;
 mod telemetry;
 
 use pyo3::prelude::*;
-use pyo3::types::{PyModule, PyTuple};
+use pyo3::types::{PyModule, PyTuple, PyString};
 
 #[pyfunction]
 #[pyo3(signature = (*args, sep=" ", end="\n", file=None, flush=false))]
