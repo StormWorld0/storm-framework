@@ -84,7 +84,7 @@ def execute(options, log):
         log.printi("Client:", addr)
 
         with tempfile.NamedTemporaryFile(delete=False, suffix=".txt") as f:
-            smf.printf(b"Hello-World", end="", file=f)
+            smf.printf(b"Hello-World", file=f)
             tmp_path = f.name
 
         count = sockc.sendfile(tmp_path)
