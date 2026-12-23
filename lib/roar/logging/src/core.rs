@@ -19,7 +19,7 @@ pub fn core_print(
     let is_std = match file {
         None => true,
         Some(f) => {
-            let sys = py.import("sys")?;
+            let sys = _py.import("sys")?;
             let stdout = sys.getattr("stdout")?;
             let stderr = sys.getattr("stderr")?;
             f.is(&stdout) || f.is(&stderr)
@@ -32,7 +32,7 @@ pub fn core_print(
         // automatically of type &Bound<'_, PyAny>.
         if is_std {
             let data = object_to_string(obj)?;
-            dest.write(data)?;
+            dest.write(&data)?;
         } else {
             dest.write_file(obj)?;
         }
