@@ -7,8 +7,8 @@ use crate::errors::PrintResult;
 pub fn core_print(
     _py: Python<'_>,
     objects: &[Bound<'_, PyAny>], // Slice contains Bound objects, not legacy GIL references
-    sep: &str,
-    end: &str,
+    sep: &[Bound<'_, PyString>],
+    end: &[Bound<'_, PyString>],
     file: Option<&Bound<'_, PyAny>>, // Option that wraps a reference to a Bound object
     flush: bool,
 ) -> PrintResult<()> {
