@@ -1,5 +1,6 @@
 import threading
 import tempfile
+import smf
 import os
 from lib.proto import socket
 
@@ -90,7 +91,7 @@ def execute(options, log):
         log.printi("Client:", addr)
 
         with tempfile.NamedTemporaryFile(delete=False, suffix=".txt") as f:
-            f.write(b"Hello-World")
+            smf.printf(b"Hello-World", end="", file=f)
             tmp_path = f.name
 
         count = sockc.sendfile(tmp_path)
