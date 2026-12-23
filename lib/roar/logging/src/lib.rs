@@ -11,7 +11,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyModule, PyTuple};
 
 #[pyfunction]
-#[pyo3(signature = (*args, sep=" ", end="\n", file=None, flush=false))]
+#[pyo3(signature = (*args, sep=" ", end="\n", file=None, flush=false, truns=false))]
 fn printf(
     py: Python<'_>,
     args: &Bound<'_, PyTuple>,
@@ -19,6 +19,7 @@ fn printf(
     end: &str,
     file: Option<&Bound<'_, PyAny>>,
     flush: bool,
+    truns: bool, // For transparent file write I/O
 ) -> PyResult<()> {
     
     // Convert tuple iterator to Vec<Bound> with O(1) allocation
@@ -26,7 +27,7 @@ fn printf(
 
     // Routing to sequential memory (Fast-path)
     // PrintResult is automatically converted to PyResult (PyErr) thanks to the From implementation in errors.rs
-    core::core_print(py, &objects, sep, end, file, flush)?;
+    core::core_print(py, &objects, sep, end, file, flush, truns)?;
     
     Ok(())
 }
