@@ -43,9 +43,7 @@ impl<'py> OutputDestination<'py> {
                 let mut handle = stderr.lock();
                 handle.write_all(data.as_bytes())?;
             }
-            OutputDestination::File(obj) => {
-                obj.call_method1("write", (data,))?;
-            }
+            OutputDestination::File(obj) => {}
         }
         Ok(())
     }
