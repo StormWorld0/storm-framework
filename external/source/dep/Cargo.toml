@@ -19,6 +19,6 @@ ed25519-dalek = { version = "2", features = ["rand_core"] }
 base64 = "0.21"
 
 libc = "0.2"
-pyo3 = { version = "0.29.0", features = ["full", "abi3-py39"] }
+pyo3 = { version = "0.29.0", features = ["full", "extension-module", "multiple-pymethods", "abi3-py39"] }
 rayon = "1"
 rusqlite = { version = "0.31.0", features = ["bundled"] }
