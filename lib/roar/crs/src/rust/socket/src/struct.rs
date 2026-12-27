@@ -1,7 +1,17 @@
 use pyo3::prelude::*;
-use libc::c_int;
 
 #[pyclass(name = "socket")]
 pub struct Socket {
-    fd: c_int,
+    fd: libc::c_int,
+}
+
+impl Drop for Socket {
+    fn drop(&mut self) {
+        if self.fd >= 0 {
+            unsafe {
+                libc::close(self.fd);
+            }
+            self.fd = -1;
+        }
+    }
 }
