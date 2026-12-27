@@ -1,5 +1,5 @@
 use crate::r#struct::Socket;
-use pyo3::preload::*;
+use pyo3::prelude::*;
 use libc::c_int;
 
 
