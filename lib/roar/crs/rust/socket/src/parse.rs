@@ -33,9 +33,9 @@ impl SockAddr {
         }
     }
 
-    pub fn parse_v6(host: &str, port: u16, flow: u32, scope: u32) -> Result<Self, libc::c_int> {
-        match host.parse::<IpAddr>() {
-            Ok(IpAddr::V6(v6)) => Ok(Self::v6(v6, port, flowinfo, scope_id)),
+    pub fn parse_v6(ip: &str, port: u16, flow: u32, scope: u32) -> Result<Self, libc::c_int> {
+        match ip.parse::<IpAddr>() {
+            Ok(IpAddr::V6(v6)) => Ok(Self::v6(v6, port, flow, scope)),
             Err(_) => Err(libc::EINVAL),
         }
     }
