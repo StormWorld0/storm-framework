@@ -1,6 +1,6 @@
 [package]
 name = "hashbrown"
-version = "0.16.1"
+version = "0.14.5"
 authors = ["Amanieu d'Antras <amanieu@gmail.com>"]
 description = "A Rust port of Google's SwissTable hash map"
 license = "MIT OR Apache-2.0"
@@ -10,18 +10,22 @@ keywords = ["hash", "no_std", "hashmap", "swisstable"]
 categories = ["data-structures", "no-std"]
 exclude = [".github", "/ci/*"]
 edition = "2021"
-rust-version = "1.65.0"
+rust-version = "1.63.0"
 
 [dependencies]
 # For the default hasher
-foldhash = { version = "0.2.0", default-features = false, optional = true }
+ahash = { version = "0.8.7", default-features = false, optional = true }
 
 # For external trait impls
-rayon = { version = "1.9.0", optional = true }
-serde_core = { version = "1.0.221", default-features = false, optional = true }
+rayon = { version = "1.0", optional = true }
+serde = { version = "1.0.25", default-features = false, optional = true }
+rkyv = { version = "0.7.42", optional = true, default-features = false, features = [
+    "alloc",
+] }
 
 # When built as part of libstd
 core = { version = "1.0.0", optional = true, package = "rustc-std-workspace-core" }
+compiler_builtins = { version = "0.1.2", optional = true }
 alloc = { version = "1.0.0", optional = true, package = "rustc-std-workspace-alloc" }
 
 # Support for allocators that use allocator-api2
@@ -30,53 +34,32 @@ allocator-api2 = { version = "0.2.9", optional = true, default-features = false,
 ] }
 
 # Equivalent trait which can be shared with other hash table implementations.
-# NB: this is a public dependency because `Equivalent` is re-exported!
 equivalent = { version = "1.0", optional = true, default-features = false }
-
-# serde v1.0.220 is the first version that released with `serde_core`.
-# This is required to avoid conflict with other `serde` users which may require an older version.
-[target.'cfg(any())'.dependencies]
-serde = { version = "1.0.220", default-features = false, optional = true }
 
 [dev-dependencies]
 lazy_static = "1.4"
-rand = { version = "0.9.0", features = ["small_rng"] }
-rayon = "1.2"
+rand = { version = "0.8.3", features = ["small_rng"] }
+rayon = "1.0"
 fnv = "1.0.7"
 serde_test = "1.0"
+doc-comment = "0.3.1"
 bumpalo = { version = "3.13.0", features = ["allocator-api2"] }
-
-[target.'cfg(unix)'.dev-dependencies]
-libc = "0.2.155"
+rkyv = { version = "0.7.42", features = ["validation"] }
 
 [features]
-default = ["default-hasher", "inline-more", "allocator-api2", "equivalent", "raw-entry"]
+default = ["ahash", "inline-more", "allocator-api2"]
 
-# Enables use of nightly features. This is only guaranteed to work on the latest
-# version of nightly Rust.
-nightly = ["foldhash?/nightly", "bumpalo/allocator_api"]
+nightly = ["allocator-api2?/nightly", "bumpalo/allocator_api"]
 
-# Enables the RustcEntry API used to provide the standard library's Entry API.
 rustc-internal-api = []
-
-# Internal feature used when building as part of the standard library.
 rustc-dep-of-std = [
     "nightly",
     "core",
+    "compiler_builtins",
     "alloc",
     "rustc-internal-api",
 ]
-
-# Enables serde support.
-serde = ["dep:serde_core", "dep:serde"]
-
-# Enables the deprecated RawEntry API.
-raw-entry = []
-
-# Provides a default hasher. Currently this is foldhash but this is subject to
-# change in the future. Note that the default hasher does *not* provide HashDoS
-# resistance, unlike the one in the standard library.
-default-hasher = ["dep:foldhash"]
+raw = []
 
 # Enables usage of `#[inline]` on far more functions than by default in this
 # crate. This may lead to a performance increase but often comes at a compile
@@ -84,5 +67,5 @@ default-hasher = ["dep:foldhash"]
 inline-more = []
 
 [package.metadata.docs.rs]
-features = ["nightly", "rayon", "serde", "raw-entry"]
+features = ["nightly", "rayon", "serde", "raw"]
 rustdoc-args = ["--generate-link-to-definition"]
