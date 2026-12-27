@@ -4,7 +4,7 @@ version = "1.0.0"
 edition = "2024"
 
 [lib]
-name = "_socket"
+name = "socket"
 crate-type = ["cdylib"]
 
 [dependencies]
