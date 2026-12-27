@@ -1,7 +1,9 @@
 use libc::c_int;
-use io::Error::last_os_error;
+use std::io::Error;
 
 #[inline]
 fn take_errno() -> c_int {
-    last_os_error().raw_os_error().unwrap_or(0)
+    Error::last_os_error()
+        .raw_os_error()
+        .unwrap_or(0)
 }
