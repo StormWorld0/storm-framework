@@ -25,7 +25,7 @@ impl Socket {
         
         let sa = match SockAddr::parse(host, port) {
             Ok(v) => v,
-            Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed")));,
+            Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed"))),
         };
         let (ptr, len) = sa.as_ptr_len();
         
@@ -59,7 +59,7 @@ impl Socket {
             return Err(PyOSError::new_err("FD socket is not available in func accept"));
         }
 
-        let fd = self.fd
+        let fd = self.fd;
         let result =  _py.detach(move || {
             let cfd = unsafe {
                 libc::accept(fd, null_mut(), null_mut())
@@ -84,10 +84,10 @@ impl Socket {
 
         let sa = match SockAddr::parse(host, port) {
             Ok(v) => v,
-            Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed")));,
+            Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed"))),
         };
 
-        let fd = self.fd
+        let fd = self.fd;
         let result = _py.detach(move || {
             let (ptr, len) = sa.as_ptr_len();
             
