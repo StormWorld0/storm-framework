@@ -1,0 +1,12 @@
+[package]
+name = "storm-framework"
+version = "1.0.0"
+edition = "2024"
+
+[lib]
+name = "_socket"
+crate-type = ["cdylib"]
+
+[dependencies]
+libc = "0.2"
+pyo3 = { version = "0.29", features = ["extension-module", "abi3-py39"] }
