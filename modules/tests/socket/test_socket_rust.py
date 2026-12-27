@@ -1,4 +1,4 @@
-import _socket
+from lib import _socket
 from lib.proto import socket
 
 metadata = {
