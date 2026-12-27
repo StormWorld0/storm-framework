@@ -13,7 +13,7 @@ impl Socket {
         };
         
         if fd < 0 {
-            return Err(PyOSError::new_err((take_errno(), "socket failed"));
+            return Err(PyOSError::new_err((take_errno(), "socket failed")));
         }
         Ok(Self { fd })
     }
@@ -34,7 +34,7 @@ impl Socket {
         };
         
         if rc < 0 {
-            return Err(PyOSError::new_err((take_errno(), "bind failed"));
+            return Err(PyOSError::new_err((take_errno(), "bind failed")));
         }
         Ok(())
     }
@@ -49,7 +49,7 @@ impl Socket {
         };
         
         if rc < 0 {
-            return Err(PyOSError::new_err((take_errno(), "listen failed"));
+            return Err(PyOSError::new_err((take_errno(), "listen failed")));
         }
         Ok(())
     }
@@ -117,7 +117,7 @@ impl Socket {
         };
 
         if rc < 0 { 
-            return Err(PyOSError::new_err((take_errno(), "shutdown failed"));
+            return Err(PyOSError::new_err((take_errno(), "shutdown failed")));
         }
         Ok(())
     }
@@ -133,7 +133,7 @@ impl Socket {
         
         self.fd = -1;
         if rc < 0 { 
-            return Err(PyOSError::new_err((take_errno(), "close failed"));
+            return Err(PyOSError::new_err((take_errno(), "close failed")));
         }
         Ok(())
     }
