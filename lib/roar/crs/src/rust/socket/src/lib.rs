@@ -1,4 +1,4 @@
-use crate::r#struct::socket;
+use crate::r#struct::Socket;
 use crate::parse::SockAddr;
 use pyo3::prelude::*;
 use libc::{c_int, sa_family_t, sockaddr, sockaddr_in, sockaddr_in6, socklen_t};
@@ -14,7 +14,7 @@ fn last_errno() -> c_int {
 }
 
 #[pymethods]
-impl socket {
+impl Socket {
     #[new]
     pub fn new(family: i32, stype: i32, proto: i32) -> PyResult<Self> {
         let fd = unsafe {
