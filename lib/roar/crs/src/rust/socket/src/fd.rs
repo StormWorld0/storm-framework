@@ -1,4 +1,4 @@
-use crate::r#struct::Socket;
+use crate::prelude::*;
 use pyo3::prelude::*;
 use libc::c_int;
 
@@ -7,7 +7,7 @@ use libc::c_int;
 impl Socket {
     pub fn fileno(&self) -> PyResult<c_int> {
         if self.fd < 0 {
-            return Err("FD socket is not available in func fileno".to_string());
+            return Err(PyOSError::new_err("FD socket is not available in func fileno"));
         }
         Ok(self.fd)
     }
