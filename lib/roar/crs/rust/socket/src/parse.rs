@@ -18,8 +18,8 @@ impl SockAddr {
 
     pub fn v6(ip: Ipv6Addr, port: u16, flowinfo: u32, scope_id: u32) -> Self {
         let mut raw: sockaddr_in6 = unsafe { zeroed() };
-        raw.sin_family = libc::AF_INET6 as sa_family_t;
-        raw.sin_port = port.to_be();
+        raw.sin6_family = libc::AF_INET6 as sa_family_t;
+        raw.sin6_port = port.to_be();
         raw.sin6_flowinfo = flowinfo.to_be();
         raw.sin6_addr.s6_addr = ip.octets();
         raw.sin6_scope_id = scope_id;
