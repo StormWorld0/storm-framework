@@ -1,4 +1,5 @@
 use pyo3::prelude::*;
+use libc::c_int;
 
 #[pyclass(unsendable)]
 struct Socket {
