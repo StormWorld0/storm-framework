@@ -1,6 +1,5 @@
-use crate::prelude::{Socket, take_errno, SockAddr};
+use crate::prelude::*;
 use pyo3::prelude::*;
-use pyo3::exceptions::PyOSError;
 use libc::c_int;
 use std::ptr::null_mut;
 
