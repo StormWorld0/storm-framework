@@ -15,28 +15,26 @@ impl Socket {
             libc::socket(family as c_int, stype as c_int, proto as c_int)
         };
         if fd < 0 {
-            return Err(PyOSError::new_err((take_errno(), ""));
+            return Err(PyOSError::new_err((take_errno(), "socket failed"));
         }
         Ok(Self { fd })
     }
 
     pub fn bind(
-        &mut self,
+        &self,
         host: &str,
         port: u16,
-        flowinfo: u32,
-        scope_id: u32,
     ) -> PyResult<()> {
         if self.fd < 0 {
             return Err("FD socket is not available in func bind".to_string());
         }
         
-        let sa = match SockAddr::parse(host, &port, flowinfo, scope_id) {
+        let sa = match SockAddr::parse(host, port) {
             Ok(v) => v,
             Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed")));,
         };
-        
         let (ptr, len) = sa.as_ptr_len();
+        
         let rc = unsafe {
             libc::bind(self.fd, ptr, len)
         };
@@ -44,8 +42,6 @@ impl Socket {
         if rc < 0 {
             return Err(PyOSError::new_err((take_errno(), "bind failed"));
         }
-        self.host = host.to_string();
-        self.port = port;
         Ok(())
     }
 
@@ -59,31 +55,60 @@ impl Socket {
         };
         
         if rc < 0 {
-            Err(PyOSError::new_err((take_errno(), "listen failed"))
-        } else {
-            Ok(())
+            return Err(PyOSError::new_err((take_errno(), "listen failed"));
         }
+        Ok(())
     }
 
-    pub fn accept(&self, flags: i32) -> PyResult<> {
+    pub fn accept(&self) -> PyResult<c_int> {
         if self.fd < 0 {
             return Err("FD socket is not available in func accept".to_string());
         }
-
-        let sa = match SockAddr::parse(self.host, self.port) {
-            Ok(v) => v,
-            Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed")));,
-        };
-        let (ptr, len) = sa.as_ptr_len();
         
         let cfd = unsafe {
-            libc::accept4(self.fd, null_mut(), null_mut(), flags as c_int)
+            libc::accept(self.fd, null_mut(), null_mut())
         };
 
         if cfd < 0 {
             return Err(PyOSError::new_err((take_errno(), "accept failed")));
         }
         Ok(cfd)
+    }
+
+    pub fn connect(&self, host: &str, port: u16) -> PyResult<()> {
+        if self.fd < 0 {
+            return Err("FD socket is not available in func connect".to_string());
+        }
+
+        let sa = match SockAddr::parse(host, port) {
+            Ok(v) => v,
+            Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed")));,
+        };
+        let (ptr, len) = sa.as_ptr_len();
+
+        let rc = unsafe {
+            libc::connect(self.fd, ptr, len)
+        };
+
+        if rc < 0 { 
+            return Err(PyOSError::new_err((take_errno(), "connect failed"));
+        }
+        Ok(())
+    }
+
+    pub fn shutdown(&self, how: i32) -> PyResult<()> {
+        if self.fd < 0 {
+            return Err("FD socket is not available in func shutdown".to_string());
+        }
+
+        let rc = unsafe {
+            libc::shutdown(self.fd, how as c_int)
+        };
+
+        if rc < 0 { 
+            return Err(PyOSError::new_err((take_errno(), "shutdown failed"));
+        }
+        Ok(())
     }
 
     pub fn close(&mut self) -> PyResult<()> {
