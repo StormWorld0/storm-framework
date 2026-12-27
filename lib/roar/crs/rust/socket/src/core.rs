@@ -23,7 +23,7 @@ impl Socket {
             return Err(PyOSError::new_err("FD socket is not available in func bind"));
         }
         
-        let sa = match SockAddr::parse(host, port) {
+        let sa = match SockAddr::parse_v4(host, port) {
             Ok(v) => v,
             Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed"))),
         };
@@ -82,7 +82,7 @@ impl Socket {
             return Err(PyOSError::new_err("FD socket is not available in func connect"));
         }
 
-        let sa = match SockAddr::parse(host, port) {
+        let sa = match SockAddr::parse_v4(host, port) {
             Ok(v) => v,
             Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed"))),
         };
