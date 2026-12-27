@@ -1,6 +1,4 @@
-use crate::r#struct::Socket;
-use crate::parse::SockAddr;
-use crate::errors::take_errno;
+use crate::prelude::{Socket, take_errno, SockAddr};
 use pyo3::prelude::*;
 use pyo3::exceptions::PyOSError;
 use libc::c_int;
