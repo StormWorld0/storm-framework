@@ -4,6 +4,7 @@ mod prelude;
 mod fd;
 mod core;
 mod errors;
+mod options;
 
 use pyo3::prelude::*;
 
