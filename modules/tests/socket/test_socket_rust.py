@@ -13,6 +13,7 @@ Testing Socket
     "Date": "2026-09-17",
 }
 
+
 def execute(options, log):
     sock = _socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
     log.printf(sock.fileno())
