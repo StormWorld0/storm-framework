@@ -1,6 +1,6 @@
 use pyo3::prelude::*;
 
 #[pyclass(unsendable)]
-struct socket {
+struct Socket {
     fd: c_int,
 }
