@@ -1,7 +1,7 @@
 .SILENT:
 
-RAW_NAME := _socket
-NAME     := _socket.$(EXT)
+RAW_NAME := socket
+NAME     := socket.$(EXT)
 OUT_DIR  ?= build
 OUT      := $(OUT_ROOT)
 TARGET   := $(OUT)/$(NAME)
