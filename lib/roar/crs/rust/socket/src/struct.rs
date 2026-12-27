@@ -2,7 +2,7 @@ use pyo3::prelude::*;
 
 #[pyclass(name = "socket")]
 pub struct Socket {
-    fd: libc::c_int,
+    pub(crate) fd: libc::c_int,
 }
 
 impl Drop for Socket {
