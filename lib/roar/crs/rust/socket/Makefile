@@ -1,9 +1,9 @@
 .SILENT:
 
-RAW_NAME := socket
-NAME     := socket.$(EXT)
+RAW_NAME := _socket
+NAME     := _socket.$(EXT)
 OUT_DIR  ?= build
-OUT      := $(OUT_ROOT)
+OUT      := $(OUT_ROOT)/lib
 TARGET   := $(OUT)/$(NAME)
 
 # Cargo cache path resolution
