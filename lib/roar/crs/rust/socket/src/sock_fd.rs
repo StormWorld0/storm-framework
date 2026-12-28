@@ -28,7 +28,7 @@ impl Socket {
             fl | O_NONBLOCK
         };
 
-        let rc = if new_flags != flags {
+        let rc = if new_flags != fl {
             unsafe { libc::fcntl(self.fd, F_SETFL, new_flags) }
         } else {
             0
