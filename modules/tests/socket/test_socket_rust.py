@@ -18,7 +18,7 @@ def execute(options, log):
     sock = _socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
     log.printi("Fileno:", sock.fileno())
     log.printi("Type:", type(sock))
-    addrs = _socket.getaddrinfo("google.com", None)
+    addrs = _socket.getaddrinfo("localhost", None, flags=socket.AI_NUMERICSERV)
     log.printi("getaddrinfo:", addrs)
 
     addr = socket.getaddrinfo("google.com", "http", socket.AF_INET, socket.SOCK_STREAM)
