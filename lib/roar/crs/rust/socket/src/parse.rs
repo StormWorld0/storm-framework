@@ -98,7 +98,7 @@ pub fn parse_ip_and_zone(ip_str: &str) -> (&str, Option<u32>) {
 }
 
 
-pub fn parse_args(addr: &Bound<'_, PyTuple>) -> PyResult<(String, u16, u32, u32)> {
+pub fn parse_args(addr: &Bound<'_, PyTuple>) -> PyResult<(str, u16, u32, u32)> {
     let len = addr.len();
 
     if len < 2 || len > 4 {
