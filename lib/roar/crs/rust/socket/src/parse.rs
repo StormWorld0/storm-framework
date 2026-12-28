@@ -42,6 +42,14 @@ impl SockAddr {
         }
     }
 
+    pub fn parse_v46(ip: &str, port: u16, flow: u32, scope: u32) -> Result<Self, libc::c_int> {
+        match ip.parse::<IpAddr>() {
+            Ok(IpAddr::V4(v4)) => Ok(Self::v4(v4, port)),
+            Ok(IpAddr::V6(v6)) => Ok(Self::v6(v6, port, flow, scope)),
+            _ => Err(libc::EINVAL),
+        }
+    }
+
     pub fn as_ptr_len(&self) -> (*const sockaddr, socklen_t) {
         match self {
             Self::V4(raw) => (raw as *const _ as *const sockaddr, size_of::<sockaddr_in>() as socklen_t),
