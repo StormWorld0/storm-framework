@@ -23,23 +23,29 @@ impl Socket {
         if rc < 0 {
             return Err(PyOSError::new_err((take_errno(), "getpeername failed")));
         }
+        let (ip, port) = parse_sockaddr(&addr, addr_len)?;
+        Ok((ip, port))
+    }
 
-        unsafe {
-            match addr.ss_family as c_int {
-                libc::AF_INET => {
-                    let ipv4 = &*(&addr as *const _ as *const sockaddr_in);
-                    let ip = Ipv4Addr::from(u32::from_be(ipv4.sin_addr.s_addr));
-                    let port = u16::from_be(ipv4.sin_port);
-                    Ok((ip.to_string(), port))
-                }
-                libc::AF_INET6 => {
-                    let ipv6 = &*(&addr as *const _ as *const sockaddr_in6);
-                    let ip = Ipv6Addr::from(ipv6.sin6_addr.s6_addr);
-                    let port = u16::from_be(ipv6.sin6_port);
-                    Ok((ip.to_string(), port))
-                }
-                _ => Err(PyOSError::new_err("Unsupported address family")),
-            }
+    pub fn getsockname(&self) -> PyResult<(String, u16)> {
+        if self.fd < 0 {
+            return Err(PyOSError::new_err("FD socket is not available in func getsockname"));
         }
+
+        let mut addr: sockaddr_storage = unsafe {
+            std::mem::zeroed()
+        };
+        let mut addr_len = size_of::<sockaddr_storage>() as socklen_t;
+
+        let rc = unsafe {
+            libc::getsockname(self.fd, &mut addr as *mut _ as *mut sockaddr, &mut addr_len)
+        };
+
+        if rc < 0 {
+            return Err(PyOSError::new_err((take_errno(), "getsockname failed")));
+        }
+
+        let (ip, port) = parse_sockaddr(&addr, addr_len)?;
+        Ok((ip, port))
     }
 }
