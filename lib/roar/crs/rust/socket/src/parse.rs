@@ -98,14 +98,14 @@ pub fn parse_ip_and_zone(ip_str: &str) -> (&str, Option<u32>) {
 }
 
 
-pub fn parse_args(addr: &Bound<'_, PyTuple>) -> PyResult<(str, u16, u32, u32)> {
+pub fn parse_args(addr: &Bound<'_, PyTuple>) -> PyResult<(String, u16, u32, u32)> {
     let len = addr.len();
 
     if len < 2 || len > 4 {
         return Err(PyTypeError::new_err("address only supports 2 or 4 elements"));
     }
 
-    let host: str = addr.get_item(0)?.extract()?;
+    let host: String = addr.get_item(0)?.extract()?;
     let port: u16 = addr.get_item(1)?.extract()?;
     
     let flow: u32 = if len >= 3 {
