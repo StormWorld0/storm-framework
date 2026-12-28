@@ -12,7 +12,6 @@ impl Socket {
         Ok(self.fd)
     }
 
-    #[pyo3(signature = (flag=True))]
     pub fn setblocking(&self, flag: bool) -> PyResult<()> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func setblocking"));
