@@ -1,5 +1,4 @@
 use crate::prelude::*;
-use std::mem::size_of;
 
 #[pymethods]
 impl Socket {
