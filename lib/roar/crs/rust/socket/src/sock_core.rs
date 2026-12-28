@@ -123,11 +123,17 @@ impl Socket {
         };
         let (ptr, len) = sa.as_ptr_len();
 
-        self.setlimit_timeout(libc::SO_SNDTIMEO)?;
+        if self.timeout.is_some() {
+            self.setlimit_timeout(libc::SO_SNDTIMEO)?;
+        }
+        
         let rc = unsafe {
             libc::connect(self.fd, ptr, len)
         };
-        self.defer_timeout(libc::SO_SNDTIMEO)?;
+
+        if self.timeout.is_some() {
+            self.defer_timeout(libc::SO_SNDTIMEO)?;
+        }
         
         if rc < 0 {
             return Err(PyOSError::new_err((take_errno(), "connect failed")));
