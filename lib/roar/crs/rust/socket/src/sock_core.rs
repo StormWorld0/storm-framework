@@ -23,7 +23,12 @@ impl Socket {
         if fd < 0 {
             return Err(PyOSError::new_err((take_errno(), "socket failed")));
         }
-        Ok(Self { fd })
+        Ok(Self { 
+            fd: fd,
+            family: family as c_int,
+            stype: stype as c_int,
+            proto: proto as c_int,
+        })
     }
 
     #[pyo3(signature = (address))]
