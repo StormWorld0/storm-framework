@@ -18,8 +18,6 @@ def execute(options, log):
     sock = _socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
     log.printi("Fileno:", sock.fileno())
     log.printi("Type:", type(sock))
-    addrs = _socket.getaddrinfo("localhost", None, flags=socket.AI_NUMERICSERV)
-    log.printi("getaddrinfo:", addrs)
 
     addr = socket.getaddrinfo("google.com", "http", socket.AF_INET, socket.SOCK_STREAM)
     sa = addr[0][4]
@@ -28,3 +26,17 @@ def execute(options, log):
     log.printi("PeerName:", sock.getpeername())
     log.printi("SockName:", sock.getsockname())
     sock.close()
+
+    addrs = _socket.getaddrinfo("localhost", None, flags=socket.AI_NUMERICSERV)
+    log.printi("getaddrinfo:", addrs)
+
+    for addr in addrs:
+        _, _, _, _, sa = addr
+        if len(sa) == 4:
+            ip, port, flow, scope = sa
+            resp = _socket.getnameinfo(ip, port, flow, scope, socket.NI_NAMEREQD)
+            log.printi("getnameinfo:", resp)
+        else:
+            ip, port = addr
+            resp = _socket.getnameinfo(ip, port, flags=socket.NI_NUMERICHOST)
+            log.printi("getnameinfo:", resp)
