@@ -34,7 +34,7 @@ impl Socket {
 
         let (host, port, flow, scope) = parse_args(address)?;
         
-        let sa = match SockAddr::parse_v46(host, port, flow, scope) {
+        let sa = match SockAddr::parse_v46(&host, port, flow, scope) {
             Ok(v) => v,
             Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed"))),
         };
@@ -89,7 +89,7 @@ impl Socket {
 
         let (host, port, flow, scope) = parse_args(address)?;
 
-        let sa = match SockAddr::parse_v46(host, port, flow, scope) {
+        let sa = match SockAddr::parse_v46(&host, port, flow, scope) {
             Ok(v) => v,
             Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed"))),
         };
