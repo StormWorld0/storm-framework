@@ -7,10 +7,10 @@ use std::ptr::null_mut;
 #[pymethods]
 impl Socket {
     #[new]
-    #[pyo3(signature = (family=None, stype=None, proto=None, fileno=None))]
-    pub fn new(family: Option<u32>, stype: Option<u32>, proto: Option<u32>, fileno: Option<u32>) -> PyResult<Self> {
+    #[pyo3(signature = (family=None, r#type=None, proto=None, fileno=None))]
+    pub fn new(family: Option<u32>, r#type: Option<u32>, proto: Option<u32>, fileno: Option<u32>) -> PyResult<Self> {
         let family = family.unwrap_or(0);
-        let stype = stype.unwrap_or(0);
+        let stype = r#type.unwrap_or(0);
         let proto = proto.unwrap_or(0);
         
         let fd = match fileno {
