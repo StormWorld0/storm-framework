@@ -1,6 +1,7 @@
 use libc::*;
 use pyo3::prelude::*;
-use pyo3::exceptions::PyOSError;
+use pyo3::types::PyTuple;
+use pyo3::exceptions::{PyOSError, PyTypeError};
 use std::mem::{size_of, zeroed};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
@@ -94,4 +95,30 @@ pub fn parse_ip_and_zone(ip_str: &str) -> (&str, Option<u32>) {
         }
         None => (ip_str, None),
     }
+}
+
+
+pub fn parse_addr(addr: &Bound<'_, PyTuple>) -> PyResult<(String, u16, u32, u32)> {
+    let len = addr.len();
+
+    if len < 2 || len > 4 {
+        return Err(PyTypeError::new_err("address only supports 2 or 4 elements"));
+    }
+
+    let host: String = addr.get_item(0)?.extract()?;
+    let port: u16 = addr.get_item(1)?.extract()?;
+    
+    let flow: u32 = if len >= 3 {
+        addr.get_item(2)?.extract()?
+    } else {
+        0
+    };
+
+    let scope: u32 = if len >= 4 {
+        addr.get_item(3)?.extract()?
+    } else {
+        0
+    };
+
+    Ok((host, port, flow, scope))
 }
