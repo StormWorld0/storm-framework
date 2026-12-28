@@ -1,5 +1,7 @@
 use crate::prelude::*;
 use pyo3::prelude::*;
+use pyo3::buffer::PyBuffer;
+use pyo3::exceptions::{PyBufferError, PyOSError};
 use core::ptr::NonNull;
 use libc::{c_int, c_void, size_t};
 
