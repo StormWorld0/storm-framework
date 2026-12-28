@@ -10,9 +10,7 @@ from .validate import parse_hint, parse_addr
 
 class Socket(_rustnet.socket):
     """
-    Socket Interface Facade.
-    Inherit SocketState to maintain attribute compatibility (Backward Compatibility).
-    Only focused as Domain Socket Register.
+    Subclasses that inherit from the base class `_rustnet.socket`
     """
 
     def __init__(self, family=None, type=None, proto=None, fileno=None):
@@ -26,8 +24,9 @@ class Socket(_rustnet.socket):
         return self
 
     def __exit__(self, *args):
-        if not self._is_closed:
+        if not self._closed:
             self.close()
+            self._closed = True
 
     def __repr__(self):
         s = "<%s.%s%s fd=%i, family=%s, type=%s, proto=%i" % (
@@ -79,7 +78,7 @@ def create_connection(
     host, port, _, _ = parse_addr(address)
     exception = []
     for res in getaddrinfo(host, port, 0, SOCK_STREAM):
-        af, type, proto, cname, sa = res
+        af, type, proto, _, sa = res
         sock = None
         try:
             sock = socket(af, type, proto)
@@ -116,17 +115,17 @@ def fromfd(fd, family, type, proto=0):
         return sock
     except:
         if sock is not None:
-            sock.close(nfd)
+            sock.close()
         raise
 
 
 def getaddrinfo(
     address: str,
     service: str,
-    family: int | None = None,
-    type: int | None = None,
-    proto: int | None = None,
-    flags: int | None = None,
+    family: int = 0,
+    type: int = 0,
+    proto: int = 0,
+    flags: int = 0,
 ) -> list[tuple]:
     """
     Get IP address and Port information
@@ -139,23 +138,12 @@ def getaddrinfo(
     if flags is not None:
         flags = parse_hint(flags)
 
-    packet = IPCPayloadBuilder.build(
-        state=SocketState(),
-        host=address,
-        serv=service,
-        family=family,
-        type=type,
-        proto=proto,
-        flags=flags,
-        mode="getaddrinfo",
-    )
-    resp = PrivateResponse(CRS.send(packet))
-    return resp.addrinfo
+    return _rustnet.getaddrinfo(address, service, family, type, proto, flags)
 
 
 def getnameinfo(
     address: tuple[str, int] | tuple[str, int, int, int],
-    flags: int | None = None,
+    flags: int = 0,
 ) -> tuple[str, str]:
     """
     Get Hostname and service from (ip, port) or
@@ -167,27 +155,12 @@ def getnameinfo(
     if flags is not None:
         flags = parse_hint(flags)
 
-    packet = IPCPayloadBuilder.build(
-        state=SocketState(),
-        host=host,
-        port=port,
-        flowinfo=flow,
-        scopeid=scope,
-        flags=flags,
-        mode="getnameinfo",
-    )
-    resp = PrivateResponse(CRS.send(packet))
-    return resp.nameinfo
+    return _rustnet.getnameinfo(host, port, flow, scope, flags)
 
 
 def gethostname() -> str | None:
     """Retrieving local network hostname"""
-    packet = IPCPayloadBuilder.build(
-        state=SocketState(),
-        mode="gethostname",
-    )
-    resp = PrivateResponse(CRS.send(packet))
-    return resp.hostname
+    return
 
 
 def getuname() -> tuple[str, str, str, str, str]:
@@ -196,9 +169,4 @@ def getuname() -> tuple[str, str, str, str, str]:
     Returns a tuple of 5 strings namely: sysname,
     nodename, release, version, machine.
     """
-    packet = IPCPayloadBuilder.build(
-        state=SocketState(),
-        mode="getuname",
-    )
-    resp = PrivateResponse(CRS.send(packet))
-    return resp.uname
+    return
