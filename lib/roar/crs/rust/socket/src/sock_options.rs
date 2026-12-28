@@ -5,7 +5,7 @@ use libc::{c_int, c_void, socklen_t};
 
 #[pymethods]
 impl Socket {
-    pub fn setsockopt(&self, level: i32, name: i32, value: i32) -> PyResult<()> {
+    pub fn setsockopt(&self, level: u32, name: u32, value: u32) -> PyResult<()> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func setsockopt"));
         }
@@ -23,7 +23,7 @@ impl Socket {
         Ok(())
     }
 
-    pub fn getsockopt(&self, level: i32, name: i32) -> PyResult<c_int> {
+    pub fn getsockopt(&self, level: u32, name: u32) -> PyResult<c_int> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func getsockopt"));
         }
