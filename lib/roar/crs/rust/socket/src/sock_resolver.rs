@@ -1,6 +1,6 @@
 use crate::prelude::*;
 use libc::{
-    addrinfo, c_char, c_int, freeaddrinfo, gai_strerror, getaddrinfo, inet_ntop, ntohs,
+    c_char, c_int, freeaddrinfo, gai_strerror, getaddrinfo, inet_ntop, ntohs,
     sockaddr_in, sockaddr_in6, AF_INET, AF_INET6, INET6_ADDRSTRLEN,
 };
 use pyo3::exceptions::PyOSError;
@@ -10,7 +10,7 @@ use std::ffi::{CStr, CString};
 use std::ptr;
 
 #[pyfunction]
-#[pyo3(signature = (host=None, serv=None, family=0, socktype=0, protocol=0, flags=0))]
+#[pyo3(signature = (host=None, serv=None, family=0, stype=0, proto=0, flags=0))]
 pub fn getaddrinfo(
     py: Python<'_>,
     host: Option<&str>,
@@ -37,7 +37,7 @@ pub fn getaddrinfo(
 
     let mut res: *mut addrinfo = ptr::null_mut();
     let ret = py.detach(move || unsafe {
-        getaddrinfo(
+        libc::getaddrinfo(
             c_node.as_ref().map_or(ptr::null(), |c| c.as_ptr()),
             c_service.as_ref().map_or(ptr::null(), |c| c.as_ptr()),
             &hints, &mut res,
