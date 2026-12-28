@@ -1,8 +1,9 @@
 use crate::prelude::*;
 use libc::{
-    addrinfo, c_int, gai_strerror, inet_ntop, ntohs, freeaddrinfo as libc_freeaddrinfo,
-    getaddrinfo as libc_getaddrinfo, sockaddr_in, sockaddr_in6, AF_INET, AF_INET6,
+    addrinfo, gai_strerror, inet_ntop, ntohs, freeaddrinfo as libc_freeaddrinfo,
+    getaddrinfo as libc_getaddrinfo, AF_INET, AF_INET6,
 };
+use std::net::{Ipv4Addr, Ipv6Addr};
 use pyo3::exceptions::PyOSError;
 use pyo3::prelude::*;
 use pyo3::types::PyTuple;
