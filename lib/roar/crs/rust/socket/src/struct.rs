@@ -35,11 +35,22 @@ impl Socket {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(isize)]
 pub enum SocketTimeoutOpt {
     Recv = SO_RCVTIMEO as isize,
     Send = SO_SNDTIMEO as isize,
+}
+
+impl TryFrom<c_int> for SocketTimeoutOpt {
+    type Error = c_int;
+    fn try_from(value: c_int) -> Result<Self, Self::Error> {
+        match value {
+            x if x == SO_RCVTIMEO => Ok(Self::Recv),
+            x if x == SO_SNDTIMEO => Ok(Self::Send),
+            other => Err(other),
+        }
+    }
 }
 
 impl Socket {
