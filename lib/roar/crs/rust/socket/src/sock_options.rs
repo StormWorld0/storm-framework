@@ -41,4 +41,14 @@ impl Socket {
         }
         Ok(value)
     }
+
+    #[pyo3(signature = (value=None))]
+    pub fn settimeout(&mut self, value: Option<f64>) -> PyResult<()> {
+        self.timeout = value
+        Ok(())
+    }
+
+    pub fn gettimeout(&self) -> Option<f64> {
+        self.timeout
+    }
 }
