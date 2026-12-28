@@ -3,6 +3,7 @@ mod r#struct;
 mod prelude;
 mod errors;
 mod sock_fd;
+mod sock_io;
 mod sock_core;
 mod sock_options;
 mod sock_inspector;
