@@ -5,13 +5,13 @@ use libc::{c_int, c_void, socklen_t};
 
 #[pymethods]
 impl Socket {
+    #[pyo3(signature = (level, name, value=0))]
     pub fn setsockopt(&self, level: u32, name: u32, value: u32) -> PyResult<()> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func setsockopt"));
         }
 
         let value: c_int = value as i32;
-
         let rc = unsafe {
             libc::setsockopt(self.fd, level as c_int, name as c_int, 
                              &value as *const c_int as *const c_void, size_of::<c_int>() as socklen_t)
