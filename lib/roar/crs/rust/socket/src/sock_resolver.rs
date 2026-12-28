@@ -198,6 +198,13 @@ pub fn getaddrinfo(
 }
 
 
+struct RawPtr<T>(*mut T);
+unsafe impl<T> Send for RawPtr<T> {}
+
+struct ConstPtr<T>(*const T);
+unsafe impl<T> Send for ConstPtr<T> {}
+unsafe impl<T> Sync for ConstPtr<T> {}
+
 #[pyfunction]
 #[pyo3(signature = (host, port, flowinfo=0, scope_id=0, flags=0))]
 pub fn getnameinfo(
