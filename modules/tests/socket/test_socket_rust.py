@@ -16,6 +16,9 @@ Testing Socket
 
 def execute(options, log):
     sock = _socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
-    log.printf(sock.fileno())
-    log.printf(type(sock))
+    log.printf("Fileno:", sock.fileno())
+    log.printf("Type:", type(sock))
+    sock.connect("127.0.0.1", 0)
+    log.printi("PeerName:", sock.getpeername())
+    log.printi("SockName:", sock.getpeername())
     sock.close()
