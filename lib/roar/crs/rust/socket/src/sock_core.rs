@@ -27,6 +27,7 @@ impl Socket {
             family: family as c_int,
             stype: stype as c_int,
             proto: proto as c_int,
+            timeout: None,
         })
     }
 
