@@ -5,3 +5,4 @@ pub use crate::errors::take_errno;
 
 // Commonly used foreign imports
 pub use pyo3::exceptions::PyOSError;
+pub use pyo3::types::PyTuple;
