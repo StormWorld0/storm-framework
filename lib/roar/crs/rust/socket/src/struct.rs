@@ -35,24 +35,6 @@ impl Socket {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[repr(isize)]
-pub enum SocketTimeoutOpt {
-    Recv = SO_RCVTIMEO as isize,
-    Send = SO_SNDTIMEO as isize,
-}
-
-impl TryFrom<c_int> for SocketTimeoutOpt {
-    type Error = c_int;
-    fn try_from(value: c_int) -> Result<Self, Self::Error> {
-        match value {
-            x if x == SO_RCVTIMEO => Ok(Self::Recv),
-            x if x == SO_SNDTIMEO => Ok(Self::Send),
-            other => Err(other),
-        }
-    }
-}
-
 impl Socket {
     fn nsec_to_timeval(&self, nsec: Option<f64>) -> timeval {
         let vsec: i64 = match nsec {
@@ -77,8 +59,8 @@ impl Socket {
         }
     }
 
-    fn setsockopt_timeval(&self, fd: c_int, opt: SocketTimeoutOpt, tv: timeval) -> PyResult<()> {
-        let optname = opt as c_int;
+    fn setsockopt_timeval(&self, fd: c_int, opt: c_int, tv: timeval) -> PyResult<()> {
+        let optname = opt;
         let optlen = size_of::<timeval>() as socklen_t;
 
         let rc = unsafe {
@@ -97,12 +79,12 @@ impl Socket {
         Ok(())
     }
 
-    pub fn setlimit_timeout(&self, opt: SocketTimeoutOpt) -> PyResult<()> {
+    pub fn setlimit_timeout(&self, opt: c_int) -> PyResult<()> {
         let val = self.nsec_to_timeval(self.timeout);
         self.setsockopt_timeval(self.fd, opt, val)
     }
 
-    pub fn defer_timeout(&self, opt: SocketTimeoutOpt) -> PyResult<()> {
+    pub fn defer_timeout(&self, opt: c_int) -> PyResult<()> {
         let val = self.nsec_to_timeval(Some(0.0));
         self.setsockopt_timeval(self.fd, opt, val)
     }
