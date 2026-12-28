@@ -5,11 +5,8 @@ use libc::{
     freeaddrinfo as libc_freeaddrinfo, getaddrinfo as libc_getaddrinfo,
     gai_strerror, getnameinfo as libc_getnameinfo,
 };
-use pyo3::exceptions::{PyOSError, PyValueError};
 use std::mem::{size_of, zeroed};
 use std::net::{Ipv4Addr, Ipv6Addr};
-use pyo3::prelude::*;
-use pyo3::types::PyTuple;
 use std::ffi::{CStr, CString};
 use std::ptr;
 
