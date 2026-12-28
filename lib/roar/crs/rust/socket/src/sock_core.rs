@@ -7,6 +7,7 @@ use std::ptr::null_mut;
 #[pymethods]
 impl Socket {
     #[new]
+    #[pyo3(signature = (family=None, stype=None, proto=None, fileno=None))]
     pub fn new(family: Option<u32>, stype: Option<u32>, proto: Option<u32>, fileno: Option<u32>) -> PyResult<Self> {
         let family = family.unwrap_or(0);
         let stype = stype.unwrap_or(0);
@@ -46,12 +47,12 @@ impl Socket {
         Ok(())
     }
 
-    pub fn listen(&self, backlog: Option<u32>) -> PyResult<()> {
+    #[pyo3(signature = (backlog=128))]
+    pub fn listen(&self, backlog: u32) -> PyResult<()> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func listen"));
         }
 
-        let backlog = backlog.unwrap_or(128);
         let rc = unsafe {
             libc::listen(self.fd, backlog as c_int)
         };
