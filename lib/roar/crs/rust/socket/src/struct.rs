@@ -9,6 +9,7 @@ pub struct Socket {
     pub(crate) stype: c_int,
     #[pyo3(get)]
     pub(crate) proto: c_int,
+    pub(crate) timeout: Option<u32>,
 }
 
 impl Drop for Socket {
