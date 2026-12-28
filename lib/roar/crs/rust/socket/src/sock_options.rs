@@ -10,7 +10,7 @@ impl Socket {
             return Err(PyOSError::new_err("FD socket is not available in func setsockopt"));
         }
 
-        let value: c_int = value;
+        let value: c_int = value as i32;
 
         let rc = unsafe {
             libc::setsockopt(self.fd, level as c_int, name as c_int, 
