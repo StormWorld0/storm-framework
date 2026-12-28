@@ -18,7 +18,7 @@ def execute(options, log):
     sock = _socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
     log.printf("Fileno:", sock.fileno())
     log.printf("Type:", type(sock))
-    sock.connect("127.0.0.1", 0)
+    sock.connect("google.com", 80)
     log.printi("PeerName:", sock.getpeername())
     log.printi("SockName:", sock.getpeername())
     sock.close()
