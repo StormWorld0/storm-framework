@@ -1,6 +1,4 @@
 use crate::prelude::*;
-use pyo3::prelude::*;
-use pyo3::types::{PyBytes, PyTuple, PyString};
 use core::ptr::NonNull;
 use core::mem::{size_of, zeroed};
 use libc::{c_int, c_void, size_t, sockaddr_storage, socklen_t, sockaddr};
