@@ -25,7 +25,7 @@ def execute(options, log):
             "google.com", "http", socket.AF_INET, socket.SOCK_STREAM
         )
         sa = addr[0][4]
-        sock.connect((sa))
+        sock.connect(sa)
         log.printi("PeerName:", sock.getpeername())
         log.printi("SockName:", sock.getsockname())
     finally:
