@@ -25,7 +25,7 @@ impl Socket {
         }
 
         unsafe {
-            match addr.ss_family as c_int {
+            match addr.ss_family as lib::c_int {
                 libc::AF_INET => {
                     let ipv4 = &*(&addr as *const _ as *const sockaddr_in);
                     let ip = Ipv4Addr::from(u32::from_be(ipv4.sin_addr.s_addr));
