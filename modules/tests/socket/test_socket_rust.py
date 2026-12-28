@@ -20,6 +20,7 @@ def execute(options, log):
     log.printf("Type:", type(sock))
 
     addr = socket.getaddrinfo("google.com", "http", socket.AF_INET, socket.SOCK_STREAM)
+    log.printi("Debug getaddrinfo:", addr)
     _, _, _, _, sa = addr
     ip, port = sa
     sock.connect(ip, port)
