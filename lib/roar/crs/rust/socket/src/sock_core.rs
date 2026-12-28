@@ -7,9 +7,16 @@ use std::ptr::null_mut;
 #[pymethods]
 impl Socket {
     #[new]
-    pub fn new(family: i32, stype: i32, proto: i32) -> PyResult<Self> {
-        let fd = unsafe {
-            libc::socket(family as c_int, stype as c_int, proto as c_int)
+    pub fn new(family: Option<u32>, stype: Option<u32>, proto: Option<u32>, fileno: Option<u32>) -> PyResult<Self> {
+        let family = family.unwrap_or(0);
+        let stype = stype.unwrap_or(0);
+        let proto = proto.unwrap_or(0);
+        
+        let fd = match fileno {
+            Some(fd) => fd as c_int,
+            None => unsafe {
+                libc::socket(family as c_int, stype as c_int, proto as c_int)
+            },
         };
         
         if fd < 0 {
@@ -39,11 +46,12 @@ impl Socket {
         Ok(())
     }
 
-    pub fn listen(&self, backlog: i32) -> PyResult<()> {
+    pub fn listen(&self, backlog: Option<u32>) -> PyResult<()> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func listen"));
         }
-        
+
+        let backlog = backlog.unwrap_or(128);
         let rc = unsafe {
             libc::listen(self.fd, backlog as c_int)
         };
@@ -90,7 +98,18 @@ impl Socket {
         Ok(())
     }
 
-    pub fn shutdown(&self, how: i32) -> PyResult<()> {
+    pub fn detach(&mut self) -> PyResult<c_int> {
+        if self.fd < 0 {
+            return Err(PyOSError::new_err("FD socket is not available in func shutdown"));
+        }
+
+        let fd = self.fd;
+        self.fd = -1;
+        
+        Ok(fd)
+    }
+
+    pub fn shutdown(&self, how: u32) -> PyResult<()> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func shutdown"));
         }
