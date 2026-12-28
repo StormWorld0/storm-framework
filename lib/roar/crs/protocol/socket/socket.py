@@ -7,10 +7,12 @@ from lib import rustnet
 from .helper._cmixin import *  # noqa
 from .validate import parse_hint, parse_addr
 
+
 def Socket(family=None, type=None, proto=None, fileno=None) -> rustnet:
     sock = rustnet.socket(family, type, proto, fileno)
     return sock
-    
+
+
 def socket(family=None, type=None, proto=None, fileno=None) -> rustnet:
     sock = rustnet.socket(family, type, proto, fileno)
     return sock
