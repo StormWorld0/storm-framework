@@ -1,5 +1,6 @@
 use libc::*;
 use pyo3::prelude::*;
+use pyo3::exceptions::PyOSError;
 use std::mem::{size_of, zeroed};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
