@@ -1,7 +1,5 @@
 use crate::prelude::*;
-use pyo3::prelude::*;
 use std::mem::size_of;
-use libc::{c_int, c_void, socklen_t};
 
 #[pymethods]
 impl Socket {
