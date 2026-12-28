@@ -122,7 +122,7 @@ def is_docker() -> bool:
         except OSError:
             return ""
         finally:
-            sock.close(sock.fileno())
+            sock.close()
 
     interfaces = ["eth0", "eth1"]
     matched_docker = False
