@@ -275,11 +275,16 @@ pub fn getnameinfo(
     let mut host_buf = [0 as c_char; NI_MAXHOST as usize];
     let mut serv_buf = [0 as c_char; NI_MAXSERV as usize];
 
+    #[cfg(target_os = "android")]
+    type NameInfoLen = usize;
+    #[cfg(not(target_os = "android"))]
+    type NameInfoLen = socklen_t;
+    
     let sa_ptr = ConstPtr(&storage as *const _ as *const sockaddr);
     let host_ptr = RawPtr(host_buf.as_mut_ptr());
     let serv_ptr = RawPtr(serv_buf.as_mut_ptr());
-    let host_len = host_buf.len() as socklen_t;
-    let serv_len = serv_buf.len() as socklen_t;
+    let host_len: NameInfoLen = host_buf.len();
+    let serv_len: NameInfoLen = serv_buf.len();
 
     let ret = unsafe {
         libc_getnameinfo(
