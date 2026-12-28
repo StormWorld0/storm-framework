@@ -15,19 +15,20 @@ Testing Socket
 
 
 def execute(options, log):
-    sock = _socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
-    log.printi("Fileno:", sock.fileno())
-    sock.setblocking(False)
-    log.printi("Blocking:", sock.getblocking())
-    log.printi("Type:", type(sock))
+    try:
+        sock = _socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
+        log.printi("Fileno:", sock.fileno())
+        log.printi("Blocking:", sock.getblocking())
+        log.printi("Type:", type(sock))
 
-    addr = socket.getaddrinfo("google.com", "http", socket.AF_INET, socket.SOCK_STREAM)
-    sa = addr[0][4]
-    ip, port = sa
-    sock.connect(ip, port)
-    log.printi("PeerName:", sock.getpeername())
-    log.printi("SockName:", sock.getsockname())
-    sock.close()
+        addr = socket.getaddrinfo("google.com", "http", socket.AF_INET, socket.SOCK_STREAM)
+        sa = addr[0][4]
+        ip, port = sa
+        sock.connect(ip, port)
+        log.printi("PeerName:", sock.getpeername())
+        log.printi("SockName:", sock.getsockname())
+    finally:
+        sock.close()
 
     addrs = _socket.getaddrinfo("localhost", None, flags=socket.AI_CANONNAME)
     log.printi("getaddrinfo:", addrs)
