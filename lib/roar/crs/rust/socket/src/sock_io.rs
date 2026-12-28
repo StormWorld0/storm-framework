@@ -120,14 +120,14 @@ impl Socket {
 
         // Conversion (String, u16) -> PyTuple -> Bound<'_, PyAny>
         let addr_py = PyTuple::new(
-            py,
+            _py,
             [
                 PyString::new(_py, &addr.0).into_any(),
                 addr.1.into_pyobject(_py)?.into_any(),
             ],
         )?;
 
-        let tuple = PyTuple::new(py, [payload.into_any(), addr_py.into_any()])?;
+        let tuple = PyTuple::new(_py, [payload.into_any(), addr_py.into_any()])?;
         Ok(tuple.into_any().unbind())
     }
 }
