@@ -2,7 +2,7 @@ use crate::prelude::*;
 use pyo3::prelude::*;
 use std::mem::size_of;
 use std::net::{Ipv4Addr, Ipv6Addr};
-use libc::{c_int, sockaddr, socklen_t, sockaddr_storage, sockaddr_in6, sockaddr_in};
+use libc::{sockaddr, socklen_t, sockaddr_storage};
 
 #[pymethods]
 impl Socket {
