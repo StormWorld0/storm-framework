@@ -25,5 +25,5 @@ def execute(options, log):
     ip, port = sa
     sock.connect(ip, port)
     log.printi("PeerName:", sock.getpeername())
-    log.printi("SockName:", sock.getpeername())
+    log.printi("SockName:", sock.getsockname())
     sock.close()
