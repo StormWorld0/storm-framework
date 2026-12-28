@@ -2,7 +2,8 @@ use crate::prelude::*;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyTuple};
 use core::ptr::NonNull;
-use libc::{c_int, c_void, size_t};
+use core::mem::{size_of, zeroed};
+use libc::{c_int, c_void, size_t, sockaddr_storage, socklen_t};
 
 
 struct SendPtr(*const c_void);
