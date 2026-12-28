@@ -1,7 +1,7 @@
 use crate::prelude::*;
 use pyo3::prelude::*;
-use libc::c_int;
-use std::ptr::null_mut;
+use core::mem::{size_of, zeroed};
+use libc::{c_int, sockaddr, sockaddr_storage, socklen_t};
 
 
 #[pymethods]
@@ -66,19 +66,42 @@ impl Socket {
         Ok(())
     }
 
-    pub fn accept(&self) -> PyResult<c_int> {
+    pub fn accept(&self, _py: Python<'_>) -> PyResult<(Py<Self>, (String, u16))> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func accept"));
         }
 
-        let cfd = unsafe {
-            libc::accept(self.fd, null_mut(), null_mut())
-        };
+        let mut storage: sockaddr_storage = unsafe { zeroed() };
+        let mut addr_len = size_of::<sockaddr_storage>() as socklen_t;
 
+        let cfd = unsafe {
+            libc::accept(
+                self.fd, 
+                &mut storage as *mut sockaddr_storage as *mut sockaddr,
+                &mut addr_len,
+            )
+        };
         if cfd < 0 {
             return Err(PyOSError::new_err((take_errno(), "accept failed")));
         }
-        Ok(cfd)
+
+        let _client = match Self::new(None, None, None, Some(cfd as u32)) {
+            Ok(sock) => sock,
+            Err(e) => {
+                unsafe { libc::close(cfd); }
+                return Err(e);
+            }
+        };
+        let client_sock = match Py::new(_py, _client) {
+            Ok(obj) => obj,
+            Err(e) => {
+                unsafe { libc::close(cfd); }
+                return Err(e);
+            }
+        };
+        let peer_tuple = parse_sockaddr(&storage, addr_len)?;
+        
+        Ok((client_sock, peer_tuple))
     }
 
     #[pyo3(signature = (address))]
