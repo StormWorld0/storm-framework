@@ -1,16 +1,17 @@
 mod parse;
 mod r#struct;
 mod prelude;
-mod fd;
-mod core;
 mod errors;
-mod options;
-mod inspector;
-
+mod sock_fd;
+mod sock_core;
+mod sock_options;
+mod sock_inspector;
+mod sock_resolver;
 use pyo3::prelude::*;
 
 #[pymodule]
 fn _socket(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<r#struct::Socket>()?;
+    m.add_function(wrap_pyfunction!(sock_resolver::getaddrinfo, m)?)?;
     Ok(())
 }
