@@ -13,5 +13,6 @@ use pyo3::prelude::*;
 fn _socket(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<r#struct::Socket>()?;
     m.add_function(wrap_pyfunction!(sock_resolver::getaddrinfo, m)?)?;
+    m.add_function(wrap_pyfunction!(sock_resolver::getnameinfo, m)?)?;
     Ok(())
 }
