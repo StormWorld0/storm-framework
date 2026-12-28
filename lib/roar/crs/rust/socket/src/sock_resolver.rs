@@ -1,7 +1,7 @@
 use crate::prelude::*;
 use libc::{
-    addrinfo, c_char, c_int, gai_strerror, inet_ntop, ntohs,
-    sockaddr_in, sockaddr_in6, AF_INET, AF_INET6,
+    addrinfo, c_int, gai_strerror, inet_ntop, ntohs, freeaddrinfo as libc_freeaddrinfo,
+    getaddrinfo as libc_getaddrinfo, sockaddr_in, sockaddr_in6, AF_INET, AF_INET6,
 };
 use pyo3::exceptions::PyOSError;
 use pyo3::prelude::*;
@@ -37,7 +37,7 @@ pub fn getaddrinfo(
 
     let mut res: *mut addrinfo = ptr::null_mut();
     let ret = py.detach(move || unsafe {
-        libc::getaddrinfo(
+        libc_getaddrinfo(
             c_node.as_ref().map_or(ptr::null(), |c| c.as_ptr()),
             c_service.as_ref().map_or(ptr::null(), |c| c.as_ptr()),
             &hints, &mut res,
@@ -60,7 +60,7 @@ pub fn getaddrinfo(
     impl Drop for AddrInfoGuard {
         fn drop(&mut self) {
             if !self.0.is_null() {
-                unsafe { libc::freeaddrinfo(self.0) };
+                unsafe { libc_freeaddrinfo(self.0) };
             }
         }
     }
@@ -85,7 +85,6 @@ pub fn getaddrinfo(
 
     while !curr.is_null() {
         let info = unsafe { &*curr };
-
         if canon_name.is_empty() && !info.ai_canonname.is_null() {
             let s = unsafe { CStr::from_ptr(info.ai_canonname) }
                 .to_string_lossy()
@@ -94,7 +93,6 @@ pub fn getaddrinfo(
                 canon_name = s;
             }
         }
-
         if info.ai_addr.is_null() {
             curr = info.ai_next;
             continue;
@@ -117,8 +115,9 @@ pub fn getaddrinfo(
                     let sin6 = unsafe { ptr::read_unaligned(info.ai_addr as *const sockaddr_in6) };
                     let ip = Ipv6Addr::from(sin6.sin6_addr.s6_addr).to_string();
                     Some(SockAddrData::V6 {
-                        ip, port: unsafe { ntohs(sin6.sin_port) },
-                        flowinfo: sin6.sin6_flowinfo, scope_id: sin6.sin6_scope_id,
+                        ip, port: unsafe { ntohs(sin6.sin6_port) },
+                        flowinfo: sin6.sin6_flowinfo,
+                        scope_id: sin6.sin6_scope_id,
                     })
                 }
             }
