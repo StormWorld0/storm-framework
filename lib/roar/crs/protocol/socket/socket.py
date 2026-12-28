@@ -6,7 +6,6 @@ from lib import _rustnet
 
 from .helper._cmixin import *  # noqa
 from .validate import parse_hint, parse_addr
-from .constants import ConstantsMix
 
 
 class Socket(_rustnet.socket):
@@ -22,7 +21,6 @@ class Socket(_rustnet.socket):
         self.proto = proto
         self.timeout = None
         self._closed = False
-            
 
     def __enter__(self):
         return self
