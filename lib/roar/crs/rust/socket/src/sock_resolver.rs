@@ -1,6 +1,6 @@
 use crate::prelude::*;
 use libc::{
-    c_char, c_int, gai_strerror, inet_ntop, ntohs,
+    addrinfo, c_char, c_int, gai_strerror, inet_ntop, ntohs,
     sockaddr_in, sockaddr_in6, AF_INET, AF_INET6,
 };
 use pyo3::exceptions::PyOSError;
