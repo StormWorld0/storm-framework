@@ -37,6 +37,6 @@ def execute(options, log):
             resp = _socket.getnameinfo(ip, port, flow, scope, socket.NI_NAMEREQD)
             log.printi("getnameinfo:", resp)
         else:
-            ip, port = addr
+            ip, port = sa
             resp = _socket.getnameinfo(ip, port, flags=socket.NI_NUMERICHOST)
             log.printi("getnameinfo:", resp)
