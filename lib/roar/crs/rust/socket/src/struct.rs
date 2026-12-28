@@ -24,8 +24,8 @@ impl Drop for Socket {
 
 #[pymethods]
 impl Socket {
-    #[getter("type")]
-    pub fn get_type(&self) -> c_int {
+    #[getter(r#type)]
+    pub fn r#type(&self) -> c_int {
         self.stype
     }
 }
