@@ -1,6 +1,6 @@
 use crate::prelude::*;
 use libc::{
-    addrinfo, c_int, gai_strerror, inet_ntop, ntohs, freeaddrinfo as libc_freeaddrinfo,
+    addrinfo, c_int, gai_strerror, ntohs, freeaddrinfo as libc_freeaddrinfo,
     getaddrinfo as libc_getaddrinfo, AF_INET, AF_INET6, sockaddr_in6, sockaddr_in,
 };
 use std::net::{Ipv4Addr, Ipv6Addr};
@@ -37,13 +37,13 @@ pub fn getaddrinfo(
     hints.ai_flags = flags as c_int;
 
     let mut res: *mut addrinfo = ptr::null_mut();
-    let ret = py.detach(|| unsafe {
+    let ret = unsafe {
         libc_getaddrinfo(
             c_node.as_ref().map_or(ptr::null(), |c| c.as_ptr()),
             c_service.as_ref().map_or(ptr::null(), |c| c.as_ptr()),
             &hints, &mut res,
         )
-    });
+    };
 
     if ret != 0 {
         let err_str = unsafe {
