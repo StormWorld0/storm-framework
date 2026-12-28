@@ -55,7 +55,6 @@ class Socket(rustnet.socket):
         return s
 
 
-
 def socket(family=None, type=None, proto=None, fileno=None) -> rustnet:
     sock = rustnet.socket(family, type, proto, fileno)
     return sock
