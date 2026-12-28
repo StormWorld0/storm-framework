@@ -1,6 +1,6 @@
 use pyo3::prelude::*;
 
-#[pyclass(module = "rustnet", name = "socket")]
+#[pyclass(subclass, module = "rustnet", name = "socket")]
 pub struct Socket {
     pub(crate) fd: libc::c_int,
 }
