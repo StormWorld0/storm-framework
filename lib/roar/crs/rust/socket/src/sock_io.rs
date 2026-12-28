@@ -15,7 +15,7 @@ impl Socket {
         }
 
         let fd = self.fd;
-        let len = data.len_bytes();
+        let len = data.len();
         let ptr = if len == 0 {
             SendPtr(NonNull::<u8>::dangling().as_ptr() as *const c_void)
         } else {
@@ -47,7 +47,7 @@ impl Socket {
         }
 
         let fd = self.fd;
-        let len = data.len_bytes();
+        let len = data.len();
         let ptr = if len == 0 {
             SendPtr(NonNull::<u8>::dangling().as_ptr() as *const c_void)
         } else {
