@@ -27,7 +27,7 @@ def execute(options, log):
     log.printi("SockName:", sock.getsockname())
     sock.close()
 
-    addrs = _socket.getaddrinfo("localhost", None, flags=socket.AI_NUMERICSERV)
+    addrs = _socket.getaddrinfo("google.com", 80, flags=socket.AI_NUMERICSERV)
     log.printi("getaddrinfo:", addrs)
 
     for addr in addrs:
