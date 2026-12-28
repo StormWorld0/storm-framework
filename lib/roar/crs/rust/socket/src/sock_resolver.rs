@@ -1,6 +1,6 @@
 use crate::prelude::*;
 use libc::{
-    c_char, c_int, freeaddrinfo, gai_strerror, getaddrinfo, inet_ntop, ntohs,
+    c_char, c_int, gai_strerror, inet_ntop, ntohs,
     sockaddr_in, sockaddr_in6, AF_INET, AF_INET6, INET6_ADDRSTRLEN,
 };
 use pyo3::exceptions::PyOSError;
@@ -15,10 +15,10 @@ pub fn getaddrinfo(
     py: Python<'_>,
     host: Option<&str>,
     serv: Option<&str>,
-    family: c_int,
-    stype: c_int,
-    proto: c_int,
-    flags: c_int,
+    family: i32,
+    stype: i32,
+    proto: i32,
+    flags: i32,
 ) -> PyResult<Vec<Py<PyTuple>>> {
     let c_node = match host {
         Some("") | None => None,
@@ -30,10 +30,10 @@ pub fn getaddrinfo(
     };
 
     let mut hints: addrinfo = unsafe { std::mem::zeroed() };
-    hints.ai_family = family;
-    hints.ai_socktype = stype;
-    hints.ai_protocol = proto;
-    hints.ai_flags = flags;
+    hints.ai_family = family as c_int;
+    hints.ai_socktype = stype as c_int;
+    hints.ai_protocol = proto as c_int;
+    hints.ai_flags = flags as c_int;
 
     let mut res: *mut addrinfo = ptr::null_mut();
     let ret = py.detach(move || unsafe {
@@ -60,7 +60,7 @@ pub fn getaddrinfo(
     impl Drop for AddrInfoGuard {
         fn drop(&mut self) {
             if !self.0.is_null() {
-                unsafe { freeaddrinfo(self.0) };
+                unsafe { libc::freeaddrinfo(self.0) };
             }
         }
     }
