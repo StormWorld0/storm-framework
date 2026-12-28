@@ -15,15 +15,15 @@ impl Socket {
         }
 
         let fd = self.fd;
-        let len = data.len();
-        let ptr = if len == 0 {
+        let len = data.len() as size_t;
+        let ptr = if data.is_empty() {
             SendPtr(NonNull::<u8>::dangling().as_ptr() as *const c_void)
         } else {
             SendPtr(data.as_ptr() as *const c_void)
         };
 
         let sent = _py.detach(move || unsafe {
-            libc::send(fd, ptr.0, len as size_t, flags as c_int)
+            libc::send(fd, ptr.0, len, flags as c_int)
         });
 
         if sent < 0 {
@@ -47,8 +47,8 @@ impl Socket {
         }
 
         let fd = self.fd;
-        let len = data.len();
-        let ptr = if len == 0 {
+        let len = data.len() as size_t;
+        let ptr = if data.is_empty() {
             SendPtr(NonNull::<u8>::dangling().as_ptr() as *const c_void)
         } else {
             SendPtr(data.as_ptr() as *const c_void)
@@ -61,7 +61,7 @@ impl Socket {
         let (addr_ptr, addr_len) = sa.as_ptr_len();
 
         let sent = _py.detach(move || unsafe {
-            libc::sendto(fd, ptr.0, len as size_t, flags as c_int, addr_ptr, addr_len)
+            libc::sendto(fd, ptr.0, len, flags as c_int, addr_ptr, addr_len)
         });
 
         if sent < 0 {
