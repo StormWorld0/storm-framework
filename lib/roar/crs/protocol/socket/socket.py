@@ -2,13 +2,13 @@
 # -- License SMF
 # -- Author zxelzy
 import os
-from lib import _rustnet
+from lib import rustnet
 
 from .helper._cmixin import *  # noqa
 from .validate import parse_hint, parse_addr
 
 
-class Socket(_rustnet.socket):
+class Socket(rustnet.socket):
     """
     Subclasses that inherit from the base class `_rustnet.socket`
     """
@@ -55,9 +55,10 @@ class Socket(_rustnet.socket):
         return s
 
 
-# alt class for calling socket.socket()
-class socket(Socket):
-    pass
+
+def socket(family=None, type=None, proto=None, fileno=None) -> rustnet:
+    sock = rustnet.socket(family, type, proto, fileno)
+    return sock
 
 
 _DEFAULT_TIMEOUT = object()
@@ -138,7 +139,7 @@ def getaddrinfo(
     if flags is not None:
         flags = parse_hint(flags)
 
-    return _rustnet.getaddrinfo(address, service, family, type, proto, flags)
+    return rustnet.getaddrinfo(address, service, family, type, proto, flags)
 
 
 def getnameinfo(
@@ -155,7 +156,7 @@ def getnameinfo(
     if flags is not None:
         flags = parse_hint(flags)
 
-    return _rustnet.getnameinfo(host, port, flow, scope, flags)
+    return rustnet.getnameinfo(host, port, flow, scope, flags)
 
 
 def gethostname() -> str | None:
