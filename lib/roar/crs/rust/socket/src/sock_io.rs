@@ -9,7 +9,7 @@ unsafe impl Send for SendPtr {}
 
 #[pymethods]
 impl Socket {
-    pub fn send(&self, _py: Python<'_>, data: &[u8], flags: i32) -> PyResult<isize> {
+    pub fn send(&self, data: &[u8], flags: i32) -> PyResult<isize> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func send"));
         }
@@ -22,9 +22,9 @@ impl Socket {
             SendPtr(data.as_ptr() as *const c_void)
         };
 
-        let sent = _py.detach(move || unsafe {
+        let sent = unsafe {
             libc::send(fd, ptr.0, len, flags as c_int)
-        });
+        };
 
         if sent < 0 {
             return Err(PyOSError::new_err((take_errno(), "send failed")));
@@ -34,7 +34,6 @@ impl Socket {
 
     pub fn sendto(
         &self,
-        _py: Python<'_>,
         data: &[u8],
         host: &str,
         port: u16,
@@ -60,9 +59,9 @@ impl Socket {
         };
         let (addr_ptr, addr_len) = sa.as_ptr_len();
 
-        let sent = _py.detach(move || unsafe {
+        let sent = unsafe {
             libc::sendto(fd, ptr.0, len, flags as c_int, addr_ptr, addr_len)
-        });
+        };
 
         if sent < 0 {
             return Err(PyOSError::new_err((take_errno(), "sendto failed")));
