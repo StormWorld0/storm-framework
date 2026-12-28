@@ -110,7 +110,7 @@ pub fn getaddrinfo(
                 } else {
                     let sin = unsafe { ptr::read_unaligned(info.ai_addr as *const sockaddr_in) };
                     let ip = Ipv4Addr::from(sin.sin_addr.s_addr.to_ne_bytes()).to_string();
-                    Some(SockAddrData::V4 {ip, port: unsafe { ntohs(sin.sin_port) }})
+                    Some(SockAddrData::V4 { ip, port: ntohs(sin.sin_port) })
                 }
             }
             AF_INET6 => {
