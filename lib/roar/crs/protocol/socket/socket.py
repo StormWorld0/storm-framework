@@ -7,54 +7,10 @@ from lib import rustnet
 from .helper._cmixin import *  # noqa
 from .validate import parse_hint, parse_addr
 
-
-class Socket(rustnet.socket):
-    """
-    Subclasses that inherit from the base class `_rustnet.socket`
-    """
-
-    def __init__(self, family=None, type=None, proto=None, fileno=None):
-        self.family = family
-        self.type = type
-        self.proto = proto
-        self.timeout = None
-        self._closed = False
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *args):
-        if not self._closed:
-            self.close()
-            self._closed = True
-
-    def __repr__(self):
-        s = "<%s.%s%s fd=%i, family=%s, type=%s, proto=%i" % (
-            self.__class__.__module__,
-            self.__class__.__qualname__,
-            " [closed]" if self._is_closed else "",
-            self.fileno(),
-            self.family,
-            self.type,
-            self.proto,
-        )
-        if not self._is_closed:
-            try:
-                saddr = self.getsockname()
-                if saddr:
-                    s += ", saddr=%s" % str(saddr)
-            except (OSError, AttributeError):
-                pass
-            try:
-                paddr = self.getpeername()
-                if paddr:
-                    s += ", paddr=%s" % str(paddr)
-            except (OSError, AttributeError):
-                pass
-        s += ">"
-        return s
-
-
+def Socket(family=None, type=None, proto=None, fileno=None) -> rustnet:
+    sock = rustnet.socket(family, type, proto, fileno)
+    return sock
+    
 def socket(family=None, type=None, proto=None, fileno=None) -> rustnet:
     sock = rustnet.socket(family, type, proto, fileno)
     return sock
