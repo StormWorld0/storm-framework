@@ -16,7 +16,7 @@ Testing Socket
 
 def execute(options, log):
     try:
-        sock = rustnet.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock = rustnet.socket(family=socket.AF_INET, type=socket.SOCK_STREAM)
         log.printi("Fileno:", sock.fileno())
         log.printi("Blocking:", sock.getblocking())
         log.printi("Type:", type(sock))
