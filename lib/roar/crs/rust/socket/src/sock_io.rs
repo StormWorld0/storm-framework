@@ -1,9 +1,9 @@
 use crate::prelude::*;
 use pyo3::prelude::*;
-use pyo3::types::{PyBytes, PyTuple};
+use pyo3::types::{PyBytes, PyTuple, PyString};
 use core::ptr::NonNull;
 use core::mem::{size_of, zeroed};
-use libc::{c_int, c_void, size_t, sockaddr_storage, socklen_t};
+use libc::{c_int, c_void, size_t, sockaddr_storage, socklen_t, sockaddr};
 
 
 struct SendPtr(*const c_void);
@@ -118,7 +118,16 @@ impl Socket {
         let payload = PyBytes::new(_py, &buf[..n]);
         let addr = parse_sockaddr(&storage, addrlen)?;
 
-        let tuple = PyTuple::new(_py, [payload.into_any(), addr])?;
+        // Conversion (String, u16) -> PyTuple -> Bound<'_, PyAny>
+        let addr_py = PyTuple::new(
+            py,
+            [
+                PyString::new(_py, &addr.0).into_any(),
+                addr.1.into_pyobject(_py)?.into_any(),
+            ],
+        )?;
+
+        let tuple = PyTuple::new(py, [payload.into_any(), addr_py.into_any()])?;
         Ok(tuple.into_any().unbind())
     }
 }
