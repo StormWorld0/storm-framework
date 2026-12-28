@@ -2,7 +2,7 @@ use crate::prelude::*;
 use pyo3::prelude::*;
 use std::mem::size_of;
 use std::net::{Ipv4Addr, Ipv6Addr};
-use libc::{sockaddr, socklen_t, sockaddr_storage, sockaddr_in6, sockaddr_in};
+use libc::{c_int, sockaddr, socklen_t, sockaddr_storage, sockaddr_in6, sockaddr_in};
 
 #[pymethods]
 impl Socket {
@@ -25,7 +25,7 @@ impl Socket {
         }
 
         unsafe {
-            match addr.ss_family as lib::c_int {
+            match addr.ss_family as c_int {
                 libc::AF_INET => {
                     let ipv4 = &*(&addr as *const _ as *const sockaddr_in);
                     let ip = Ipv4Addr::from(u32::from_be(ipv4.sin_addr.s_addr));
