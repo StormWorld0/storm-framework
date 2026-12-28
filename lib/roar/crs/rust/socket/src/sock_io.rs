@@ -73,6 +73,13 @@ impl Socket {
             return Err(PyOSError::new_err("FD socket is not available in func sendto"));
         }
 
+        let sa = match SockAddr::parse_v46(host, port, flowinfo, scope_id) {
+            Ok(v) => v,
+            Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed"))),
+        };
+        let (addr_ptr, addr_len) = sa.as_ptr_len();
+
+        let flags = flags.unwrap_or(0) as i32;
         let fd = self.fd;
         let len = data.len() as size_t;
         let ptr = if data.is_empty() {
@@ -80,15 +87,6 @@ impl Socket {
         } else {
             SendPtr(data.as_ptr() as *const c_void)
         };
-
-        let flags = flags.unwrap_or(0) as i32;
-        let flow = flowinfo.unwrap_or(0);
-        let scope = scope_id.unwrap_or(0);
-        let sa = match SockAddr::parse_v46(host, port, flow, scope) {
-            Ok(v) => v,
-            Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed"))),
-        };
-        let (addr_ptr, addr_len) = sa.as_ptr_len();
 
         let sent = unsafe {
             libc::sendto(fd, ptr.0, len, flags as c_int, addr_ptr, addr_len)
