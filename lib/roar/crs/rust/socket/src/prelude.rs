@@ -1,6 +1,6 @@
 // Commonly used imports
 pub use crate::r#struct::Socket;
-pub use crate::parse::SockAddr;
+pub use crate::parse::{SockAddr, parse_sockaddr};
 pub use crate::errors::take_errno;
 
 // Commonly used foreign imports
