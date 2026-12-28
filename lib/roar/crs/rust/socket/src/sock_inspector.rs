@@ -1,7 +1,6 @@
 use crate::prelude::*;
 use pyo3::prelude::*;
 use std::mem::size_of;
-use std::net::{Ipv4Addr, Ipv6Addr};
 use libc::{sockaddr, socklen_t, sockaddr_storage};
 
 #[pymethods]
