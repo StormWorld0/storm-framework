@@ -27,7 +27,7 @@ impl Socket {
         unsafe {
             match addr.ss_family as c_int {
                 libc::AF_INET => {
-                    let ipv4 = &*(&addr as *const sockaddr_in);
+                    let ipv4 = &*(&addr as *const _ as *const sockaddr_in);
                     let ip = Ipv4Addr::from(u32::from_be(ipv4.sin_addr.s_addr));
                     let port = u16::from_be(ipv4.sin_port);
                     Ok((ip.to_string(), port))
@@ -36,7 +36,7 @@ impl Socket {
                     let ipv6 = &*(&addr as *const _ as *const sockaddr_in6);
                     let ip = Ipv6Addr::from(ipv6.sin6_addr.s6_addr);
                     let port = u16::from_be(ipv6.sin6_port);
-                    Ok((ip.to_string, port))
+                    Ok((ip.to_string(), port))
                 }
                 _ => Err(PyOSError::new_err("Unsupported address family")),
             }
