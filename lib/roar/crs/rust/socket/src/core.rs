@@ -54,7 +54,7 @@ impl Socket {
         Ok(())
     }
 
-    pub fn accept(&self, _py: Python<'_>) -> PyResult<c_int> {
+    pub fn accept(&self) -> PyResult<c_int> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func accept"));
         }
