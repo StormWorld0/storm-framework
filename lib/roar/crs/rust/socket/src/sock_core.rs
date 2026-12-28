@@ -26,12 +26,13 @@ impl Socket {
         Ok(Self { fd })
     }
 
-    pub fn bind(&self, host: &str, port: u16) -> PyResult<()> {
+    #[pyo3(signature = (host, port, flowinfo=0, scope_id=0))]
+    pub fn bind(&self, host: &str, port: u16, flowinfo: u32, scope_id: u32) -> PyResult<()> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func bind"));
         }
         
-        let sa = match SockAddr::parse_v4(host, port) {
+        let sa = match SockAddr::parse_v46(host, port, flowinfo, scope_id) {
             Ok(v) => v,
             Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed"))),
         };
@@ -78,12 +79,13 @@ impl Socket {
         Ok(cfd)
     }
 
-    pub fn connect(&self, host: &str, port: u16) -> PyResult<()> {
+    #[pyo3(signature = (host, port, flowinfo=0, scope_id=0))]
+    pub fn connect(&self, host: &str, port: u16, flowinfo: u32, scope_id: u32) -> PyResult<()> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func connect"));
         }
 
-        let sa = match SockAddr::parse_v4(host, port) {
+        let sa = match SockAddr::parse_v46(host, port, flowinfo, scope_id) {
             Ok(v) => v,
             Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed"))),
         };
