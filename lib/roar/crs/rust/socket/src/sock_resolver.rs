@@ -208,7 +208,7 @@ unsafe impl<T> Sync for ConstPtr<T> {}
 #[pyfunction]
 #[pyo3(signature = (host, port, flowinfo=0, scope_id=0, flags=0))]
 pub fn getnameinfo(
-    py: Python<'_>,
+    _py: Python<'_>,
     host: &str,
     port: u16,
     flowinfo: u32,
