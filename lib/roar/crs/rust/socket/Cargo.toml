@@ -4,7 +4,7 @@ version = "1.0.0"
 edition = "2024"
 
 [lib]
-name = "rustnet"
+name = "_rustnet"
 crate-type = ["cdylib"]
 
 [dependencies]
