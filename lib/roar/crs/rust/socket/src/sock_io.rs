@@ -60,21 +60,20 @@ impl Socket {
         Ok(PyBytes::new(_py, &buf[..n]).unbind())
     }
 
-    #[pyo3(signature = (data, host, port, flowinfo=0, scope_id=0, flags=0))]
+    #[pyo3(signature = (data, address, flags=0))]
     pub fn sendto(
         &self,
         data: &[u8],
-        host: &str,
-        port: u16,
-        flowinfo: u32,
-        scope_id: u32,
+        address: &Bound<'_, PyTuple>,
         flags: u32,
     ) -> PyResult<isize> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func sendto"));
         }
 
-        let sa = match SockAddr::parse_v46(host, port, flowinfo, scope_id) {
+        let (host, port, flow, scope) = parse_args(address)?;
+
+        let sa = match SockAddr::parse_v46(host.as_str(), port, flow, scope) {
             Ok(v) => v,
             Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed"))),
         };
