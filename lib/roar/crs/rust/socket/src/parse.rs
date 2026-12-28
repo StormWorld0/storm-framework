@@ -1,4 +1,5 @@
-use libc::{sa_family_t, sockaddr, sockaddr_in, sockaddr_in6, socklen_t};
+use libc::*;
+use pyo3::prelude::*;
 use std::mem::{size_of, zeroed};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
@@ -44,6 +45,33 @@ impl SockAddr {
         match self {
             Self::V4(raw) => (raw as *const _ as *const sockaddr, size_of::<sockaddr_in>() as socklen_t),
             Self::V6(raw) => (raw as *const _ as *const sockaddr, size_of::<sockaddr_in6>() as socklen_t),
+        }
+    }
+}
+
+
+pub fn parse_sockaddr(addr: &sockaddr_storage, addr_len: socklen_t) -> PyResult<(String, u16)> {
+    unsafe {
+        match addr.ss_family as c_int {
+            libc::AF_INET => {
+                if (addr_len as usize) < size_of::<sockaddr_in>() {
+                    return Err(PyOSError::new_err("Invalid IPv4 sockaddr length"));
+                }
+                let ipv4 = &*(addr as *const _ as *const sockaddr_in);
+                let ip = Ipv4Addr::from(u32::from_be(ipv4.sin_addr.s_addr));
+                let port = u16::from_be(ipv4.sin_port);
+                Ok((ip.to_string(), port))
+            }
+            libc::AF_INET6 => {
+                if (addr_len as usize) < size_of::<sockaddr_in6>() {
+                    return Err(PyOSError::new_err("Invalid IPv6 sockaddr length"));
+                }
+                let ipv6 = &*(addr as *const _ as *const sockaddr_in6);
+                let ip = Ipv6Addr::from(ipv6.sin6_addr.s6_addr);
+                let port = u16::from_be(ipv6.sin6_port);
+                Ok((ip.to_string(), port))
+            }
+            _ => Err(PyOSError::new_err("Unsupported address family")),
         }
     }
 }
