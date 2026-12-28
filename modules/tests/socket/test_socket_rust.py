@@ -1,3 +1,4 @@
+from lib import rustnet
 from lib.proto import socket
 
 metadata = {
@@ -15,12 +16,15 @@ Testing Socket
 
 def execute(options, log):
     try:
-        sock = socket.socket(family=socket.AF_INET, type=socket.SOCK_STREAM)
+        sock = rustnet.socket(family=socket.AF_INET, type=socket.SOCK_STREAM)
         log.printi("Fileno:", sock.fileno())
         log.printi("Blocking:", sock.getblocking())
-        log.printi("Type:", type(sock))
+        log.printi("Type obj:", type(sock))
+        log.printi("Family:", sock.family)
+        log.printi("Type:", sock.type)
+        log.printi("Proto:", sock.proto))
 
-        addr = socket.getaddrinfo(
+        addr = rustnet.getaddrinfo(
             "google.com", "http", socket.AF_INET, socket.SOCK_STREAM
         )
         sa = addr[0][4]
