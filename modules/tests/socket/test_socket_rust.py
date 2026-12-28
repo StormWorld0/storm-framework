@@ -28,16 +28,16 @@ def execute(options, log):
     log.printi("SockName:", sock.getsockname())
     sock.close()
 
-    addrs = _socket.getaddrinfo("google.com", None, flags=socket.AI_NUMERICSERV)
+    addrs = _socket.getaddrinfo("localhost", None, flags=socket.AI_CANONNAME)
     log.printi("getaddrinfo:", addrs)
 
     for addr in addrs:
         _, _, _, _, sa = addr
         if len(sa) == 4:
             ip, port, flow, scope = sa
-            resp = _socket.getnameinfo(ip, port, flow, scope, socket.NI_NAMEREQD)
+            resp = _socket.getnameinfo(ip, port, flow, scope)
             log.printi("getnameinfo:", resp)
         else:
             ip, port = sa
-            resp = _socket.getnameinfo(ip, port, flags=socket.NI_NUMERICHOST)
+            resp = _socket.getnameinfo(ip, port)
             log.printi("getnameinfo:", resp)
