@@ -37,7 +37,7 @@ pub fn getaddrinfo(
     hints.ai_flags = flags as c_int;
 
     let mut res: *mut addrinfo = ptr::null_mut();
-    let ret = py.detach(move || unsafe {
+    let ret = py.detach(|| unsafe {
         libc_getaddrinfo(
             c_node.as_ref().map_or(ptr::null(), |c| c.as_ptr()),
             c_service.as_ref().map_or(ptr::null(), |c| c.as_ptr()),
