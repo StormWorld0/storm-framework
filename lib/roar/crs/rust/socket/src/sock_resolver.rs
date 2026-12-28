@@ -1,7 +1,7 @@
 use crate::prelude::*;
 use libc::{
     c_char, c_int, gai_strerror, inet_ntop, ntohs,
-    sockaddr_in, sockaddr_in6, AF_INET, AF_INET6, INET6_ADDRSTRLEN,
+    sockaddr_in, sockaddr_in6, AF_INET, AF_INET6,
 };
 use pyo3::exceptions::PyOSError;
 use pyo3::prelude::*;
@@ -100,50 +100,31 @@ pub fn getaddrinfo(
             continue;
         }
 
-        let mut ip_buf = [0 as c_char; INET6_ADDRSTRLEN as usize];
         let sockaddr_data = match info.ai_family {
             AF_INET => {
-                let sin = unsafe { ptr::read_unaligned(info.ai_addr as *const sockaddr_in) };
-                let ok = unsafe {
-                    inet_ntop(
-                        AF_INET, &sin.sin_addr as *const _ as *const _,
-                        ip_buf.as_mut_ptr(), ip_buf.len() as _,
-                    )
-                };
-                if ok.is_null() {
+                if (info.ai_addrlen as usize) < std::mem::size_of::<sockaddr_in>() {
                     None
                 } else {
-                    let ip = unsafe { CStr::from_ptr(ip_buf.as_ptr()) }
-                        .to_string_lossy()
-                        .into_owned();
-                    Some(SockAddrData::V4 {
-                        ip, port: unsafe { ntohs(sin.sin_port) },
-                    })
+                    let sin = unsafe { ptr::read_unaligned(info.ai_addr as *const sockaddr_in) };
+                    let ip = Ipv4Addr::from(sin.sin_addr.s_addr.to_ne_bytes()).to_string();
+                    Some(SockAddrData::V4 {ip, port: unsafe { ntohs(sin.sin_port) }})
                 }
             }
             AF_INET6 => {
-                let sin6 = unsafe { ptr::read_unaligned(info.ai_addr as *const sockaddr_in6) };
-                let ok = unsafe {
-                    inet_ntop(
-                        AF_INET6, &sin6.sin6_addr as *const _ as *const _,
-                        ip_buf.as_mut_ptr(), ip_buf.len() as _,
-                    )
-                };
-                if ok.is_null() {
+                if (info.ai_addrlen as usize) < std::mem::size_of::<sockaddr_in6>() {
                     None
                 } else {
-                    let ip = unsafe { CStr::from_ptr(ip_buf.as_ptr()) }
-                        .to_string_lossy()
-                        .into_owned();
+                    let sin6 = unsafe { ptr::read_unaligned(info.ai_addr as *const sockaddr_in6) };
+                    let ip = Ipv6Addr::from(sin6.sin6_addr.s6_addr).to_string();
                     Some(SockAddrData::V6 {
-                        ip, port: unsafe { ntohs(sin6.sin6_port) },
+                        ip, port: unsafe { ntohs(sin6.sin_port) },
                         flowinfo: sin6.sin6_flowinfo, scope_id: sin6.sin6_scope_id,
                     })
                 }
             }
             _ => None,
         };
-
+        
         if let Some(sa) = sockaddr_data {
             entries.push(Entry {
                 family: info.ai_family,
@@ -186,10 +167,7 @@ pub fn getaddrinfo(
                 ],
             )?,
             SockAddrData::V6 {
-                ip,
-                port,
-                flowinfo,
-                scope_id,
+                ip, port, flowinfo, scope_id,
             } => PyTuple::new(
                 py,
                 &[
