@@ -22,7 +22,7 @@ def execute(options, log):
         log.printi("Type obj:", type(sock))
         log.printi("Family:", sock.family)
         log.printi("Type:", sock.type)
-        log.printi("Proto:", sock.proto))
+        log.printi("Proto:", sock.proto)
 
         addr = rustnet.getaddrinfo(
             "google.com", "http", socket.AF_INET, socket.SOCK_STREAM
