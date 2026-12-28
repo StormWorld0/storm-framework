@@ -16,7 +16,7 @@ Testing Socket
 
 def execute(options, log):
     try:
-        sock = _socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
+        sock = _socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         log.printi("Fileno:", sock.fileno())
         log.printi("Blocking:", sock.getblocking())
         log.printi("Type:", type(sock))
