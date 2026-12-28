@@ -1,7 +1,7 @@
 use crate::prelude::*;
 use libc::{
-    addrinfo, gai_strerror, inet_ntop, ntohs, freeaddrinfo as libc_freeaddrinfo,
-    getaddrinfo as libc_getaddrinfo, AF_INET, AF_INET6,
+    addrinfo, c_int, gai_strerror, inet_ntop, ntohs, freeaddrinfo as libc_freeaddrinfo,
+    getaddrinfo as libc_getaddrinfo, AF_INET, AF_INET6, sockaddr_in6, sockaddr_in,
 };
 use std::net::{Ipv4Addr, Ipv6Addr};
 use pyo3::exceptions::PyOSError;
