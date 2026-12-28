@@ -76,3 +76,14 @@ pub fn parse_sockaddr(addr: &sockaddr_storage, addr_len: socklen_t) -> PyResult<
         }
     }
 }
+
+
+pub fn parse_ip_and_zone(ip_str: &str) -> (&str, Option<u32>) {
+    match ip_str.split_once('%') {
+        Some((ip, zone)) => {
+            let parsed_zone = zone.parse::<u32>().ok();
+            (ip, parsed_zone)
+        }
+        None => (ip_str, None),
+    }
+}
