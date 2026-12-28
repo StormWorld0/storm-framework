@@ -11,11 +11,12 @@ unsafe impl Send for SendPtr {}
 
 #[pymethods]
 impl Socket {
-    pub fn send(&self, data: &[u8], flags: i32) -> PyResult<isize> {
+    pub fn send(&self, data: &[u8], flags: Option<u32>) -> PyResult<isize> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func send"));
         }
 
+        let flags = flags.unwrap_or(0) as i32;
         let fd = self.fd;
         let len = data.len() as size_t;
         let ptr = if data.is_empty() {
@@ -34,7 +35,7 @@ impl Socket {
         Ok(sent)
     }
 
-    pub fn recv(&self, _py: Python<'_>, bufsize: usize, flags: i32) -> PyResult<Py<PyBytes>> {
+    pub fn recv(&self, _py: Python<'_>, bufsize: usize, flags: Option<u32>) -> PyResult<Py<PyBytes>> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func recv"));
         }
@@ -43,6 +44,7 @@ impl Socket {
             return Ok(PyBytes::new(_py, &[]).unbind());
         }
 
+        let flags = flags.unwrap_or(0) as i32;
         let len = bufsize;
         let mut buf = vec![0u8; len];
         
@@ -63,9 +65,9 @@ impl Socket {
         data: &[u8],
         host: &str,
         port: u16,
-        flowinfo: u32,
-        scope_id: u32,
-        flags: i32,
+        flowinfo: Option<u32>,
+        scope_id: Option<u32>,
+        flags: Option<u32>,
     ) -> PyResult<isize> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func sendto"));
@@ -79,7 +81,10 @@ impl Socket {
             SendPtr(data.as_ptr() as *const c_void)
         };
 
-        let sa = match SockAddr::parse_v46(host, port, flowinfo, scope_id) {
+        let flags = flags.unwrap_or(0) as i32;
+        let flow = flowinfo.unwrap_or(0);
+        let scope = scope_id.unwrap_or(0);
+        let sa = match SockAddr::parse_v46(host, port, flow, scope) {
             Ok(v) => v,
             Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed"))),
         };
@@ -95,11 +100,12 @@ impl Socket {
         Ok(sent)
     }
 
-    pub fn recvfrom(&self, _py: Python<'_>, bufsize: usize, flags: i32) -> PyResult<Py<PyAny>> {
+    pub fn recvfrom(&self, _py: Python<'_>, bufsize: usize, flags: Option<u32>) -> PyResult<Py<PyAny>> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func recvfrom"));
         }
 
+        let flags = flags.unwrap_or(0) as i32;
         let len = bufsize;
         let mut buf = vec![0u8; len];
         let mut storage: sockaddr_storage = unsafe { zeroed() };
