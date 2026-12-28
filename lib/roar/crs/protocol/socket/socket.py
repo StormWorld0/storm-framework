@@ -2,37 +2,27 @@
 # -- License SMF
 # -- Author zxelzy
 import os
-from ...endpoint import CRS
+from lib import _rustnet
 
 from .helper._cmixin import *  # noqa
 from .validate import parse_hint, parse_addr
-from .response import PrivateResponse
-from .state_build import SocketState, IPCPayloadBuilder
 from .constants import ConstantsMix
 
-from .socket_core import SocketCore
-from .socket_fd import SocketFD
-from .socket_io import SocketIO
-from .socket_options import SocketOptions
-from .socket_tls import SocketTLS
-from .socket_resolver import SocketResolver
 
-
-class Socket(
-    SocketState,
-    SocketCore,
-    SocketFD,
-    SocketIO,
-    SocketOptions,
-    SocketTLS,
-    SocketResolver,
-    ConstantsMix,
-):
+class Socket(_rustnet.socket):
     """
     Socket Interface Facade.
     Inherit SocketState to maintain attribute compatibility (Backward Compatibility).
     Only focused as Domain Socket Register.
     """
+
+    def __init__(self, family=None, type=None, proto=None, fileno=None):
+        self.family = family
+        self.type = type
+        self.proto = proto
+        self.timeout = None
+        self._closed = False
+            
 
     def __enter__(self):
         return self
