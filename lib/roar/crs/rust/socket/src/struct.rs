@@ -8,6 +8,7 @@ pub struct Socket {
     #[pyo3(get)]
     pub(crate) family: c_int,
     pub(crate) stype: c_int,
+    #[pyo3(get)]
     pub(crate) proto: c_int,
 }
 
