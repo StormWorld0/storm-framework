@@ -5,6 +5,7 @@ mod fd;
 mod core;
 mod errors;
 mod options;
+mod inspector;
 
 use pyo3::prelude::*;
 
