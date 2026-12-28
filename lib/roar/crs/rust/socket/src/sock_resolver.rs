@@ -120,7 +120,7 @@ pub fn getaddrinfo(
                     let sin6 = unsafe { ptr::read_unaligned(info.ai_addr as *const sockaddr_in6) };
                     let ip = Ipv6Addr::from(sin6.sin6_addr.s6_addr).to_string();
                     Some(SockAddrData::V6 {
-                        ip, port: unsafe { ntohs(sin6.sin6_port) },
+                        ip, port: ntohs(sin6.sin6_port),
                         flowinfo: sin6.sin6_flowinfo,
                         scope_id: sin6.sin6_scope_id,
                     })
