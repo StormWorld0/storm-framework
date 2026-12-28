@@ -1,7 +1,7 @@
 .SILENT:
 
-RAW_NAME := _socket
-NAME     := _socket.$(EXT)
+RAW_NAME := rustnet
+NAME     := rustnet.$(EXT)
 OUT_DIR  ?= build
 OUT      := $(OUT_ROOT)/lib
 TARGET   := $(OUT)/$(NAME)
