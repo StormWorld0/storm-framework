@@ -6,7 +6,7 @@ use libc::{sockaddr, socklen_t, sockaddr_storage, sockaddr_in6, sockaddr_in};
 
 #[pymethods]
 impl Socket {
-    pub fn getpeername(&self) -> PyResult<> {
+    pub fn getpeername(&self) -> PyResult<(String, u16)> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func getpeername"));
         }
@@ -36,7 +36,7 @@ impl Socket {
                     let ipv6 = &*(&addr as *const _ as *const sockaddr_in6);
                     let ip = Ipv6Addr::from(ipv6.sin6_addr.s6_addr);
                     let port = u16::from_be(ipv6.sin6_port);
-                    Ok((ip.to_string))
+                    Ok((ip.to_string), port)
                 }
                 _ => Err(PyOSError::new_err("Unsupported address family")),
             }
