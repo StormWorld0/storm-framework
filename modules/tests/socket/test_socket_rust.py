@@ -21,7 +21,9 @@ def execute(options, log):
         log.printi("Blocking:", sock.getblocking())
         log.printi("Type:", type(sock))
 
-        addr = socket.getaddrinfo("google.com", "http", socket.AF_INET, socket.SOCK_STREAM)
+        addr = socket.getaddrinfo(
+            "google.com", "http", socket.AF_INET, socket.SOCK_STREAM
+        )
         sa = addr[0][4]
         ip, port = sa
         sock.connect(ip, port)
