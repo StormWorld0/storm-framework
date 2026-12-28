@@ -4,7 +4,6 @@ use libc::c_int;
 #[pyclass(subclass, module = "rustnet", name = "socket")]
 pub struct Socket {
     pub(crate) fd: c_int,
-    
     #[pyo3(get)]
     pub(crate) family: c_int,
     pub(crate) stype: c_int,
