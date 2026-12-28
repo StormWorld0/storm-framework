@@ -17,6 +17,7 @@ Testing Socket
 def execute(options, log):
     sock = _socket.socket(socket.AF_INET, socket.SOCK_STREAM, 0)
     log.printi("Fileno:", sock.fileno())
+    log.printi("Blocking:", sock.getblocking())
     log.printi("Type:", type(sock))
 
     addr = socket.getaddrinfo("google.com", "http", socket.AF_INET, socket.SOCK_STREAM)
