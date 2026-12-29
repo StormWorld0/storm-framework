@@ -1,5 +1,4 @@
 from lib import rustnet
-from lib.proto import socket
 
 metadata = {
     "Name": "Testing TCP Socket",
