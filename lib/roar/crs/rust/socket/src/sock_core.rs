@@ -7,14 +7,14 @@ impl Socket {
     #[new]
     #[pyo3(signature = (family=None, r#type=None, proto=None, fileno=None))]
     pub fn new(family: Option<u32>, r#type: Option<u32>, proto: Option<u32>, fileno: Option<u32>) -> PyResult<Self> {
-        let family = family.unwrap_or(0);
-        let stype = r#type.unwrap_or(0);
-        let proto = proto.unwrap_or(0);
+        let family = family.unwrap_or(0) as c_int;
+        let stype = r#type.unwrap_or(0) as c_int;
+        let proto = proto.unwrap_or(0) as c_int;
         
         let fd = match fileno {
             Some(fd) => fd as c_int,
             None => unsafe {
-                libc::socket(family as c_int, stype as c_int, proto as c_int)
+                libc::socket(family, stype, proto)
             },
         };
         
@@ -26,9 +26,9 @@ impl Socket {
         setcloexec(fd)?;
         Ok(Self { 
             fd: fd,
-            family: family as c_int,
-            stype: stype as c_int,
-            proto: proto as c_int,
+            family: family,
+            stype: stype,
+            proto: proto,
             timeout: None,
         })
     }
