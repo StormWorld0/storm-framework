@@ -36,7 +36,7 @@ def execute(options, log):
         sock.settimeout(2)
         sock.connect((host, port))
         n = sock.sendall(data)
-        log.print("Data sent =>", n)
+        log.prints("Data sent =>", n)
 
         resp = sock.recv(4096)
         if resp:
