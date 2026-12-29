@@ -107,14 +107,9 @@ impl Socket {
                 return Err(e);
             }
         };
-        let client_sock = match Py::new(_py, _client) {
-            Ok(obj) => obj,
-            Err(e) => {
-                unsafe { libc::close(cfd); }
-                return Err(e);
-            }
-        };
+        let client_sock = Py::new(_py, _client)?;
         let peer_tuple = parse_sockaddr(&storage, addr_len)?;
+        
         setcloexec(cfd)?;
         Ok((client_sock, peer_tuple))
     }
