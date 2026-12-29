@@ -15,21 +15,11 @@ Testing Socket
 
 def execute(options, log):
     try:
-        sock = rustnet.socket(family=rustnet.AF_INET, type=rustnet.SOCK_STREAM)
-        log.printi("Fileno:", sock.fileno())
-        log.printi("Blocking:", sock.getblocking())
-        log.printi("Type obj:", type(sock))
-        log.printi("Family:", sock.family)
-        log.printi("Type:", sock.type)
-        log.printi("Proto:", sock.proto)
-
-        addr = rustnet.getaddrinfo(
-            "google.com", "http", rustnet.AF_INET, rustnet.SOCK_STREAM
-        )
-        sa = addr[0][4]
-        sock.settimeout(1)
-        sock.connect(sa)
-        log.printi("PeerName:", sock.getpeername())
-        log.printi("SockName:", sock.getsockname())
+        sock = rustnet.socket(rustnet.AF_INET, rustnet.SOCK_STREAM)
+        sock.bind(("127.0.0.0", 0))
+        log.printi("Bind:", sock.getsockname())
+        sock.listen(1)
+        conn, addr = sock.accept()
+        log.prints("Accept", f"{conn} | {addr}")
     finally:
         sock.close()
