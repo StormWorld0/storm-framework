@@ -132,13 +132,14 @@ impl Socket {
             Err(errno) => return Err(PyOSError::new_err((errno, "SockAddr parse failed"))),
         };
         let (ptr, len) = sa.as_ptr_len();
+        let addr_bits = ptr as usize;
         let fd = self.fd;
 
         if self.timeout.is_some() {
             self.setlimit_timeout(libc::SO_SNDTIMEO)?;
         }
         let rc = _py.detach(move || unsafe {
-            libc::connect(fd, ptr, len)
+            libc::connect(fd, addr_bits as *const sockaddr, len)
         });
         if self.timeout.is_some() {
             self.defer_timeout(libc::SO_SNDTIMEO)?;
