@@ -1,4 +1,5 @@
 import time
+import smf
 import threading
 from lib import rustnet
 
@@ -51,7 +52,7 @@ def _accept_concurrent(sock, count=2, timeout=PING_PONG_TIMEOUT):
         t.join(timeout=timeout)
 
     accepted = []
-    log.printf("Debug:", results)
+    smf.printf("Debug:", results)
     for idx, item in enumerate(results):
         if item is None:
             return None, f"Accept worker ({idx + 1}) timed out"
