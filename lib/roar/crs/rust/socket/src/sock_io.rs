@@ -21,12 +21,13 @@ impl Socket {
         } else {
             SendPtr(data.as_ptr() as *const c_void)
         };
+        let data_ptr = ptr.0 as usize;
 
         if self.timeout.is_some() {
             self.setlimit_timeout(libc::SO_SNDTIMEO)?;
         }
         let sent = _py.detach(move || unsafe {
-            libc::send(fd, ptr.0, len, flags as c_int)
+            libc::send(fd, data_ptr as *const c_void, len, flags as c_int)
         });
         if self.timeout.is_some() {
             self.defer_timeout(libc::SO_SNDTIMEO)?;
@@ -104,12 +105,14 @@ impl Socket {
             SendPtr(data.as_ptr() as *const c_void)
         };
         let addr_bits = addr_ptr as usize;
+        let data_ptr = ptr.0 as usize;
 
         if self.timeout.is_some() {
             self.setlimit_timeout(libc::SO_SNDTIMEO)?;
         }
         let sent = _py.detach(move || unsafe {
-            libc::sendto(fd, ptr.0, len, flags as c_int, addr_bits as *const sockaddr, addr_len)
+            libc::sendto(fd, data_ptr as *const c_void, len, flags as c_int, 
+                         addr_bits as *const sockaddr, addr_len)
         });
         if self.timeout.is_some() {
             self.defer_timeout(libc::SO_SNDTIMEO)?;
