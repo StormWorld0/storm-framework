@@ -137,7 +137,7 @@ impl Socket {
         
         if rc < 0 {
             let errno = take_errno();
-            return Err(PyOSError::new_err((errno, format_errno(errno, "connect failed"))));
+            return Err(PyOSError::new_err((errno, format_errno(errno, "connect failed".to_string()))));
         }
         Ok(())
     }
