@@ -1,7 +1,7 @@
 use crate::prelude::*;
 
 
-pub fn setcloexec(fd: c_int) PyResult<()> {
+pub fn setcloexec(fd: c_int) -> PyResult<()> {
     let fl = unsafe { libc::fcntl(fd, F_GETFL, 0) };
     if fl < 0 {
         let errno = take_errno();
