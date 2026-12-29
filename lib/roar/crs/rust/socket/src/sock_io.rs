@@ -29,7 +29,7 @@ impl Socket {
         }
 
         let mut offset: isize = 0;
-        while offset < len {
+        while offset < len as isize {
             let sent = _py.detach(move || unsafe {
                 libc::send(fd, data_ptr as *const c_void, len, flags as c_int)
             });
