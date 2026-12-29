@@ -103,12 +103,13 @@ impl Socket {
         } else {
             SendPtr(data.as_ptr() as *const c_void)
         };
+        let addr_bits = addr_ptr as usize;
 
         if self.timeout.is_some() {
             self.setlimit_timeout(libc::SO_SNDTIMEO)?;
         }
         let sent = _py.detach(move || unsafe {
-            libc::sendto(fd, ptr.0, len, flags as c_int, addr_ptr, addr_len)
+            libc::sendto(fd, ptr.0, len, flags as c_int, addr_bits as *const sockaddr, addr_len)
         });
         if self.timeout.is_some() {
             self.defer_timeout(libc::SO_SNDTIMEO)?;
