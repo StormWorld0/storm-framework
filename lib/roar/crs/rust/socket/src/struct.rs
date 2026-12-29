@@ -37,6 +37,7 @@ impl Socket {
 
 impl Socket {
     fn nsec_to_timeval(&self, nsec: Option<f64>) -> timeval {
+        let nsec = nsec.map(|s| s * 1_000_000_000.0);
         let vsec: i64 = match nsec {
             Some(v) if v.is_finite() => {
                 let clamped = v.clamp(i64::MIN as f64, i64::MAX as f64);
