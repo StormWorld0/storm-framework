@@ -8,6 +8,57 @@ unsafe impl Send for SendPtr {}
 
 #[pymethods]
 impl Socket {
+
+    #[pyo3(signature = (data, flags=0))]
+    pub fn sendall(&self, _py: Python<'_>, data: &[u8], flags: u32) -> PyResult<isize> {
+        if self.fd < 0 {
+            return Err(PyOSError::new_err("FD socket is not available in func sendall"));
+        }
+
+        let fd = self.fd;
+        let len = data.len() as size_t;
+        let ptr = if data.is_empty() {
+            SendPtr(NonNull::<u8>::dangling().as_ptr() as *const c_void)
+        } else {
+            SendPtr(data.as_ptr() as *const c_void)
+        };
+        let data_ptr = ptr.0 as usize;
+
+        if self.timeout.is_some() {
+            self.setlimit_timeout(libc::SO_SNDTIMEO)?;
+        }
+
+        let mut offset: isize = 0;
+        while offset < len {
+            let sent = _py.detach(move || unsafe {
+                libc::send(fd, data_ptr as *const c_void, len, flags as c_int)
+            });
+            if sent > 0 {
+                offset += sent as isize;
+                continue;
+            }
+            if sent < 0 {
+                offset += sent as isize;
+                break;
+            }
+            let errno = take_errno();
+            if errno == EINTR {
+                continue;
+            }
+        }
+        
+        if self.timeout.is_some() {
+            self.defer_timeout(libc::SO_SNDTIMEO)?;
+        }
+
+        if offset < 0 {
+            let errno = take_errno();
+            let msg = format_errno(errno, "sendall".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
+        }
+        Ok(offset)
+    }
+    
     #[pyo3(signature = (data, flags=0))]
     pub fn send(&self, _py: Python<'_>, data: &[u8], flags: u32) -> PyResult<isize> {
         if self.fd < 0 {
