@@ -1,9 +1,5 @@
 use crate::prelude::*;
 use std::mem::size_of;
-use libc::{
-    c_int, c_void, socklen_t, SOL_SOCKET,
-    timeval, suseconds_t, time_t,
-};
 
 #[pyclass(subclass, module = "rustnet", name = "socket")]
 pub struct Socket {
