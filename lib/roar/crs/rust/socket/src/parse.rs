@@ -1,3 +1,4 @@
+use crate::sock_resolver as sock;
 use libc::*;
 use pyo3::prelude::*;
 use pyo3::types::PyTuple;
@@ -98,8 +99,17 @@ pub fn parse_ip_and_zone(ip_str: &str) -> (&str, Option<u32>) {
 }
 
 
-pub fn parse_args(addr: &Bound<'_, PyTuple>) -> PyResult<(String, u16, u32, u32)> {
+pub fn parse_args(
+    _py: Python<'_>,
+    addr: &Bound<'_, PyTuple>, 
+    family: Option<c_int>,
+    stype: Option<c_int>,
+    proto: Option<c_int>,
+) -> PyResult<(String, u16, u32, u32)> {
     let len = addr.len();
+    let family = family.unwrap_or(0);
+    let stype = stype.unwrap_or(0);
+    let proto = proto.unwrap_or(0);
 
     if len < 2 || len > 4 {
         return Err(PyTypeError::new_err("address only supports 2 or 4 elements"));
@@ -107,6 +117,11 @@ pub fn parse_args(addr: &Bound<'_, PyTuple>) -> PyResult<(String, u16, u32, u32)
 
     let host: String = addr.get_item(0)?.extract()?;
     let port: u16 = addr.get_item(1)?.extract()?;
+    
+    let result = sock::getaddrinfo(_py, host, port, family, stype, proto)?;
+    let sockaddr = result[0].bind(_py).get_item(4)?;
+    let fhost: String = sockaddr.get_item(0)?.extract()?;
+    let fport: u16 = sockaddr.get_item(1)?.extract()?;
     
     let flow: u32 = if len >= 3 {
         addr.get_item(2)?.extract()?
@@ -120,5 +135,5 @@ pub fn parse_args(addr: &Bound<'_, PyTuple>) -> PyResult<(String, u16, u32, u32)
         0
     };
 
-    Ok((host, port, flow, scope))
+    Ok((fhost, fport, flow, scope))
 }
