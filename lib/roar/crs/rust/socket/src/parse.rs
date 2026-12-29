@@ -102,9 +102,10 @@ pub fn parse_args(
     cls: &Socket,
 ) -> PyResult<(String, u16, u32, u32)> {
     let len = addr.len();
-    let family = cls.family as u32;
-    let stype = cls.stype as u32;
-    let proto = cls.proto as u32;
+    let family: u32 = cls.family as u32;
+    let stype: u32 = cls.stype as u32;
+    let proto: u32 = cls.proto as u32;
+    let flags: u32 = 0;
 
     if len < 2 || len > 4 {
         return Err(PyTypeError::new_err("address only supports 2 or 4 elements"));
@@ -113,7 +114,7 @@ pub fn parse_args(
     let host: String = addr.get_item(0)?.extract()?;
     let port: u16 = addr.get_item(1)?.extract()?;
     
-    let result = sock::getaddrinfo(_py, Some(host.as_str()), Some(port.as_str()), family, stype, proto)?;
+    let result = sock::getaddrinfo(_py, Some(host.as_str()), Some(port.as_str()), family, stype, proto, flags)?;
     let first = result.first().ok_or_else(|| {
         PyValueError::new_err("getaddrinfo returned no results")
     })?;
