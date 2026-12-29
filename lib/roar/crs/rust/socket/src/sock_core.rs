@@ -84,7 +84,7 @@ impl Socket {
         let fd = self.fd;
         
         let (cfd, addr, addr_len) = _py.detach(move || unsafe {
-            let mut addr: sockaddr_storage = unsafe { zeroed() };
+            let mut addr: sockaddr_storage = zeroed();
             let mut addr_len = size_of::<sockaddr_storage>() as socklen_t;
             let rc = libc::accept(
                 fd, 
