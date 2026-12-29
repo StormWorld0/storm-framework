@@ -16,7 +16,7 @@ Testing Socket
 def execute(options, log):
     try:
         sock = rustnet.socket(rustnet.AF_INET, rustnet.SOCK_STREAM)
-        sock.bind(("127.0.0.0", 0))
+        sock.bind(("127.0.0.1", 0))
         log.printi("Bind:", sock.getsockname())
         sock.listen(1)
         conn, addr = sock.accept()
