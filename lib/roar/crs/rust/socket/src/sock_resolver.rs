@@ -15,10 +15,10 @@ pub fn getaddrinfo(
     py: Python<'_>,
     host: Option<&str>,
     serv: Option<&str>,
-    family: i32,
-    stype: i32,
-    proto: i32,
-    flags: i32,
+    family: u32,
+    stype: u32,
+    proto: u32,
+    flags: u32,
 ) -> PyResult<Vec<Py<PyTuple>>> {
     let c_node = match host {
         Some("") | None => None,
