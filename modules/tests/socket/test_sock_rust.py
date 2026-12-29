@@ -25,7 +25,7 @@ def execute(options, log):
         log.printi("Proto:", sock.proto)
 
         addr = rustnet.getaddrinfo(
-            "google.com", "http", socket.AF_INET, socket.SOCK_STREAM
+            "google.com", "http", rustnet.AF_INET, rustnet.SOCK_STREAM
         )
         sa = addr[0][4]
         sock.settimeout(1)
