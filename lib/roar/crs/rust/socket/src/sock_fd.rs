@@ -18,7 +18,9 @@ impl Socket {
 
         let fl = unsafe { libc::fcntl(self.fd, F_GETFL, 0) };
         if fl < 0 {
-            return Err(PyOSError::new_err((take_errno(), "fcntl(F_GETFL) failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "fcntl(F_GETFL) setblocking".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
 
         let new_flags = if flag {
@@ -33,7 +35,9 @@ impl Socket {
             0
         };
         if rc < 0 {
-            return Err(PyOSError::new_err((take_errno(), "setblocking failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "fcntl(F_SETFL) setblocking".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         Ok(())
     }
@@ -45,7 +49,9 @@ impl Socket {
 
         let fl = unsafe { libc::fcntl(self.fd, F_GETFL, 0) };
         if fl < 0 {
-            return Err(PyOSError::new_err((take_errno(), "fcntl(F_GETFL) failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "fcntl(F_GETFL) getblocking".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         Ok((fl & O_NONBLOCK) == 0)
     }
