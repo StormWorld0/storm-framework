@@ -1,8 +1,5 @@
-use crate::sock_resolver as sock;
-use libc::*;
-use pyo3::prelude::*;
-use pyo3::types::PyTuple;
-use pyo3::exceptions::{PyOSError, PyTypeError};
+use crate::sock_resolver as sockt;
+use crate::prelude::*;
 use std::mem::{size_of, zeroed};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
@@ -102,14 +99,12 @@ pub fn parse_ip_and_zone(ip_str: &str) -> (&str, Option<u32>) {
 pub fn parse_args(
     _py: Python<'_>,
     addr: &Bound<'_, PyTuple>, 
-    family: Option<c_int>,
-    stype: Option<c_int>,
-    proto: Option<c_int>,
+    sock: &Socket,
 ) -> PyResult<(String, u16, u32, u32)> {
     let len = addr.len();
-    let family = family.unwrap_or(0) as u32;
-    let stype = stype.unwrap_or(0) as u32;
-    let proto = proto.unwrap_or(0) as u32;
+    let family = sock.family as u32;
+    let stype = sock.r#type as u32;
+    let proto = sock.proto as u32;
 
     if len < 2 || len > 4 {
         return Err(PyTypeError::new_err("address only supports 2 or 4 elements"));
@@ -118,7 +113,7 @@ pub fn parse_args(
     let host: String = addr.get_item(0)?.extract()?;
     let port: u16 = addr.get_item(1)?.extract()?;
     
-    let result = sock::getaddrinfo(_py, host, port, family, stype, proto)?;
+    let result = sockt::getaddrinfo(_py, host, port, family, stype, proto)?;
     let first = result.first().ok_or_else(|| {
         PyValueError::new_err("getaddrinfo returned no results")
     })?;
