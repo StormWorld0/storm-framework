@@ -9,7 +9,7 @@ unsafe impl Send for SendPtr {}
 #[pymethods]
 impl Socket {
     #[pyo3(signature = (data, flags=0))]
-    pub fn send(&self, data: &[u8], flags: u32) -> PyResult<isize> {
+    pub fn send(&self, _py: Python<'_>, data: &[u8], flags: u32) -> PyResult<isize> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func send"));
         }
@@ -25,9 +25,9 @@ impl Socket {
         if self.timeout.is_some() {
             self.setlimit_timeout(libc::SO_SNDTIMEO)?;
         }
-        let sent = unsafe {
+        let sent = _py.detach(move || unsafe {
             libc::send(fd, ptr.0, len, flags as c_int)
-        };
+        });
         if self.timeout.is_some() {
             self.defer_timeout(libc::SO_SNDTIMEO)?;
         }
@@ -49,16 +49,19 @@ impl Socket {
         if bufsize == 0 {
             return Ok(PyBytes::new(_py, &[]).unbind());
         }
-        
+
+        let fd = self.fd;
         let len = bufsize;
-        let mut buf = vec![0u8; len];
 
         if self.timeout.is_some() {
             self.setlimit_timeout(libc::SO_RCVTIMEO)?;
         }
-        let n = unsafe {
-            libc::recv(self.fd, buf.as_mut_ptr() as *mut c_void, len as size_t, flags as c_int)
-        };
+        let (n, buf) = _py.detach(move || unsafe {
+            let mut buf = vec![0u8; len];
+            let n = libc::recv(fd, buf.as_mut_ptr() as *mut c_void, 
+                               len as size_t, flags as c_int);
+            (n, buf)
+        });
         if self.timeout.is_some() {
             self.defer_timeout(libc::SO_RCVTIMEO)?;
         }
@@ -104,9 +107,9 @@ impl Socket {
         if self.timeout.is_some() {
             self.setlimit_timeout(libc::SO_SNDTIMEO)?;
         }
-        let sent = unsafe {
+        let sent = _py.detach(move || unsafe {
             libc::sendto(fd, ptr.0, len, flags as c_int, addr_ptr, addr_len)
-        };
+        });
         if self.timeout.is_some() {
             self.defer_timeout(libc::SO_SNDTIMEO)?;
         }
@@ -125,18 +128,23 @@ impl Socket {
             return Err(PyOSError::new_err("FD socket is not available in func recvfrom"));
         }
 
+        let fd = self.fd
         let len = bufsize;
-        let mut buf = vec![0u8; len];
-        let mut storage: sockaddr_storage = unsafe { zeroed() };
-        let mut addrlen = size_of::<sockaddr_storage>() as socklen_t;
 
         if self.timeout.is_some() {
             self.setlimit_timeout(libc::SO_RCVTIMEO)?;
         }
-        let n = unsafe {
-            libc::recvfrom(self.fd, buf.as_mut_ptr() as *mut c_void, len as size_t, flags as c_int,
-                           &mut storage as *mut sockaddr_storage as *mut sockaddr, &mut addrlen)
-        };
+        let (n, buf, addrs, addr_len) = _py.detach(move || unsafe {
+            let mut buf = vec![0u8; len];
+            let mut addrs: sockaddr_storage = unsafe { zeroed() };
+            let mut addr_len = size_of::<sockaddr_storage>() as socklen_t;
+            let n = libc::recvfrom(
+                fd, buf.as_mut_ptr() as *mut c_void, 
+                len as size_t, flags as c_int,
+                &mut addrs as *mut _ as *mut sockaddr, &mut addr_len,
+            );
+            (n, buf, addrs, addr_len)
+        });
         if self.timeout.is_some() {
             self.defer_timeout(libc::SO_RCVTIMEO)?;
         }
@@ -149,7 +157,7 @@ impl Socket {
 
         let n = n as usize;
         let payload = PyBytes::new(_py, &buf[..n]);
-        let addr = parse_sockaddr(&storage, addrlen)?;
+        let addr = parse_sockaddr(&addrs, addr_len)?;
         Ok((payload.unbind(), addr))
     }
 }
