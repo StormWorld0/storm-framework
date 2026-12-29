@@ -128,7 +128,7 @@ impl Socket {
             return Err(PyOSError::new_err("FD socket is not available in func recvfrom"));
         }
 
-        let fd = self.fd
+        let fd = self.fd;
         let len = bufsize;
 
         if self.timeout.is_some() {
@@ -136,7 +136,7 @@ impl Socket {
         }
         let (n, buf, addrs, addr_len) = _py.detach(move || unsafe {
             let mut buf = vec![0u8; len];
-            let mut addrs: sockaddr_storage = unsafe { zeroed() };
+            let mut addrs: sockaddr_storage = zeroed();
             let mut addr_len = size_of::<sockaddr_storage>() as socklen_t;
             let n = libc::recvfrom(
                 fd, buf.as_mut_ptr() as *mut c_void, 
