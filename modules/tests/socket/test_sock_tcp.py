@@ -16,7 +16,7 @@ REQUIRED_OPTIONS = {"HOST": "", "PORT": ""}
 
 def execute(options, log):
     host = options.get("HOST")
-    port = options.get("PORT")
+    port = int(options.get("PORT"))
     try:
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         log.printi("Socket created =>", sock.fileno())
