@@ -1,5 +1,4 @@
 use crate::prelude::*;
-use libc::{c_int, F_GETFL, F_SETFL, O_NONBLOCK};
 
 
 #[pymethods]
