@@ -22,9 +22,15 @@ impl Socket {
             SendPtr(data.as_ptr() as *const c_void)
         };
 
+        if self.timeout.is_some() {
+            self.setlimit_timeout(libc::SO_SNDTIMEO)?;
+        }
         let sent = unsafe {
             libc::send(fd, ptr.0, len, flags as c_int)
         };
+        if self.timeout.is_some() {
+            self.defer_timeout(libc::SO_SNDTIMEO)?;
+        }
 
         if sent < 0 {
             let errno = take_errno();
@@ -46,10 +52,16 @@ impl Socket {
         
         let len = bufsize;
         let mut buf = vec![0u8; len];
-        
+
+        if self.timeout.is_some() {
+            self.setlimit_timeout(libc::SO_RCVTIMEO)?;
+        }
         let n = unsafe {
             libc::recv(self.fd, buf.as_mut_ptr() as *mut c_void, len as size_t, flags as c_int)
         };
+        if self.timeout.is_some() {
+            self.defer_timeout(libc::SO_RCVTIMEO)?;
+        }
 
         if n < 0 {
             let errno = take_errno();
@@ -88,10 +100,16 @@ impl Socket {
             SendPtr(data.as_ptr() as *const c_void)
         };
 
+        if self.timeout.is_some() {
+            self.setlimit_timeout(libc::SO_SNDTIMEO)?;
+        }
         let sent = unsafe {
             libc::sendto(fd, ptr.0, len, flags as c_int, addr_ptr, addr_len)
         };
-
+        if self.timeout.is_some() {
+            self.defer_timeout(libc::SO_SNDTIMEO)?;
+        }
+        
         if sent < 0 {
             let errno = take_errno();
             let msg = format_errno(errno, "sendto".to_string());
@@ -111,10 +129,16 @@ impl Socket {
         let mut storage: sockaddr_storage = unsafe { zeroed() };
         let mut addrlen = size_of::<sockaddr_storage>() as socklen_t;
 
+        if self.timeout.is_some() {
+            self.setlimit_timeout(libc::SO_RCVTIMEO)?;
+        }
         let n = unsafe {
             libc::recvfrom(self.fd, buf.as_mut_ptr() as *mut c_void, len as size_t, flags as c_int,
                            &mut storage as *mut sockaddr_storage as *mut sockaddr, &mut addrlen)
         };
+        if self.timeout.is_some() {
+            self.defer_timeout(libc::SO_RCVTIMEO)?;
+        }
 
         if n < 0 {
             let errno = take_errno();
