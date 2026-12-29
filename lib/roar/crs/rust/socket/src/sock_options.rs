@@ -15,7 +15,9 @@ impl Socket {
         };
 
         if rc < 0 {
-            return Err(PyOSError::new_err((take_errno(), "setsockopt failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "setsockopt".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         Ok(())
     }
@@ -34,7 +36,9 @@ impl Socket {
         };
 
         if rc < 0 {
-            return Err(PyOSError::new_err((take_errno(), "getsockopt failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "getsockopt".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         Ok(value)
     }
@@ -46,6 +50,7 @@ impl Socket {
     }
 
     pub fn gettimeout(&self) -> Option<f64> {
+        // Can return None
         self.timeout
     }
 }
