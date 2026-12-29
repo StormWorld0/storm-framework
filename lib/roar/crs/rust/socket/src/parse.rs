@@ -103,7 +103,7 @@ pub fn parse_args(
 ) -> PyResult<(String, u16, u32, u32)> {
     let len = addr.len();
     let family = cls.family as u32;
-    let stype = cls.r#type as u32;
+    let stype = cls.stype as u32;
     let proto = cls.proto as u32;
 
     if len < 2 || len > 4 {
@@ -113,7 +113,7 @@ pub fn parse_args(
     let host: String = addr.get_item(0)?.extract()?;
     let port: u16 = addr.get_item(1)?.extract()?;
     
-    let result = sock::getaddrinfo(_py, host, port, family, stype, proto)?;
+    let result = sock::getaddrinfo(_py, Some(host.as_str()), Some(port.as_str()), family, stype, proto)?;
     let first = result.first().ok_or_else(|| {
         PyValueError::new_err("getaddrinfo returned no results")
     })?;
@@ -121,10 +121,12 @@ pub fn parse_args(
     let sockaddr = first.bind(_py).get_item(4)?;
     let fhost: String = sockaddr.get_item(0)?.extract()?;
     let fport: u16 = sockaddr.get_item(1)?.extract()?;
+
+    let sockaddr_len = sockaddr.len()?;
     
     let flow: u32 = if len >= 3 {
         addr.get_item(2)?.extract()?
-    } else if sockaddr.len() >= 3 {
+    } else if sockaddr_len >= 3 {
         sockaddr.get_item(2)?.extract()?
     } else {
         0
@@ -132,7 +134,7 @@ pub fn parse_args(
 
     let scope: u32 = if len >= 4 {
         addr.get_item(3)?.extract()?
-    } else if sockaddr.len() >= 4 {
+    } else if sockaddr_len >= 4 {
         sockaddr.get_item(3)?.extract()?
     } else {
         0
