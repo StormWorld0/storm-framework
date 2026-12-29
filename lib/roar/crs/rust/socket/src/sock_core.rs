@@ -136,7 +136,8 @@ impl Socket {
         }
         
         if rc < 0 {
-            return Err(PyOSError::new_err((take_errno(), "connect failed")));
+            let errno = take_errno()
+            return Err(PyOSError::new_err((errno, format_errno(errno, "connect failed"))));
         }
         Ok(())
     }
