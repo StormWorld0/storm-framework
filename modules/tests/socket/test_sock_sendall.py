@@ -16,7 +16,7 @@ REQUIRED_OPTIONS = {"HOST": "", "PORT": ""}
 
 def execute(options, log):
     host = options.get("HOST")
-    port = options.get("PORT")
+    port = int(options.get("PORT"))
 
     data = (
         f"POST /post HTTP/1.1\r\n"
