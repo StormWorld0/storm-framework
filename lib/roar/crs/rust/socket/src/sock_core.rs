@@ -84,14 +84,16 @@ impl Socket {
 
         let mut storage: sockaddr_storage = unsafe { zeroed() };
         let mut addr_len = size_of::<sockaddr_storage>() as socklen_t;
-
-        let cfd = unsafe {
+        let fd = self.fd;
+        
+        let cfd = _py.detach(move || unsafe {
             libc::accept(
-                self.fd, 
+                fd, 
                 &mut storage as *mut sockaddr_storage as *mut sockaddr,
                 &mut addr_len,
             )
-        };
+        });
+        
         if cfd < 0 {
             let errno = take_errno();
             let msg = format_errno(errno, "accept".to_string());
