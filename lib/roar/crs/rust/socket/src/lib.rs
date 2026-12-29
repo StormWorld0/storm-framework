@@ -1,3 +1,4 @@
+mod consts;
 mod parse;
 mod r#struct;
 mod prelude;
@@ -13,6 +14,7 @@ use pyo3::prelude::*;
 
 #[pymodule]
 fn rustnet(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    consts::register(m)?;
     m.add_class::<r#struct::Socket>()?;
     m.add_function(wrap_pyfunction!(sock_resolver::getaddrinfo, m)?)?;
     m.add_function(wrap_pyfunction!(sock_resolver::getnameinfo, m)?)?;
