@@ -19,7 +19,9 @@ impl Socket {
         };
 
         if rc < 0 {
-            return Err(PyOSError::new_err((take_errno(), "getpeername failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "getpeername".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         let (ip, port) = parse_sockaddr(&addr, addr_len)?;
         Ok((ip, port))
@@ -40,7 +42,9 @@ impl Socket {
         };
 
         if rc < 0 {
-            return Err(PyOSError::new_err((take_errno(), "getsockname failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "getsockname".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
 
         let (ip, port) = parse_sockaddr(&addr, addr_len)?;
