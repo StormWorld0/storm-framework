@@ -82,14 +82,14 @@ impl Socket {
             return Err(PyOSError::new_err("FD socket is not available in func accept"));
         }
 
-        let mut storage: sockaddr_storage = unsafe { zeroed() };
+        let mut addr: sockaddr_storage = unsafe { zeroed() };
         let mut addr_len = size_of::<sockaddr_storage>() as socklen_t;
         let fd = self.fd;
         
         let cfd = _py.detach(move || unsafe {
             libc::accept(
                 fd, 
-                &mut storage as *mut sockaddr_storage as *mut sockaddr,
+                &mut addr as *mut _ as *mut sockaddr,
                 &mut addr_len,
             )
         });
@@ -108,7 +108,7 @@ impl Socket {
             }
         };
         let client_sock = Py::new(_py, _client)?;
-        let peer_tuple = parse_sockaddr(&storage, addr_len)?;
+        let peer_tuple = parse_sockaddr(&addr, addr_len)?;
         Ok((client_sock, peer_tuple))
     }
 
