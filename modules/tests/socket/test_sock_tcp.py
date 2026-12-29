@@ -39,12 +39,9 @@ def execute(options, log):
             return
 
         result = sock.recv(1024)
-        if result.ok:
-            log.prints("Int response    =>", result.int_bytes)
-            log.prints("Hex response    =>", result.hex_bytes)
-            log.prints("Raw response    =>", result.raw_bytes)
-            log.prints("Str response    =>", result.str_bytes)
+        if result:
+            log.prints("Raw response    =>", result)
     except Exception as e:
         log.printw("Socket testing failed =>", e)
     finally:
-        sock.close(sock.fileno())
+        sock.close()
