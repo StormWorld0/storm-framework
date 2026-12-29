@@ -1,7 +1,6 @@
 import time
 import threading
 from lib import rustnet
-from lib.proto import socket
 
 metadata = {
     "Name": "Testing Listener Socket",
