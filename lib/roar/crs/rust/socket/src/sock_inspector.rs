@@ -1,6 +1,5 @@
 use crate::prelude::*;
 use std::mem::size_of;
-use libc::{sockaddr, socklen_t, sockaddr_storage};
 
 #[pymethods]
 impl Socket {
