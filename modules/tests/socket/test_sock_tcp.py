@@ -31,7 +31,7 @@ def execute(options, log):
             f"Host: {host}\r\n"
             f"Connection: close\r\n"
             f"\r\n"
-        )
+        ).encode()
 
         res = sock.send(data)
         if not res:
