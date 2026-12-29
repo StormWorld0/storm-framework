@@ -79,7 +79,7 @@ pub fn parse_sockaddr(addr: &sockaddr_storage, addr_len: socklen_t) -> PyResult<
                 let port = u16::from_be(ipv6.sin6_port);
                 Ok((ip.to_string(), port))
             }
-            _ => Err(PyOSError::new_err("Unsupported address family")),
+            _ => Err(PyOSError::new_err("Unsupported address family (parse_sockaddr)")),
         }
     }
 }
