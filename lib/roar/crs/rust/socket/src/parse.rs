@@ -107,9 +107,9 @@ pub fn parse_args(
     proto: Option<c_int>,
 ) -> PyResult<(String, u16, u32, u32)> {
     let len = addr.len();
-    let family = family.unwrap_or(0);
-    let stype = stype.unwrap_or(0);
-    let proto = proto.unwrap_or(0);
+    let family = family.unwrap_or(0) as u32;
+    let stype = stype.unwrap_or(0) as u32;
+    let proto = proto.unwrap_or(0) as u32;
 
     if len < 2 || len > 4 {
         return Err(PyTypeError::new_err("address only supports 2 or 4 elements"));
@@ -119,18 +119,26 @@ pub fn parse_args(
     let port: u16 = addr.get_item(1)?.extract()?;
     
     let result = sock::getaddrinfo(_py, host, port, family, stype, proto)?;
-    let sockaddr = result[0].bind(_py).get_item(4)?;
+    let first = result.first().ok_or_else(|| {
+        PyValueError::new_err("getaddrinfo returned no results")
+    })?;
+    
+    let sockaddr = first.bind(_py).get_item(4)?;
     let fhost: String = sockaddr.get_item(0)?.extract()?;
     let fport: u16 = sockaddr.get_item(1)?.extract()?;
     
     let flow: u32 = if len >= 3 {
         addr.get_item(2)?.extract()?
+    } else if sockaddr.len() >= 3 {
+        sockaddr.get_item(2)?.extract()?
     } else {
         0
     };
 
     let scope: u32 = if len >= 4 {
         addr.get_item(3)?.extract()?
+    } else if sockaddr.len() >= 4 {
+        sockaddr.get_item(3)?.extract()?
     } else {
         0
     };
