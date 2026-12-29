@@ -34,12 +34,12 @@ impl Socket {
     }
 
     #[pyo3(signature = (address))]
-    pub fn bind(&self, address: &Bound<'_, PyTuple>) -> PyResult<()> {
+    pub fn bind(&self, _py: Python<'_>, address: &Bound<'_, PyTuple>) -> PyResult<()> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func bind"));
         }
 
-        let (host, port, flow, scope) = parse_args(address)?;
+        let (host, port, flow, scope) = parse_args(_py, address, self)?;
         
         let sa = match SockAddr::parse_v46(host.as_str(), port, flow, scope) {
             Ok(v) => v,
@@ -123,7 +123,7 @@ impl Socket {
             return Err(PyOSError::new_err("FD socket is not available in func connect"));
         }
 
-        let (host, port, flow, scope) = parse_args(_py, address, self.family, self.r#type, self.proto)?;
+        let (host, port, flow, scope) = parse_args(_py, address, self)?;
 
         let sa = match SockAddr::parse_v46(host.as_str(), port, flow, scope) {
             Ok(v) => v,
