@@ -1,7 +1,5 @@
 use crate::prelude::*;
 use libc::{
-    c_char, c_int, in6_addr, in_addr, sa_family_t, sockaddr, sockaddr_in, sockaddr_in6, sockaddr_storage,
-    socklen_t, AF_INET, AF_INET6, NI_MAXHOST, NI_MAXSERV, addrinfo, ntohs,
     freeaddrinfo as libc_freeaddrinfo, getaddrinfo as libc_getaddrinfo,
     gai_strerror, getnameinfo as libc_getnameinfo,
 };
@@ -308,7 +306,6 @@ pub fn getnameinfo(
     let serv_out = unsafe { CStr::from_ptr(serv_buf.as_ptr()) }
         .to_string_lossy()
         .into_owned();
-
     Ok((host_out, serv_out))
 }
 
