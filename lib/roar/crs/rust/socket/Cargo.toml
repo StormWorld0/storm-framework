@@ -2,6 +2,7 @@
 name = "storm-framework"
 version = "1.0.0"
 edition = "2024"
+build = "src/build.rs"
 
 [lib]
 name = "rustnet"
