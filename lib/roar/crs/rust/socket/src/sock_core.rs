@@ -24,6 +24,7 @@ impl Socket {
             let msg = format_errno(errno, "socket".to_string());
             return Err(PyOSError::new_err((errno, msg)));
         }
+        setcloexec(fd)?;
         Ok(Self { 
             fd: fd,
             family: family as c_int,
@@ -113,7 +114,7 @@ impl Socket {
             }
         };
         let peer_tuple = parse_sockaddr(&storage, addr_len)?;
-        
+        setcloexec(cfd)?;
         Ok((client_sock, peer_tuple))
     }
 
