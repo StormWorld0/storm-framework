@@ -81,17 +81,17 @@ impl Socket {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func accept"));
         }
-
-        let mut addr: sockaddr_storage = unsafe { zeroed() };
-        let mut addr_len = size_of::<sockaddr_storage>() as socklen_t;
         let fd = self.fd;
         
-        let cfd = _py.detach(move || unsafe {
-            libc::accept(
+        let (cfd, addr, addr_len) = _py.detach(move || unsafe {
+            let mut addr: sockaddr_storage = unsafe { zeroed() };
+            let mut addr_len = size_of::<sockaddr_storage>() as socklen_t;
+            let rc = libc::accept(
                 fd, 
                 &mut addr as *mut _ as *mut sockaddr,
                 &mut addr_len,
-            )
+            );
+            (rc, addr, addr_len)
         });
         
         if cfd < 0 {
