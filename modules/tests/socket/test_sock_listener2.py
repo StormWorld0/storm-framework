@@ -42,7 +42,9 @@ def _accept_concurrent(sock, count=2, timeout=PING_PONG_TIMEOUT):
     threads = []
 
     def worker(idx):
-        results[idx] = sock.accept()
+        conn, addr = sock.accept()
+        smf.printf("Debug:", f"{conn} | {addr}")
+        results.append((conn, addr))
 
     for idx in range(count):
         t = threading.Thread(target=worker, args=(idx,), daemon=True)
