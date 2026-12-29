@@ -1,5 +1,6 @@
 import time
 import threading
+from lib import rustnet
 from lib.proto import socket
 
 metadata = {
@@ -22,11 +23,11 @@ PONG_PAYLOAD = b"SERVER_TEST_PONG"
 
 
 def _setup_listener(log):
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock = rustnet.socket(rustnet.AF_INET, rustnet.SOCK_STREAM)
     log.printi("Server RawFD  =>", sock.fileno())
 
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.bind((socket.gethostname(), 0))
+    sock.setsockopt(rustnet.SOL_SOCKET, rustnet.SO_REUSEADDR, 1)
+    sock.bind(("127.0.0.1", 0))
 
     host, port = sock.getsockname()
     log.printi("Bound to Address =>", f"{host}:{port}")
@@ -64,7 +65,7 @@ def _accept_concurrent(sock, count=2, timeout=PING_PONG_TIMEOUT):
 def _connect_clients(host, port, count, log):
     clients = []
     for idx in range(count):
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock = rustnet.socket(rustnet.AF_INET, rustnet.SOCK_STREAM)
         log.prints(f"Socket ClientFD ({idx + 1}) =>", sock.fileno())
 
         sock.connect((host, port))
@@ -100,7 +101,7 @@ def _cleanup_sockets(log, sockets):
         try:
             fd = sock.fileno()
             if fd >= 0:
-                sock.close(fd)
+                sock.close()
         except OSError as e:
             log.printw("Cleanup Close Warning =>", e)
 
