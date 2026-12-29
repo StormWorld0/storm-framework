@@ -112,7 +112,7 @@ pub fn parse_args(
     }
 
     let host: String = addr.get_item(0)?.extract()?;
-    let port: u16 = addr.get_item(1)?.extract()?;
+    let port: String = addr.get_item(1)?.extract()?;
     
     let result = sock::getaddrinfo(_py, Some(host.as_str()), Some(port.as_str()), family, stype, proto, flags)?;
     let first = result.first().ok_or_else(|| {
