@@ -2,6 +2,7 @@ mod parse;
 mod r#struct;
 mod prelude;
 mod errors;
+mod helper;
 mod sock_fd;
 mod sock_io;
 mod sock_core;
