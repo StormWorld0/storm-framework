@@ -1,6 +1,7 @@
 // Commonly used imports
 pub use crate::r#struct::Socket;
 pub use crate::parse::*;
+pub use crate::helper::*;
 pub use crate::errors::*;
 
 // Commonly used foreign imports
