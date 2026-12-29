@@ -1,3 +1,5 @@
+from lib import rustnet
+
 metadata = {
     "Name": "Testing TCP Socket Sendall",
     "Description": """
@@ -12,7 +14,7 @@ Testing Socket
 REQUIRED_OPTIONS = {"HOST": "", "PORT": ""}
 
 
-def execute(options, log, net):
+def execute(options, log):
     host = options.get("HOST")
     port = options.get("PORT")
 
@@ -25,24 +27,21 @@ def execute(options, log, net):
         f"Connection: close\r\n"
         f"\r\n"
         f"HEX_BYTES_TEST_1234567890_ABCDEF"
-    )
+    ).encode()
 
-    sock = net.Socket()
     try:
-        sock.socket(sock.AF_INET, sock.SOCK_STREAM)
+        sock = rustnet.socket(rustnet.AF_INET, rustnet.SOCK_STREAM)
         log.printi("File Decriptor =>", sock.fileno())
 
         sock.settimeout(2)
         sock.connect((host, port))
-        sock.sendall(data)
+        n = sock.sendall(data)
+        log.print("Data sent =>", n)
 
         resp = sock.recv(4096)
-        if resp.ok:
-            log.prints("Raw bytes =>", resp.raw_bytes)
-            log.prints("Hex Bytes =>", resp.hex_bytes)
-            log.prints("Int bytes =>", resp.int_bytes)
-            log.prints("Str bytes =>", resp.str_bytes)
+        if resp:
+            log.prints("Raw bytes =>", resp)
     except Exception as e:
         log.printw("Error Socket =>", e)
     finally:
-        sock.close(sock.fileno())
+        sock.close()
