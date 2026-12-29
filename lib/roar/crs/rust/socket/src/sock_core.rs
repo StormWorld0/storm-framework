@@ -20,7 +20,9 @@ impl Socket {
         };
         
         if fd < 0 {
-            return Err(PyOSError::new_err((take_errno(), "socket failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "socket".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         Ok(Self { 
             fd: fd,
@@ -50,7 +52,9 @@ impl Socket {
         };
         
         if rc < 0 {
-            return Err(PyOSError::new_err((take_errno(), "bind failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "bind".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         Ok(())
     }
@@ -66,7 +70,9 @@ impl Socket {
         };
         
         if rc < 0 {
-            return Err(PyOSError::new_err((take_errno(), "listen failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "listen".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         Ok(())
     }
@@ -87,7 +93,9 @@ impl Socket {
             )
         };
         if cfd < 0 {
-            return Err(PyOSError::new_err((take_errno(), "accept failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "accept".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
 
         let _client = match Self::new(None, None, None, Some(cfd as u32)) {
@@ -137,7 +145,8 @@ impl Socket {
         
         if rc < 0 {
             let errno = take_errno();
-            return Err(PyOSError::new_err((errno, format_errno(errno, "connect failed".to_string()))));
+            let msg = format_errno(errno, "connect".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         Ok(())
     }
@@ -163,7 +172,9 @@ impl Socket {
         };
 
         if rc < 0 { 
-            return Err(PyOSError::new_err((take_errno(), "shutdown failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "shutdown".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         Ok(())
     }
@@ -179,7 +190,9 @@ impl Socket {
         
         self.fd = -1;
         if rc < 0 { 
-            return Err(PyOSError::new_err((take_errno(), "close failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "close".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         Ok(())
     }
