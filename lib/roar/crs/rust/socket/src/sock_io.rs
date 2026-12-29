@@ -1,7 +1,6 @@
 use crate::prelude::*;
 use core::ptr::NonNull;
 use core::mem::{size_of, zeroed};
-use libc::{c_int, c_void, size_t, sockaddr_storage, socklen_t, sockaddr};
 
 
 struct SendPtr(*const c_void);
@@ -28,7 +27,9 @@ impl Socket {
         };
 
         if sent < 0 {
-            return Err(PyOSError::new_err((take_errno(), "send failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "send".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         Ok(sent)
     }
@@ -51,7 +52,9 @@ impl Socket {
         };
 
         if n < 0 {
-            return Err(PyOSError::new_err((take_errno(), "recv failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "recv".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         
         let n = n as usize;
@@ -90,13 +93,15 @@ impl Socket {
         };
 
         if sent < 0 {
-            return Err(PyOSError::new_err((take_errno(), "sendto failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "sendto".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
         Ok(sent)
     }
 
     #[pyo3(signature = (bufsize=4096, flags=0))]
-    pub fn recvfrom(&self, _py: Python<'_>, bufsize: usize, flags: u32) -> PyResult<Py<PyAny>> {
+    pub fn recvfrom(&self, _py: Python<'_>, bufsize: usize, flags: u32) -> PyResult<(Py<PyBytes>, (String, u16))> {
         if self.fd < 0 {
             return Err(PyOSError::new_err("FD socket is not available in func recvfrom"));
         }
@@ -112,23 +117,14 @@ impl Socket {
         };
 
         if n < 0 {
-            return Err(PyOSError::new_err((take_errno(), "recvfrom failed")));
+            let errno = take_errno();
+            let msg = format_errno(errno, "recvfrom".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
         }
 
         let n = n as usize;
         let payload = PyBytes::new(_py, &buf[..n]);
         let addr = parse_sockaddr(&storage, addrlen)?;
-
-        // Conversion (String, u16) -> PyTuple -> Bound<'_, PyAny>
-        let addr_py = PyTuple::new(
-            _py,
-            [
-                PyString::new(_py, &addr.0).into_any(),
-                addr.1.into_pyobject(_py)?.into_any(),
-            ],
-        )?;
-
-        let tuple = PyTuple::new(_py, [payload.into_any(), addr_py.into_any()])?;
-        Ok(tuple.into_any().unbind())
+        Ok((payload.unbind(), addr))
     }
 }
