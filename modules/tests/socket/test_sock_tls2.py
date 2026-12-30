@@ -3,7 +3,7 @@ import smf
 import ssl
 import tempfile
 import datetime
-from lib.proto import socket
+from lib import rustnet
 
 try:
     from cryptography import x509
@@ -90,7 +90,9 @@ def execute(options, log):
 
         log.printi("Target tls", f"Host: {host}, Port: {port}")
         log.printi(f"Connecting (plain TCP) ...")
-        sock = socket.create_connection((host, port), timeout=2)
+        sock = rustnet.socket(rustnet.AF_INET, rustnet.SOCK_STREAM)
+        sock.settimeout(2)
+        sock.connect((host, port))
 
         log.printi("Perform a TLS handshake using wrap_socket...")
         ssl_ctx = _make_ssl_context(cert_tmp.name, key_tmp.name)
