@@ -58,7 +58,7 @@ def _make_ssl_context(cert_path: str, key_path: str) -> ssl.SSLContext:
 
 def execute(options, log):
     host = options.get("HOST")
-    port = options.get("PORT")
+    port = int(options.get("PORT"))
 
     data = (
         f"GET /anything HTTP/1.1\r\n"
