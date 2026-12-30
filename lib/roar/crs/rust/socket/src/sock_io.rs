@@ -28,21 +28,21 @@ impl Socket {
             self.setlimit_timeout(libc::SO_SNDTIMEO)?;
         }
 
-        let mut offset: isize = 0;
-        while offset < len.try_into().unwrap() {
+        let mut offset: usize = 0;
+        while offset < len {
             let sent = _py.detach(move || unsafe {
                 libc::send(fd, data_ptr as *const c_void, len, flags as c_int)
             });
             if sent > 0 {
-                offset += sent as isize;
+                offset += sent as usize;
                 continue;
             }
             if sent < 0 {
-                offset += sent as isize;
-                break;
+                let errno = take_errno();
+                let msg = format_errno(errno, "sendall".to_string());
+                return Err(PyOSError::new_err((errno, msg)));
             }
-            let errno = take_errno();
-            if errno == EINTR {
+            if take_errno() == EINTR {
                 continue;
             }
         }
@@ -50,12 +50,61 @@ impl Socket {
         if self.timeout.is_some() {
             self.defer_timeout(libc::SO_SNDTIMEO)?;
         }
+        
+        Ok(offset)
+    }
 
-        if offset < 0 {
-            let errno = take_errno();
-            let msg = format_errno(errno, "sendall".to_string());
-            return Err(PyOSError::new_err((errno, msg)));
+    pub fn sendfile(
+        &self,
+        _py: Python<'_>,
+        file: &Bound<'_, PyAny>,
+        offset: Option<u64>,
+        count: usize,
+    ) -> PyResult<isize> {
+        if self.fd < 0 {
+            return Err(PyOSError::new_err("FD socket is not available in func sendfile"));
         }
+        let out_fd = self.fd;
+        let in_fd = extract_fd(file)?;
+
+        let mut cur_offset: Option<off_t> = match offset {
+            Some(off) if off < 0 => return Err(PyValueError::new_err("offset must be non-negative")),
+            Some(off) => Some(off as off_t),
+            None => None,
+        };
+        let has_offset = cur_offset.is_some(); // boolean 
+        let mut off_local = cur_offset.unwrap_or(0); // mulai dari
+        let mut remain = count; // batas asli
+        const chunk = remain.min(0x7fff_f000) as size_t; // batas aturan
+        
+        let mut total: usize = 0; // jumlah yang terkirim
+        while total < chunk {
+            let sent = _py.detach(move || unsafe {
+                let off_ptr: *mut off_t = if has_offset {
+                    &mut off_local
+                } else {
+                    std::ptr::null_mut()
+                };
+                libc::sendfile(out_fd, in_fd, off_ptr, chunk)
+            });
+            if sent > 0 {
+                total += sent;
+                continue;
+            }
+            if take_errno == EINTR {
+                continue;
+            }
+            if sent < 0 {
+                let errno = take_errno();
+                let msg = format_errno(errno, "sendfile".to_string());
+                return Err(PyOSError::new_err((errno, msg)));
+            }
+        }
+        
+        if self.timeout.is_some() {
+            self.defer_timeout(libc::SO_SNDTIMEO)?;
+        }
+        
         Ok(offset)
     }
     
