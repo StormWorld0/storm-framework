@@ -1,6 +1,6 @@
 use crate::prelude::*;
 
-fn extract_fd(obj: &Bound<'_, PyAny>) -> PyResult<c_int> {
+pub fn extract_fd(obj: &Bound<'_, PyAny>) -> PyResult<c_int> {
     // Try taking FD
     if let Ok(fd) = obj.extract::<c_int>() {
         if fd < 0 {
