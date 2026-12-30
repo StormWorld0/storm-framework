@@ -28,13 +28,13 @@ impl Socket {
             self.setlimit_timeout(libc::SO_SNDTIMEO)?;
         }
 
-        let mut offset: usize = 0;
-        while offset < len {
+        let mut total: usize = 0;
+        while total < len {
             let sent = _py.detach(move || unsafe {
                 libc::send(fd, data_ptr as *const c_void, len, flags as c_int)
             });
             if sent > 0 {
-                offset += sent as usize;
+                total += sent as usize;
                 continue;
             }
             if sent == 0 {
@@ -52,7 +52,7 @@ impl Socket {
             self.defer_timeout(libc::SO_SNDTIMEO)?;
         }
         
-        Ok(offset as isize)
+        Ok(total)
     }
 
     #[pyo3(signature = (file, offset=None, count=0))]
@@ -118,6 +118,51 @@ impl Socket {
         Ok(total.min(isize::MAX as usize) as isize)
     }
 
+    #[pyo3(signature = (file, offset=None, count=0))]
+    pub fn sendfile_nb(
+        &self,
+        _py: Python<'_>, 
+        file: &Bound<'_, PyAny>, 
+        offset: Option<u64>, 
+        count: usize,
+    ) -> PyResult<(isize, Option<off_t>)> {
+        if self.fd < 0 {
+            return Err(PyOSError::new_err("FD socket is not available in func sendfile"));
+        }
+        let out_fd = self.fd;
+        let in_fd = extract_fd(file)?;
+
+        let off_bool = offset.is_some();
+        let mut offset_t: off_t = offset.unwrap_or(0) as off_t;
+        let to_send = if count == 0 {
+            0
+        } else {
+            count.min(0x7fff_f000_usize)
+        };
+
+        if self.timeout.is_some() {
+            self.setlimit_timeout(libc::SO_SNDTIMEO)?;
+        }
+        let sent = _py.detach(|| unsafe {
+            let off_ptr: *mut off_t = if off_bool {
+                &mut offset_t
+            } else {
+                std::ptr::null_mut()
+            };
+            libc::sendfile(out_fd, in_fd, off_ptr, to_send as size_t)
+        });
+        if self.timeout.is_some() {
+            self.defer_timeout(libc::SO_SNDTIMEO)?;
+        }
+
+        if sent < 0 {
+            let errno = take_errno();
+            let msg = format_errno(errno, "sendfile".to_string());
+            return Err(PyOSError::new_err((errno, msg)));
+        }
+        let offset_up = off_bool.then_some(offset_t);
+        Ok((sent, offset_up))
+    }
     
     #[pyo3(signature = (data, flags=0))]
     pub fn send(&self, _py: Python<'_>, data: &[u8], flags: u32) -> PyResult<isize> {
