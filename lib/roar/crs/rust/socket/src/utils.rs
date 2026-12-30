@@ -1,7 +1,4 @@
-use libc::c_int;
-use pyo3::exceptions::{PyOSError, PyValueError};
-use pyo3::prelude::*;
-use pyo3::types::PyAny;
+use crate::prelude::*;
 
 fn extract_fd(obj: &Bound<'_, PyAny>) -> PyResult<c_int> {
     // Try taking FD
