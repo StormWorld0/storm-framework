@@ -1,6 +1,7 @@
 import threading
 import tempfile
 import os
+from lib import rustnet
 from lib.proto import socket
 
 metadata = {
@@ -17,9 +18,9 @@ Testing Socket Sendfile
 
 
 def _setup_server():
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.bind((socket.gethostname(), 0))
+    sock = rustnet.socket(rustnet.AF_INET, rustnet.SOCK_STREAM)
+    sock.setsockopt(rustnet.SOL_SOCKET, rustnet.SO_REUSEADDR, 1)
+    sock.bind(("127.0.0.1", 0))
     host, port = sock.getsockname()
     sock.listen(1)
     return host, port, sock, True
@@ -71,7 +72,7 @@ def execute(options, log):
 
         threading.Thread(target=_accept, daemon=True).start()
 
-        sockc = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sockc = rustnet.socket(rustnet.AF_INET, rustnet.SOCK_STREAM)
         sockc.connect((host, port))
 
         if not accept_event.wait(timeout=2.0):
@@ -86,11 +87,14 @@ def execute(options, log):
             log.printf(b"Hello-World", file=f)
             tmp_path = f.name
 
-        count = sockc.sendfile(tmp_path)
+        f_fd = os.open(tmp_path, os.O_RDONLY)
+        f_size = os.fstat(f_fd).st_size
+
+        count = sockc.sendfile(f_fd, 0, f_size)
         if count <= 0:
             raise RuntimeError(f"Unexpected sendfile count: {count}")
         log.printi("Bytes sent =>", count)
-        sockc.shutdown(socket.SHUT_WR)
+        sockc.shutdown(rustnet.SHUT_WR)
 
         log.prints("Bytes received =>", _recvmsg(conn))
     except Exception as e:
@@ -107,3 +111,4 @@ def execute(options, log):
                 os.unlink(tmp_path)
             except Exception:
                 pass
+        os.close(f_fd)
