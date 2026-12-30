@@ -2,7 +2,6 @@ import threading
 import tempfile
 import os
 from lib import rustnet
-from lib.proto import socket
 
 metadata = {
     "Name": "Testing Socket Sendfile",
