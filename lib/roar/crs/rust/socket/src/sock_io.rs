@@ -9,6 +9,8 @@ unsafe impl Send for SendPtr {}
 #[pymethods]
 impl Socket {
 
+    /// Sendall -> Loops bytes until the end and returns the number of successfully sent bytes.
+    /// This function has 2 arguments (data, flags=0).
     #[pyo3(signature = (data, flags=0))]
     pub fn sendall(&self, _py: Python<'_>, data: &[u8], flags: u32) -> PyResult<isize> {
         if self.fd < 0 {
@@ -55,6 +57,11 @@ impl Socket {
         Ok(total as isize)
     }
 
+    /// Sendfileall -> Performs byte file sending with loop until finished
+    /// completed in the sense of conforming to the offset and count implementations.
+    /// The first argument `file` can contain a socket object or a socket fd!
+    /// If `offset = None` then it will use the current file descriptor position!
+    /// If `count = 0` then it will only send 0 bytes!
     #[pyo3(signature = (file, offset=None, count=0))]
     pub fn sendfileall(&self, _py: Python<'_>, file: &Bound<'_, PyAny>, offset: Option<u64>, count: usize) -> PyResult<isize> {
         if self.fd < 0 {
@@ -118,6 +125,14 @@ impl Socket {
         Ok(total.min(isize::MAX as usize) as isize)
     }
 
+    /// Sendfile -> Perform file transfer and do not perform loop operations!
+    /// This function will return a tuple `(sent, offset)` sent representing the amount successfully sent 
+    /// and offset represents the updated offset!
+    ///
+    /// The sendfile parameter has 3 arguments `file, offset, count`
+    /// `file` Can accept socket objects that have fileno() or socket fd number!
+    /// `offset` If None then it will use the current file descriptor position!
+    /// `count` If 0 then it will only send 0 bytes!
     #[pyo3(signature = (file, offset=None, count=0))]
     pub fn sendfile(
         &self,
@@ -163,7 +178,9 @@ impl Socket {
         let offset_up = off_bool.then_some(offset_t);
         Ok((sent as isize, offset_up))
     }
-    
+
+    /// Send -> Sends bytes and returns the number of bytes successfully sent!
+    /// This function has 2 arguments (data, flags=0).
     #[pyo3(signature = (data, flags=0))]
     pub fn send(&self, _py: Python<'_>, data: &[u8], flags: u32) -> PyResult<isize> {
         if self.fd < 0 {
@@ -197,6 +214,8 @@ impl Socket {
         Ok(sent as isize)
     }
 
+    /// Recv -> Performs a buffer read and returns the bytes successfully received!
+    /// This function has 2 arguments (buffsize=4096, flags=0).
     #[pyo3(signature = (bufsize=4096, flags=0))]
     pub fn recv(&self, _py: Python<'_>, bufsize: usize, flags: u32) -> PyResult<Py<PyBytes>> {
         if self.fd < 0 {
@@ -233,6 +252,11 @@ impl Socket {
         Ok(PyBytes::new(_py, &buf[..n]).unbind())
     }
 
+    /// Sendto -> Sends bytes and returns the number of bytes successfully sent!
+    /// This function has 3 arguments (data, address, flags=0)
+    /// The `address` argument can only accept 2 or 4 elements in one tuple!
+    /// 2 elements = hostname and port or IP and port on Ipv4!
+    /// 4 elements = IP, port, flowinfo, scope_id on IPv6!
     #[pyo3(signature = (data, address, flags=0))]
     pub fn sendto(
         &self,
@@ -282,6 +306,9 @@ impl Socket {
         Ok(sent as isize)
     }
 
+    /// Recvfrom -> Performs a buffer read and returns the bytes successfully received,
+    /// along with (ip, port) in tuple form!
+    /// This function has 2 arguments (buffsize=4096, flags=0).
     #[pyo3(signature = (bufsize=4096, flags=0))]
     pub fn recvfrom(&self, _py: Python<'_>, bufsize: usize, flags: u32) -> PyResult<(Py<PyBytes>, (String, u16))> {
         if self.fd < 0 {
