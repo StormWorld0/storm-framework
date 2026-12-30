@@ -52,13 +52,13 @@ impl Socket {
             self.defer_timeout(libc::SO_SNDTIMEO)?;
         }
         
-        Ok(total)
+        Ok(total as isize)
     }
 
     #[pyo3(signature = (file, offset=None, count=0))]
-    pub fn sendfile(&self, _py: Python<'_>, file: &Bound<'_, PyAny>, offset: Option<u64>, count: usize) -> PyResult<isize> {
+    pub fn sendfileall(&self, _py: Python<'_>, file: &Bound<'_, PyAny>, offset: Option<u64>, count: usize) -> PyResult<isize> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func sendfile"));
+            return Err(PyOSError::new_err("FD socket is not available in func sendfileall"));
         }
         let out_fd = self.fd;
         let in_fd = extract_fd(file)?;
@@ -97,7 +97,7 @@ impl Socket {
                 continue;
             }
             if sent < 0 {
-                let msg = format_errno(errno, "sendfile".to_string());
+                let msg = format_errno(errno, "sendfileall".to_string());
                 return Err(PyOSError::new_err((errno, msg)));
             }
 
@@ -119,7 +119,7 @@ impl Socket {
     }
 
     #[pyo3(signature = (file, offset=None, count=0))]
-    pub fn sendfile_nb(
+    pub fn sendfile(
         &self,
         _py: Python<'_>, 
         file: &Bound<'_, PyAny>, 
@@ -161,7 +161,7 @@ impl Socket {
             return Err(PyOSError::new_err((errno, msg)));
         }
         let offset_up = off_bool.then_some(offset_t);
-        Ok((sent, offset_up))
+        Ok((sent as isize, offset_up))
     }
     
     #[pyo3(signature = (data, flags=0))]
@@ -194,7 +194,7 @@ impl Socket {
             let msg = format_errno(errno, "send".to_string());
             return Err(PyOSError::new_err((errno, msg)));
         }
-        Ok(sent)
+        Ok(sent as isize)
     }
 
     #[pyo3(signature = (bufsize=4096, flags=0))]
@@ -279,7 +279,7 @@ impl Socket {
             let msg = format_errno(errno, "sendto".to_string());
             return Err(PyOSError::new_err((errno, msg)));
         }
-        Ok(sent)
+        Ok(sent as isize)
     }
 
     #[pyo3(signature = (bufsize=4096, flags=0))]
