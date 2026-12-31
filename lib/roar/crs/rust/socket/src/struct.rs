@@ -29,10 +29,11 @@ impl Socket {
     pub fn r#type(&self) -> c_int {
         self.stype
     }
-}
 
-impl Socket {
-    fn nsec_to_timeval(&self, nsec: Option<f64>) -> timeval {
+    /// Nsectotimeval -> Creates a POSIX timeval structure for use in the setsockopttimeval function.
+    /// The implemented time format is ms example: float 0.1 = 0.1ms!
+    #[pyo3(signature = (nsec=None))]
+    pub fn nsectotimeval(&self, nsec: Option<f64>) -> timeval {
         let nsec = nsec.map(|s| s * 1_000_000_000.0);
         let vsec: i64 = match nsec {
             Some(v) if v.is_finite() => {
@@ -45,6 +46,7 @@ impl Socket {
         let vsec = vsec.saturating_add(999);
         let mut sec = vsec.div_euclid(1_000_000_000);
         let mut usec = vsec.rem_euclid(1_000_000_000) / 1_000;
+        
         if usec >= 1_000_000 {
             usec -= 1_000_000;
             sec += 1;
@@ -56,33 +58,46 @@ impl Socket {
         }
     }
 
-    fn setsockopt_timeval(&self, fd: c_int, opt: c_int, tv: timeval) -> PyResult<()> {
-        let optname = opt;
+    /// Setsockopttimeval -> Change the timeout limit on the socket descriptor file.
+    /// This function has 2 arguments (opt, tv)!
+    /// `opt` = Can be filled with SO_SNDTIMEO or SO_RCVTIMEO!
+    /// `tv` = Can accept timeval structure from the result of nsectotimeval function!
+    #[pyo3(signature = (opt, tv))]
+    pub fn setsockopttimeval(&self, opt: u32, tv: timeval) -> PyResult<()> {
+        if self.fd < 0 {
+            let msgs = format_errno(EBADF, "setsockopttimeval".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
+        }
+        
+        let optname = opt as c_int;
         let optlen = size_of::<timeval>() as socklen_t;
 
-        let rc = unsafe {
-            libc::setsockopt(
-                fd,
-                SOL_SOCKET,
-                optname,
-                &tv as *const timeval as *const c_void,
-                optlen,
-            )
-        };
+        if optname != SO_SNDTIMEO || optname != SO_RCVTIMEO {
+            return Err(PyValueError::new_err("opt value not supported"));
+        }
 
-        if rc != 0 {
-            return Err(PyOSError::new_err((take_errno(), "setsockopt_timeval failed")));
+        let rc = unsafe {
+            libc::setsockopt(self.fd, SOL_SOCKET, optname,
+                             &tv as *const timeval as *const c_void, optlen)
+        };
+        
+        if rc < 0 {
+            let errno = take_errno();
+            let msgs = format_errno(errno, "setsockopttimeval".to_string());
+            return Err(PyOSError::new_err((errno, msgs)));
         }
         Ok(())
     }
+}
 
+impl Socket {
     pub fn setlimit_timeout(&self, opt: c_int) -> PyResult<()> {
-        let val = self.nsec_to_timeval(self.timeout);
-        self.setsockopt_timeval(self.fd, opt, val)
+        let val = self.nsectotimeval(self.timeout);
+        self.setsockopttimeval(opt as u32, val)
     }
 
     pub fn defer_timeout(&self, opt: c_int) -> PyResult<()> {
-        let val = self.nsec_to_timeval(Some(0.0));
-        self.setsockopt_timeval(self.fd, opt, val)
+        let val = self.nsectotimeval(Some(0.0));
+        self.setsockopttimeval(opt as u32, val)
     }
 }
