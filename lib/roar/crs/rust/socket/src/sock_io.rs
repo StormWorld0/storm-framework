@@ -314,17 +314,105 @@ impl Socket {
         let fd = self.fd;
         let sent = _py.detach(|| unsafe { sendmsg(fd, &msg, flags as c_int) });
 
-        drop(iovs);
-        drop(buffer);
-        drop(addr);
-        drop(ctrl);
-
         if sent < 0 {
             let errno = take_errno();
             let msgs = format_errno(errno, "sendmsg".to_string());
             return Err(PyOSError::new_err((errno, msgs)));
         }
         Ok(sent as isize)
+    }
+
+    #[pyo3(signature = (bufsize, ancbufsize=0, flags=0))]
+    pub fn recvmsg(
+        &self,
+        _py: Python<'_>,
+        bufsize: usize,
+        ancbufsize: usize,
+        flags: u32,
+    ) -> PyResult<(Py<PyBytes>, Py<PyList>, c_int, Option<Py<PyTuple>>)> {
+        if self.fd < 0 {
+            let msgs = format_errno(EBADF, "recvmsg".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
+        }
+
+        let mut data_buf = vec![0u8; bufsize];
+        let mut iov = iovec {
+            iov_base: if data_buf.is_empty() {
+                ptr::null_mut()
+            } else {
+                data_buf.as_mut_ptr().cast::<c_void>()
+            },
+            iov_len: data_buf.len(),
+        };
+
+        let mut addr_storage: sockaddr_storage = unsafe { mem::zeroed() };
+        let mut ctrl = if ancbufsize > 0 {
+            Some(AlignedControlBuf::zeroed(ancbufsize))
+        } else {
+            None
+        };
+
+        let (ctrl_ptr, ctrl_len) = match ctrl.as_mut() {
+            Some(buf) => {
+                let (p, l) = buf.as_mut_ptr_and_len();
+                (p, l as _)
+            }
+            None => (ptr::null_mut(), 0),
+        };
+
+        let mut msg: msghdr = unsafe { mem::zeroed() };
+        msg.msg_name = (&mut addr_storage as *mut sockaddr_storage).cast::<c_void>();
+        msg.msg_namelen = size_of::<sockaddr_storage>() as socklen_t;
+        msg.msg_iov = &mut iov;
+        msg.msg_iovlen = 1;
+        msg.msg_control = ctrl_ptr;
+        msg.msg_controllen = ctrl_len;
+        msg.msg_flags = 0;
+
+        let fd = self.fd;
+        let n = _py.detach(|| unsafe { recvmsg(fd, &mut msg, flags as c_int) });
+
+        if n < 0 {
+            let errno = take_errno();
+            let msgs = format_errno(errno, "recvmsg".to_string());
+            return Err(PyOSError::new_err((errno, msgs)));
+        }
+
+        let read_len = (n as usize).min(data_buf.len());
+        let data_py = PyBytes::new(_py, &data_buf[..read_len]).unbind();
+
+        let addr_py: Option<Py<PyTuple>> = if msg.msg_namelen > 0 {
+            let (ip, port) = parse_sockaddr(&addr_storage, msg.msg_namelen)?;
+            let tup = match addr_storage.ss_family as c_int {
+                libc::AF_INET6 => {
+                    let ipv6 = unsafe {
+                        ptr::read_unaligned((&addr_storage as *const _ as *const libc::sockaddr_in6))
+                    };
+                    PyTuple::new(
+                        _py,
+                        &[
+                            ip.into_pyobject(_py)?.into_any(),
+                            port.into_pyobject(_py)?.into_any(),
+                            ipv6.sin6_flowinfo.into_pyobject(_py)?.into_any(),
+                            ipv6.sin6_scope_id.into_pyobject(_py)?.into_any(),
+                        ],
+                    )?
+                }
+                _ => PyTuple::new(
+                    _py,
+                    &[
+                        ip.into_pyobject(_py)?.into_any(),
+                        port.into_pyobject(_py)?.into_any(),
+                    ],
+                )?,
+            };
+            Some(tup.unbind())
+        } else {
+            None
+        };
+        let ancdata_py = unpack_ancdata(_py, &msg)?;
+        
+        Ok((data_py, ancdata_py, msg.msg_flags, addr_py))
     }
 
     /// Sendto -> Sends bytes and returns the number of bytes successfully sent!
