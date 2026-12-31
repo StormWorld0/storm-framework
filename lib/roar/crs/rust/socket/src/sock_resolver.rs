@@ -1,7 +1,7 @@
 use crate::prelude::*;
 use libc::{
     freeaddrinfo as libc_freeaddrinfo, getaddrinfo as libc_getaddrinfo,
-    gai_strerror, getnameinfo as libc_getnameinfo,
+    getnameinfo as libc_getnameinfo,
 };
 use std::mem::{size_of, zeroed};
 use std::net::{Ipv4Addr, Ipv6Addr};
@@ -15,7 +15,7 @@ use std::ptr;
 #[pyfunction]
 #[pyo3(signature = (host=None, serv=None, family=0, r#type=0, proto=0, flags=0))]
 pub fn getaddrinfo(
-    py: Python<'_>,
+    _py: Python<'_>,
     host: Option<&str>,
     serv: Option<&str>,
     family: u32,
@@ -32,7 +32,7 @@ pub fn getaddrinfo(
         Some(s) => Some(CString::new(s).map_err(|e| PyOSError::new_err(e.to_string()))?),
     };
 
-    let mut hints: addrinfo = unsafe { std::mem::zeroed() };
+    let mut hints: addrinfo = unsafe { zeroed() };
     hints.ai_family = family as c_int;
     hints.ai_socktype = r#type as c_int;
     hints.ai_protocol = proto as c_int;
@@ -103,7 +103,7 @@ pub fn getaddrinfo(
 
         let sockaddr_data = match info.ai_family {
             AF_INET => {
-                if (info.ai_addrlen as usize) < std::mem::size_of::<sockaddr_in>() {
+                if (info.ai_addrlen as usize) < size_of::<sockaddr_in>() {
                     None
                 } else {
                     let sin = unsafe { ptr::read_unaligned(info.ai_addr as *const sockaddr_in) };
@@ -112,7 +112,7 @@ pub fn getaddrinfo(
                 }
             }
             AF_INET6 => {
-                if (info.ai_addrlen as usize) < std::mem::size_of::<sockaddr_in6>() {
+                if (info.ai_addrlen as usize) < size_of::<sockaddr_in6>() {
                     None
                 } else {
                     let sin6 = unsafe { ptr::read_unaligned(info.ai_addr as *const sockaddr_in6) };
@@ -162,31 +162,31 @@ pub fn getaddrinfo(
     for e in entries {
         let sockaddr_tuple = match e.sockaddr {
             SockAddrData::V4 { ip, port } => PyTuple::new(
-                py,
+                _py,
                 &[
-                    ip.into_pyobject(py)?.into_any(),
-                    port.into_pyobject(py)?.into_any(),
+                    ip.into_pyobject(_py)?.into_any(),
+                    port.into_pyobject(_py)?.into_any(),
                 ],
             )?,
             SockAddrData::V6 {
                 ip, port, flowinfo, scope_id,
             } => PyTuple::new(
-                py,
+                _py,
                 &[
-                    ip.into_pyobject(py)?.into_any(),
-                    port.into_pyobject(py)?.into_any(),
-                    flowinfo.into_pyobject(py)?.into_any(),
-                    scope_id.into_pyobject(py)?.into_any(),
+                    ip.into_pyobject(_py)?.into_any(),
+                    port.into_pyobject(_py)?.into_any(),
+                    flowinfo.into_pyobject(_py)?.into_any(),
+                    scope_id.into_pyobject(_py)?.into_any(),
                 ],
             )?,
         };
         let row = PyTuple::new(
-            py,
+            _py,
             &[
-                e.family.into_pyobject(py)?.into_any(),
-                e.socktype.into_pyobject(py)?.into_any(),
-                e.protocol.into_pyobject(py)?.into_any(),
-                e.cname.into_pyobject(py)?.into_any(),
+                e.family.into_pyobject(_py)?.into_any(),
+                e.socktype.into_pyobject(_py)?.into_any(),
+                e.protocol.into_pyobject(_py)?.into_any(),
+                e.cname.into_pyobject(_py)?.into_any(),
                 sockaddr_tuple.into_any(),
             ],
         )?;
