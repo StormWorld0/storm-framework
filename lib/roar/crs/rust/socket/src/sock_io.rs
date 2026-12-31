@@ -1,7 +1,7 @@
 use crate::prelude::*;
 use core::ptr::NonNull;
 use core::mem::{size_of, zeroed};
-
+use std::{mem, ptr};
 
 struct SendPtr(*const c_void);
 unsafe impl Send for SendPtr {}
@@ -13,7 +13,8 @@ impl Socket {
     #[pyo3(signature = (data, flags=0))]
     pub fn sendall(&self, _py: Python<'_>, data: &[u8], flags: u32) -> PyResult<isize> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func sendall"));
+            let msgs = format_errno(EBADF, "sendall".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let fd = self.fd;
@@ -26,7 +27,7 @@ impl Socket {
         let data_ptr = ptr.0 as usize;
 
         if self.timeout.is_some() {
-            self.setlimit_timeout(libc::SO_SNDTIMEO)?;
+            self.setlimit_timeout(SO_SNDTIMEO)?;
         }
 
         let mut total: usize = 0;
@@ -50,7 +51,7 @@ impl Socket {
         }
         
         if self.timeout.is_some() {
-            self.defer_timeout(libc::SO_SNDTIMEO)?;
+            self.defer_timeout(SO_SNDTIMEO)?;
         }
         
         Ok(total as isize)
@@ -64,13 +65,14 @@ impl Socket {
     #[pyo3(signature = (file, offset=None, count=0))]
     pub fn sendfileall(&self, _py: Python<'_>, file: &Bound<'_, PyAny>, offset: Option<u64>, count: usize) -> PyResult<isize> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func sendfileall"));
+            let msgs = format_errno(EBADF, "sendfileall".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
         let out_fd = self.fd;
         let in_fd = extract_fd(file)?;
 
         if self.timeout.is_some() {
-            self.setlimit_timeout(libc::SO_SNDTIMEO)?;
+            self.setlimit_timeout(SO_SNDTIMEO)?;
         }
 
         let has_offset = offset.is_some();
@@ -118,7 +120,7 @@ impl Socket {
         }
 
         if self.timeout.is_some() {
-            self.defer_timeout(libc::SO_SNDTIMEO)?;
+            self.defer_timeout(SO_SNDTIMEO)?;
         }
 
         Ok(total.min(isize::MAX as usize) as isize)
@@ -141,7 +143,8 @@ impl Socket {
         count: usize,
     ) -> PyResult<(isize, Option<off_t>)> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func sendfile"));
+            let msgs = format_errno(EBADF, "sendfile".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
         let out_fd = self.fd;
         let in_fd = extract_fd(file)?;
@@ -155,7 +158,7 @@ impl Socket {
         };
 
         if self.timeout.is_some() {
-            self.setlimit_timeout(libc::SO_SNDTIMEO)?;
+            self.setlimit_timeout(SO_SNDTIMEO)?;
         }
         let sent = _py.detach(|| unsafe {
             let off_ptr: *mut off_t = if off_bool {
@@ -166,7 +169,7 @@ impl Socket {
             libc::sendfile(out_fd, in_fd, off_ptr, to_send as size_t)
         });
         if self.timeout.is_some() {
-            self.defer_timeout(libc::SO_SNDTIMEO)?;
+            self.defer_timeout(SO_SNDTIMEO)?;
         }
 
         if sent < 0 {
@@ -183,7 +186,8 @@ impl Socket {
     #[pyo3(signature = (data, flags=0))]
     pub fn send(&self, _py: Python<'_>, data: &[u8], flags: u32) -> PyResult<isize> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func send"));
+            let msgs = format_errno(EBADF, "send".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let fd = self.fd;
@@ -196,13 +200,13 @@ impl Socket {
         let data_ptr = ptr.0 as usize;
 
         if self.timeout.is_some() {
-            self.setlimit_timeout(libc::SO_SNDTIMEO)?;
+            self.setlimit_timeout(SO_SNDTIMEO)?;
         }
         let sent = _py.detach(move || unsafe {
             libc::send(fd, data_ptr as *const c_void, len, flags as c_int)
         });
         if self.timeout.is_some() {
-            self.defer_timeout(libc::SO_SNDTIMEO)?;
+            self.defer_timeout(SO_SNDTIMEO)?;
         }
 
         if sent < 0 {
@@ -218,7 +222,8 @@ impl Socket {
     #[pyo3(signature = (bufsize=4096, flags=0))]
     pub fn recv(&self, _py: Python<'_>, bufsize: usize, flags: u32) -> PyResult<Py<PyBytes>> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func recv"));
+            let msgs = format_errno(EBADF, "recv".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
         
         if bufsize == 0 {
@@ -229,7 +234,7 @@ impl Socket {
         let len = bufsize;
 
         if self.timeout.is_some() {
-            self.setlimit_timeout(libc::SO_RCVTIMEO)?;
+            self.setlimit_timeout(SO_RCVTIMEO)?;
         }
         let (n, buf) = _py.detach(move || unsafe {
             let mut buf = vec![0u8; len];
@@ -238,7 +243,7 @@ impl Socket {
             (n, buf)
         });
         if self.timeout.is_some() {
-            self.defer_timeout(libc::SO_RCVTIMEO)?;
+            self.defer_timeout(SO_RCVTIMEO)?;
         }
 
         if n < 0 {
@@ -257,7 +262,7 @@ impl Socket {
         _py: Python<'_>,
         buffer: Vec<Vec<u8>>,
         ancdata: Option<&Bound<'_, PyAny>>,
-        address: Option<&Bound<'_, PyAny>>,
+        address: Option<&Bound<'_, PyTuple>>,
         flags: u32,
     ) -> PyResult<isize> {
         if self.fd < 0 {
@@ -267,7 +272,7 @@ impl Socket {
 
         let addr: Option<SockAddr> = match address {
             Some(tup) => {
-                let (host, port, flow, scope) = parse_args(_py, &tup, self)?;
+                let (host, port, flow, scope) = parse_args(_py, tup, self)?;
                 let sock_addr = SockAddr::parse_v46(&host, port, flow, scope)
                     .map_err(|errno| PyOSError::new_err((errno, "invalid socket address")))?;
                 Some(sock_addr)
@@ -279,7 +284,7 @@ impl Socket {
                 let (ptr, len) = sa.as_ptr_len();
                 (ptr as *mut c_void, len)
             }
-            None => (std::ptr::null_mut(), 0),
+            None => (ptr::null_mut(), 0),
         };
 
         let mut iovs: Vec<iovec> = buffer
@@ -311,8 +316,16 @@ impl Socket {
         msg.msg_controllen = ctrl_len;
         msg.msg_flags = 0;
 
+        if self.timeout.is_some() {
+            self.setlimit_timeout(SO_SNDTIMEO)?;
+        }
         let fd = self.fd;
-        let sent = _py.detach(|| unsafe { sendmsg(fd, &msg, flags as c_int) });
+        let sent = _py.detach(|| unsafe { 
+            sendmsg(fd, &msg, flags as c_int)
+        });
+        if self.timeout.is_some() {
+            self.defer_timeout(SO_SNDTIMEO)?;
+        }
 
         if sent < 0 {
             let errno = take_errno();
@@ -369,9 +382,17 @@ impl Socket {
         msg.msg_controllen = ctrl_len;
         msg.msg_flags = 0;
 
+        if self.timeout.is_some() {
+            self.setlimit_timeout(SO_RCVTIMEO)?;
+        }
         let fd = self.fd;
-        let n = _py.detach(|| unsafe { recvmsg(fd, &mut msg, flags as c_int) });
-
+        let n = _py.detach(|| unsafe {
+            recvmsg(fd, &mut msg, flags as c_int) 
+        });
+        if self.timeout.is_some() {
+            self.defer_timeout(SO_RCVTIMEO)?;
+        }
+        
         if n < 0 {
             let errno = take_errno();
             let msgs = format_errno(errno, "recvmsg".to_string());
@@ -384,9 +405,9 @@ impl Socket {
         let addr_py: Option<Py<PyTuple>> = if msg.msg_namelen > 0 {
             let (ip, port) = parse_sockaddr(&addr_storage, msg.msg_namelen)?;
             let tup = match addr_storage.ss_family as c_int {
-                libc::AF_INET6 => {
+                AF_INET6 => {
                     let ipv6 = unsafe {
-                        ptr::read_unaligned((&addr_storage as *const _ as *const libc::sockaddr_in6))
+                        ptr::read_unaligned(&addr_storage as *const _ as *const sockaddr_in6)
                     };
                     PyTuple::new(
                         _py,
@@ -429,7 +450,8 @@ impl Socket {
         flags: u32,
     ) -> PyResult<isize> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func sendto"));
+            let msgs = format_errno(EBADF, "sendto".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let (host, port, flow, scope) = parse_args(_py, address, self)?;
@@ -451,14 +473,14 @@ impl Socket {
         let data_ptr = ptr.0 as usize;
 
         if self.timeout.is_some() {
-            self.setlimit_timeout(libc::SO_SNDTIMEO)?;
+            self.setlimit_timeout(SO_SNDTIMEO)?;
         }
         let sent = _py.detach(move || unsafe {
             libc::sendto(fd, data_ptr as *const c_void, len, flags as c_int, 
                          addr_bits as *const sockaddr, addr_len)
         });
         if self.timeout.is_some() {
-            self.defer_timeout(libc::SO_SNDTIMEO)?;
+            self.defer_timeout(SO_SNDTIMEO)?;
         }
         
         if sent < 0 {
@@ -475,14 +497,15 @@ impl Socket {
     #[pyo3(signature = (bufsize=4096, flags=0))]
     pub fn recvfrom(&self, _py: Python<'_>, bufsize: usize, flags: u32) -> PyResult<(Py<PyBytes>, (String, u16))> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func recvfrom"));
+            let msgs = format_errno(EBADF, "recvfrom".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let fd = self.fd;
         let len = bufsize;
 
         if self.timeout.is_some() {
-            self.setlimit_timeout(libc::SO_RCVTIMEO)?;
+            self.setlimit_timeout(SO_RCVTIMEO)?;
         }
         let (n, buf, addrs, addr_len) = _py.detach(move || unsafe {
             let mut buf = vec![0u8; len];
@@ -496,7 +519,7 @@ impl Socket {
             (n, buf, addrs, addr_len)
         });
         if self.timeout.is_some() {
-            self.defer_timeout(libc::SO_RCVTIMEO)?;
+            self.defer_timeout(SO_RCVTIMEO)?;
         }
 
         if n < 0 {
