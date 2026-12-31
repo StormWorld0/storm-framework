@@ -1,5 +1,4 @@
 use crate::prelude::*;
-use libc::timeval;
 use std::mem::size_of;
 
 #[pyclass(subclass, module = "rustnet", name = "socket")]
@@ -34,7 +33,7 @@ impl Socket {
     /// Nsectotimeval -> Creates a POSIX timeval structure for use in the setsockopttimeval function.
     /// The implemented time format is ms example: float 0.1 = 0.1ms!
     #[pyo3(signature = (nsec=None))]
-    pub fn nsectotimeval(&self, nsec: Option<f64>) -> timeval {
+    pub fn nsectotimeval(&self, nsec: Option<f64>) -> (time_t, suseconds_t) {
         let nsec = nsec.map(|s| s * 1_000_000_000.0);
         let vsec: i64 = match nsec {
             Some(v) if v.is_finite() => {
@@ -53,10 +52,7 @@ impl Socket {
             sec += 1;
         }
 
-        timeval {
-            tv_sec: sec as time_t,
-            tv_usec: usec as suseconds_t,
-        }
+        (sec as time_t, usec as suseconds_t)
     }
 
     /// Setsockopttimeval -> Change the timeout limit on the socket descriptor file.
@@ -64,11 +60,16 @@ impl Socket {
     /// `opt` = Can be filled with SO_SNDTIMEO or SO_RCVTIMEO!
     /// `tv` = Can accept timeval structure from the result of nsectotimeval function!
     #[pyo3(signature = (opt, tv))]
-    pub fn setsockopttimeval(&self, opt: u32, tv: timeval) -> PyResult<()> {
+    pub fn setsockopttimeval(&self, opt: u32, tv: (time_t, suseconds_t)) -> PyResult<()> {
         if self.fd < 0 {
             let msgs = format_errno(EBADF, "setsockopttimeval".to_string());
             return Err(PyOSError::new_err((EBADF, msgs)));
         }
+
+        let tvl = timeval {
+            tv_sec: tv.0,
+            tv_usec: tv.1,
+        };
         
         let optname = opt as c_int;
         let optlen = size_of::<timeval>() as socklen_t;
@@ -79,7 +80,7 @@ impl Socket {
 
         let rc = unsafe {
             libc::setsockopt(self.fd, SOL_SOCKET, optname,
-                             &tv as *const timeval as *const c_void, optlen)
+                             &tvl as *const timeval as *const c_void, optlen)
         };
         
         if rc < 0 {
