@@ -48,10 +48,10 @@ use pyo3::prelude::*;
 ///     getblocking() -> Get the blocking or non-blocking status of a file descriptor!
 ///
 /// List of constants prefixes :
-/// AF_, PF_, SOCK_, IPPROTO_, IPPORT_, INADDR_, SOL_, 
-/// SO_, TCP_, UDP_, IP_, IPV6_, MSG_, SHUT_, SOMAXCONN, 
-/// AI_, EAI_, NI_.
-/// Use of constants example: rustnet.AF_INET, rustnet.SOCK_STREM.
+///     AF_, PF_, SOCK_, IPPROTO_, IPPORT_, INADDR_, SOL_, 
+///     SO_, TCP_, UDP_, IP_, IPV6_, MSG_, SHUT_, SOMAXCONN, 
+///     AI_, EAI_, NI_.
+/// Use of constants example: rustnet.AF_INET, rustnet.SOCK_STREAM.
 /// Constants are taken directly from libc on the operating system,
 /// so availability will depend on the operating system.
 #[pymodule]
