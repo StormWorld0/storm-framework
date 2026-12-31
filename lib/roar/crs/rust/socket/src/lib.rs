@@ -28,6 +28,7 @@ use pyo3::prelude::*;
 ///     accept() -> Accepting connected client connections!
 ///     detach() -> Transferring ownership of File Descriptor!
 ///     shutdown() -> Sending EOF signal on send/recv operation!
+///     fileno() -> Retrieving available socket descriptor files!
 ///     close() -> Closing the active socket connection!
 ///     sendall() -> Sending byte data and ensuring all data is sent!
 ///     send() -> Sending byte data without ensuring all data is sent!
