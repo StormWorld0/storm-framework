@@ -8,7 +8,9 @@ use std::net::{Ipv4Addr, Ipv6Addr};
 use std::ffi::{CStr, CString};
 use std::ptr;
 
-
+/// Getaddrinfo -> Translates hostnames and connection information into a list of socket addresses ready to use!
+/// This function can return [(family, socktype, protocol, canonname (sockaddr))]
+/// It has arguments (host=None, serv=None, family=0, type=0, proto=0, flags=0).
 #[pyfunction]
 #[pyo3(signature = (host=None, serv=None, family=0, stype=0, proto=0, flags=0))]
 pub fn getaddrinfo(
@@ -16,7 +18,7 @@ pub fn getaddrinfo(
     host: Option<&str>,
     serv: Option<&str>,
     family: u32,
-    stype: u32,
+    r#type: u32,
     proto: u32,
     flags: u32,
 ) -> PyResult<Vec<Py<PyTuple>>> {
@@ -200,27 +202,21 @@ struct ConstPtr<T>(*const T);
 unsafe impl<T> Send for ConstPtr<T> {}
 unsafe impl<T> Sync for ConstPtr<T> {}
 
+/// Getnameinfo -> Performs a change operation from an address and returns (hostname, service) in tuple form!
+/// This function has 2 arguments (address, flags=0)
+/// the *address* argument can accept 2 or 4 elements in one tuple!
 #[pyfunction]
-#[pyo3(signature = (host, port, flowinfo=0, scope_id=0, flags=0))]
+#[pyo3(signature = (address, flags=0))]
 pub fn getnameinfo(
     _py: Python<'_>,
-    host: &str,
-    port: u16,
-    flowinfo: u32,
-    scope_id: u32,
-    flags: i32,
+    address: &Bound<'_, PyTuple>,
 ) -> PyResult<(String, String)> {
-    let (ip_part, zone_scope) = parse_ip_and_zone(host.trim());
-    let effective_scope_id = if scope_id != 0 {
-        scope_id
-    } else {
-        zone_scope.unwrap_or(0)
-    };
+    let (host, port, flowinfo, scope_id) = parse_args_2(address);
 
     let mut storage: sockaddr_storage = unsafe { zeroed() };
     let salen: socklen_t;
 
-    if let Ok(v4) = ip_part.parse::<Ipv4Addr>() {
+    if let Ok(v4) = host.as_str().parse::<Ipv4Addr>() {
         let sin = sockaddr_in {
             #[cfg(any(
                 target_os = "macos",
@@ -241,7 +237,7 @@ pub fn getnameinfo(
             ptr::write_unaligned(&mut storage as *mut _ as *mut sockaddr_in, sin);
         }
         salen = size_of::<sockaddr_in>() as socklen_t;
-    } else if let Ok(v6) = ip_part.parse::<Ipv6Addr>() {
+    } else if let Ok(v6) = host.as_str().parse::<Ipv6Addr>() {
         let sin6 = sockaddr_in6 {
             #[cfg(any(
                 target_os = "macos",
@@ -257,7 +253,7 @@ pub fn getnameinfo(
             sin6_addr: in6_addr {
                 s6_addr: v6.octets(),
             },
-            sin6_scope_id: effective_scope_id,
+            sin6_scope_id: scope_id,
         };
         unsafe {
             ptr::write_unaligned(&mut storage as *mut _ as *mut sockaddr_in6, sin6);
@@ -307,5 +303,29 @@ pub fn getnameinfo(
         .to_string_lossy()
         .into_owned();
     Ok((host_out, serv_out))
+}
+
+/// Gethostname -> Gets the hostname of the local network and returns it as a string!
+#[pyfunction]
+pub fn gethostname() -> PyResult<String> {
+    let mut buf = vec![0u8; 256];
+    let len = buf.len();
+
+    let rc = unsafe { libc::gethostname(buf.as_mut_ptr() as *mut c_char, len) };
+    if rc < 0 {
+        let errno = take_errno();
+        let msg = format_errno(errno, "gethostname".to_string());
+        return Err(PyOSError::new_err((errno, msg)));
+    }
+    if let Some(last) = buf.last_mut() {
+        *last = 0;
+    }
+    
+    let cstr = unsafe { CStr::from_ptr(buf.as_ptr() as *const c_char) };
+    let os_str = OsString::from_vec(cstr.to_bytes().to_vec());
+
+    os_str
+        .into_string()
+        .map_err(|_| PyOSError::new_err((EILSEQ, "hostname is not valid UTF-8")))
 }
 
