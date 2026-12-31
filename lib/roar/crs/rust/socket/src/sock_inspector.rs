@@ -5,9 +5,10 @@ use std::mem::size_of;
 impl Socket {
     pub fn getpeername(&self) -> PyResult<(String, u16)> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func getpeername"));
+            let msgs = format_errno(EBADF, "getpeername".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
-
+        
         let mut addr: sockaddr_storage = unsafe {
             std::mem::zeroed()
         };
@@ -28,7 +29,8 @@ impl Socket {
 
     pub fn getsockname(&self) -> PyResult<(String, u16)> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func getsockname"));
+            let msgs = format_errno(EBADF, "getsockname".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let mut addr: sockaddr_storage = unsafe {
