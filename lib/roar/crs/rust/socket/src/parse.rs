@@ -99,17 +99,16 @@ pub fn parse_ip_and_zone(ip_str: &str) -> (&str, Option<u32>) {
 pub fn parse_args(
     _py: Python<'_>,
     addr: &Bound<'_, PyTuple>, 
-    cls: Option<&Socket>,
+    cls: &Socket,
 ) -> PyResult<(String, u16, u32, u32)> {
     let len = addr.len();
     if len < 2 || len > 4 {
         return Err(PyTypeError::new_err("address only supports 2 or 4 elements"));
     }
-
-    let (family, stype, proto): (u32, u32, u32) = match cls {
-        Some(s) => (s.family as u32, s.stype as u32, s.proto as u32),
-        None => (0, 0, 0),
-    };
+    
+    let family: u32 = self.family as u32;
+    let stype: u32 = self.stype as u32;
+    let proto: u32 = self.proto as u32;
     let flags: u32 = 0;
 
     let host: String = addr.get_item(0)?.extract()?;
