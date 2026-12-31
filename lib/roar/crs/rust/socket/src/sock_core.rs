@@ -36,7 +36,8 @@ impl Socket {
     #[pyo3(signature = (address))]
     pub fn bind(&self, _py: Python<'_>, address: &Bound<'_, PyTuple>) -> PyResult<()> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func bind"));
+            let msgs = format_errno(EBADF, "bind".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let (host, port, flow, scope) = parse_args(_py, address, self)?;
@@ -62,7 +63,8 @@ impl Socket {
     #[pyo3(signature = (backlog=128))]
     pub fn listen(&self, backlog: u32) -> PyResult<()> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func listen"));
+            let msgs = format_errno(EBADF, "listen".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let rc = unsafe {
@@ -79,7 +81,8 @@ impl Socket {
 
     pub fn accept(&self, _py: Python<'_>) -> PyResult<(Py<Self>, (String, u16))> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func accept"));
+            let msgs = format_errno(EBADF, "accept".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
         let fd = self.fd;
         
@@ -115,7 +118,8 @@ impl Socket {
     #[pyo3(signature = (address))]
     pub fn connect(&self, _py: Python<'_>, address: &Bound<'_, PyTuple>) -> PyResult<()> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func connect"));
+            let msgs = format_errno(EBADF, "connect".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let (host, port, flow, scope) = parse_args(_py, address, self)?;
@@ -129,13 +133,13 @@ impl Socket {
         let fd = self.fd;
 
         if self.timeout.is_some() {
-            self.setlimit_timeout(libc::SO_SNDTIMEO)?;
+            self.setlimit_timeout(SO_SNDTIMEO)?;
         }
         let rc = _py.detach(move || unsafe {
             libc::connect(fd, addr_bits as *const sockaddr, len)
         });
         if self.timeout.is_some() {
-            self.defer_timeout(libc::SO_SNDTIMEO)?;
+            self.defer_timeout(SO_SNDTIMEO)?;
         }
         
         if rc < 0 {
@@ -148,7 +152,8 @@ impl Socket {
 
     pub fn detach(&mut self) -> PyResult<c_int> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func shutdown"));
+            let msgs = format_errno(EBADF, "detach".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let fd = self.fd;
@@ -159,7 +164,8 @@ impl Socket {
 
     pub fn shutdown(&self, how: u32) -> PyResult<()> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func shutdown"));
+            let msgs = format_errno(EBADF, "shutdown".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let rc = unsafe {
@@ -176,7 +182,8 @@ impl Socket {
 
     pub fn close(&mut self) -> PyResult<()> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func close"));
+            let msgs = format_errno(EBADF, "close".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
         
         let rc = unsafe {
