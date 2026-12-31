@@ -5,20 +5,22 @@ use crate::prelude::*;
 impl Socket {
     pub fn fileno(&self) -> PyResult<c_int> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func fileno"));
+            let msgs = format_errno(EBADF, "fileno".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
         Ok(self.fd)
     }
 
     pub fn setblocking(&self, flag: bool) -> PyResult<()> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func setblocking"));
+            let msgs = format_errno(EBADF, "setblocking".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let fl = unsafe { libc::fcntl(self.fd, F_GETFL, 0) };
         if fl < 0 {
             let errno = take_errno();
-            let msg = format_errno(errno, "fcntl(F_GETFL) setblocking".to_string());
+            let msg = format_errno(errno, "setblocking".to_string());
             return Err(PyOSError::new_err((errno, msg)));
         }
 
@@ -35,7 +37,7 @@ impl Socket {
         };
         if rc < 0 {
             let errno = take_errno();
-            let msg = format_errno(errno, "fcntl(F_SETFL) setblocking".to_string());
+            let msg = format_errno(errno, "setblocking".to_string());
             return Err(PyOSError::new_err((errno, msg)));
         }
         Ok(())
@@ -43,13 +45,14 @@ impl Socket {
 
     pub fn getblocking(&self) -> PyResult<bool> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func getblocking"));
+            let msgs = format_errno(EBADF, "getblocking".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let fl = unsafe { libc::fcntl(self.fd, F_GETFL, 0) };
         if fl < 0 {
             let errno = take_errno();
-            let msg = format_errno(errno, "fcntl(F_GETFL) getblocking".to_string());
+            let msg = format_errno(errno, "getblocking".to_string());
             return Err(PyOSError::new_err((errno, msg)));
         }
         Ok((fl & O_NONBLOCK) == 0)
