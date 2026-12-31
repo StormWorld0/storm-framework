@@ -5,7 +5,8 @@ impl Socket {
     #[pyo3(signature = (level, name, value=0))]
     pub fn setsockopt(&self, level: u32, name: u32, value: u32) -> PyResult<()> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func setsockopt"));
+            let msgs = format_errno(EBADF, "setsockopt".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let value: c_int = value as i32;
@@ -24,11 +25,12 @@ impl Socket {
 
     pub fn getsockopt(&self, level: u32, name: u32) -> PyResult<c_int> {
         if self.fd < 0 {
-            return Err(PyOSError::new_err("FD socket is not available in func getsockopt"));
+            let msgs = format_errno(EBADF, "getsockopt".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
         }
 
         let mut value: c_int = 0;
-        let mut len = std::mem::size_of::<libc::c_int>() as libc::socklen_t;
+        let mut len = std::mem::size_of::<libc::c_int>() as socklen_t;
         
         let rc = unsafe {
             libc::getsockopt(self.fd, level as c_int, name as c_int,
@@ -50,7 +52,6 @@ impl Socket {
     }
 
     pub fn gettimeout(&self) -> Option<f64> {
-        // Can return None
         self.timeout
     }
 }
