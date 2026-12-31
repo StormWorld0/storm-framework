@@ -316,12 +316,18 @@ impl Socket {
         msg.msg_controllen = ctrl_len;
         msg.msg_flags = 0;
 
+        struct MsgAddr(usize);
+        unsafe impl Send for MsgAddr {}
+        unsafe impl Sync for MsgAddr {}
+
         if self.timeout.is_some() {
             self.setlimit_timeout(SO_SNDTIMEO)?;
         }
+        let msg_addr = MsgAddr((&mut msg as *mut msghdr) as usize);
         let fd = self.fd;
-        let sent = _py.detach(|| unsafe { 
-            sendmsg(fd, &msg, flags as c_int)
+        let sent = _py.detach(move || unsafe {
+            let msg_ref = &mut *(msg_addr.0 as *mut msghdr);
+            sendmsg(fd, msg_ref, flags as c_int)
         });
         if self.timeout.is_some() {
             self.defer_timeout(SO_SNDTIMEO)?;
