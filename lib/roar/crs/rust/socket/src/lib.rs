@@ -38,6 +38,10 @@ use pyo3::prelude::*;
 ///     sendfile() -> Send files in count number without looping operation!
 ///     sendto() -> Send data to the specified address!
 ///     recvfrom() -> Read the buffer received from the kernel and see who sent it!
+///     sendmsg() -> Sending data and/or ancillary data via socket!
+///     recvmsg() -> Receive data and/or ancillary data via socket!
+///     nsectotimeval() -> Creating a POSIX timeval structure!
+///     setsockopttimeval() -> Change the timeout limit on the socket descriptor file!
 ///     setsockopt() -> Change options on socket descriptor file!
 ///     getsockopt() -> Get the options that the socket file descriptor has!
 ///     getsockname() -> Get the address currently in use!
