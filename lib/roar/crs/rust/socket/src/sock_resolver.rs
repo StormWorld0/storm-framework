@@ -212,7 +212,7 @@ pub fn getnameinfo(
     address: &Bound<'_, PyTuple>,
     flags: u32,
 ) -> PyResult<(String, String)> {
-    let (host, port, flowinfo, scope_id) = parse_args_2(address);
+    let (host, port, flowinfo, scope_id) = parse_args_2(address)?;
 
     let mut storage: sockaddr_storage = unsafe { zeroed() };
     let salen: socklen_t;
