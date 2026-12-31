@@ -15,7 +15,7 @@ use pyo3::prelude::*;
 
 /// rustnet -> A pymodule is the first entry point and registers pyclass, pyfunction, etc.
 /// Rustnet pymodule register list:
-///     consts -> A large list containing constants to use in socket operations.
+///     constants -> A large list containing constants to use in socket operations.
 ///     socket -> A pyclass socket module to create socket network operations.
 ///     getaddrinfo -> A pyfunction that translates hostname and network information.
 ///     getnameinfo -> A pyfunction that performs resolution of a socket address into a hostname and service name.
