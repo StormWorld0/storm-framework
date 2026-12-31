@@ -74,7 +74,7 @@ impl Socket {
         let optname = opt as c_int;
         let optlen = size_of::<timeval>() as socklen_t;
 
-        if optname != SO_SNDTIMEO && optname != SO_RCVTIMEO {
+        if !matches!(optname, SO_SNDTIMEO | SO_RCVTIMEO) {
             return Err(PyValueError::new_err("opt value not supported"));
         }
 
