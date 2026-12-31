@@ -106,9 +106,9 @@ pub fn parse_args(
         return Err(PyTypeError::new_err("address only supports 2 or 4 elements"));
     }
     
-    let family: u32 = self.family as u32;
-    let stype: u32 = self.stype as u32;
-    let proto: u32 = self.proto as u32;
+    let family: u32 = cls.family as u32;
+    let stype: u32 = cls.stype as u32;
+    let proto: u32 = cls.proto as u32;
     let flags: u32 = 0;
 
     let host: String = addr.get_item(0)?.extract()?;
