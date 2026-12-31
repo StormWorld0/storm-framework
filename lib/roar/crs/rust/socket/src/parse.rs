@@ -1,6 +1,7 @@
 use crate::sock_resolver as sock;
 use crate::prelude::*;
-use std::mem::{size_of, zeroed};
+use std::ptr;
+use std::mem::{size_of, zeroed, self, align_of};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 pub enum SockAddr {
@@ -167,4 +168,206 @@ pub fn parse_args_2(addr: &Bound<'_, PyTuple>) -> PyResult<(String, u16, u32, u3
     };
     
     Ok((host, port, flow, scope))
+}
+
+#[repr(align(16))]
+pub struct AlignedControlBuf {
+    data: Vec<u8>,
+}
+
+impl AlignedControlBuf {
+    pub fn zeroed(len: usize) -> Self {
+        Self { data: vec![0u8; len] }
+    }
+
+    pub fn as_mut_ptr_and_len(&mut self) -> (*mut c_void, usize) {
+        if self.data.is_empty() {
+            (ptr::null_mut(), 0)
+        } else {
+            (self.data.as_mut_ptr().cast::<c_void>(), self.data.len())
+        }
+    }
+}
+
+enum CmsgPayload {
+    Raw(Vec<u8>),
+    Fds(Vec<c_int>),
+}
+
+impl CmsgPayload {
+    fn byte_len(&self) -> usize {
+        match self {
+            Self::Raw(b) => b.len(),
+            Self::Fds(fds) => fds.len() * size_of::<c_int>(),
+        }
+    }
+}
+
+/// `ancdata` format: iterable of `(level, cmsg_type, data)`.
+/// For `(SOL_SOCKET, SCM_RIGHTS)`, `data` can be an iterable of `int` (raw FD)
+/// or a `bytes`-like whose length is a multiple of `size_of::<c_int>()`.
+pub fn pack_ancdata(
+    py: Python<'_>,
+    ancdata: Option<&Bound<'_, PyAny>>,
+) -> PyResult<Option<AlignedControlBuf>> {
+    let Some(obj) = ancdata else {
+        return Ok(None);
+    };
+    if obj.is_none() {
+        return Ok(None);
+    }
+
+    let items: Vec<(c_int, c_int, Py<PyAny>)> = obj.extract()?;
+    if items.is_empty() {
+        return Ok(None);
+    }
+
+    let mut total_space: usize = 0;
+    let mut entries: Vec<(c_int, c_int, CmsgPayload)> = Vec::with_capacity(items.len());
+
+    for (level, ctype, payload) in items {
+        let bound = payload.bind(py);
+        let parsed = if level == SOL_SOCKET && ctype == SCM_RIGHTS {
+            if let Ok(fds) = bound.extract::<Vec<c_int>>() {
+                for &fd in &fds {
+                    if fd < 0 {
+                        return Err(PyValueError::new_err("SCM_RIGHTS fd must be non-negative"));
+                    }
+                }
+                CmsgPayload::Fds(fds)
+            } else {
+                let raw: Vec<u8> = bound.extract()?;
+                if raw.len() % size_of::<c_int>() != 0 {
+                    return Err(PyValueError::new_err(
+                        "SCM_RIGHTS payload length must be multiple of sizeof(c_int)",
+                    ));
+                }
+                let mut fds = Vec::with_capacity(raw.len() / size_of::<c_int>());
+                for chunk in raw.chunks_exact(size_of::<c_int>()) {
+                    let fd = c_int::from_ne_bytes(chunk.try_into().unwrap());
+                    if fd < 0 {
+                        return Err(PyValueError::new_err("SCM_RIGHTS fd must be non-negative"));
+                    }
+                    fds.push(fd);
+                }
+                CmsgPayload::Fds(fds)
+            }
+        } else {
+            let raw: Vec<u8> = bound.extract()?;
+            CmsgPayload::Raw(raw)
+        };
+
+        let len_u32 = u32::try_from(parsed.byte_len())
+            .map_err(|_| PyOverflowError::new_err("ancdata entry too large"))?;
+        let space = unsafe { CMSG_SPACE(len_u32 as c_uint) } as usize;
+        total_space = total_space
+            .checked_add(space)
+            .ok_or_else(|| PyOverflowError::new_err("ancdata total size overflow"))?;
+
+        entries.push((level, ctype, parsed));
+    }
+
+    let mut buf = AlignedControlBuf::zeroed(total_space);
+
+    unsafe {
+        let mut hdr: msghdr = mem::zeroed();
+        let (ptr_ctrl, len_ctrl) = buf.as_mut_ptr_and_len();
+        hdr.msg_control = ptr_ctrl;
+        hdr.msg_controllen = len_ctrl as _;
+
+        let mut cmsg: *mut cmsghdr = CMSG_FIRSTHDR(&hdr);
+        for (level, ctype, payload) in entries {
+            if cmsg.is_null() {
+                return Err(PyValueError::new_err("control buffer overflow during pack"));
+            }
+
+            let data_len = payload.byte_len();
+            let data_len_u32 = u32::try_from(data_len)
+                .map_err(|_| PyOverflowError::new_err("cmsg length overflow"))?;
+
+            (*cmsg).cmsg_level = level;
+            (*cmsg).cmsg_type = ctype;
+            (*cmsg).cmsg_len = CMSG_LEN(data_len_u32 as c_uint) as _;
+
+            let dst: *mut c_uchar = CMSG_DATA(cmsg);
+            match payload {
+                CmsgPayload::Raw(bytes) => {
+                    if !bytes.is_empty() {
+                        ptr::copy_nonoverlapping(bytes.as_ptr(), dst, bytes.len());
+                    }
+                }
+                CmsgPayload::Fds(fds) => {
+                    for (i, fd) in fds.iter().enumerate() {
+                        let target = (dst as *mut c_int).add(i);
+                        ptr::write_unaligned(target, *fd);
+                    }
+                }
+            }
+            cmsg = CMSG_NXTHDR(&hdr, cmsg);
+        }
+    }
+    Ok(Some(buf))
+}
+
+/// Unpack `msg_control` from `msghdr` into `list[(level, cmsg_type, payload)]`.
+/// - `SCM_RIGHTS` -> `list[int]` (New raw FD in this process; must be closed/wrap by the caller).
+/// - Others -> raw `bytes` (POSIX wire-faithful).
+pub fn unpack_ancdata(py: Python<'_>, msg: &msghdr) -> PyResult<Py<PyList>> {
+    let list = PyList::empty(py);
+    if msg.msg_control.is_null() || msg.msg_controllen == 0 {
+        return Ok(list.unbind());
+    }
+    
+    if (msg.msg_control as usize) % align_of::<cmsghdr>() != 0 {
+        return Err(PyValueError::new_err("unaligned msg_control pointer"));
+    }
+
+    unsafe {
+        let ctrl_start = msg.msg_control as usize;
+        let ctrl_end = ctrl_start.saturating_add(msg.msg_controllen as usize);
+        let hdr_overhead = CMSG_LEN(0) as usize;
+
+        let mut cmsg = CMSG_FIRSTHDR(msg);
+        while !cmsg.is_null() {
+            let cur = cmsg as usize;
+            if cur < ctrl_start || cur >= ctrl_end {
+                break;
+            }
+
+            let level = (*cmsg).cmsg_level;
+            let ctype = (*cmsg).cmsg_type;
+            let cmsg_len = (*cmsg).cmsg_len as usize;
+            if cmsg_len < hdr_overhead || cur.saturating_add(cmsg_len) > ctrl_end {
+                break;
+            }
+
+            let data_len = cmsg_len - hdr_overhead;
+            let src: *mut c_uchar = CMSG_DATA(cmsg);
+
+            let payload_py: Py<PyAny> = if level == SOL_SOCKET && ctype == SCM_RIGHTS {
+                let count = data_len / size_of::<c_int>();
+                let mut fds = Vec::with_capacity(count);
+                for i in 0..count {
+                    let fd = ptr::read_unaligned((src as *const c_int).add(i));
+                    fds.push(fd);
+                }
+                PyList::new(py, &fds)?.into_any().unbind()
+            } else {
+                let slice = std::slice::from_raw_parts(src, data_len);
+                PyBytes::new(py, slice).into_any().unbind()
+            };
+
+            let item = PyTuple::new(
+                py,
+                &[
+                    level.into_pyobject(py)?.into_any(),
+                    ctype.into_pyobject(py)?.into_any(),
+                    payload_py.bind(py).clone(),
+                ],
+            )?;
+            list.append(item)?;
+            cmsg = CMSG_NXTHDR(msg, cmsg);
+        }
+    }
+    Ok(list.unbind())
 }
