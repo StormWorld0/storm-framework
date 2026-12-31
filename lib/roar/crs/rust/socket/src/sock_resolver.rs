@@ -5,7 +5,7 @@ use libc::{
 };
 use std::mem::{size_of, zeroed};
 use std::net::{Ipv4Addr, Ipv6Addr};
-use std::ffi::{CStr, CString};
+use std::ffi::{CStr, CString, OsString};
 use std::ptr;
 
 /// Getaddrinfo -> Translates hostnames and connection information into a list of socket addresses ready to use!
@@ -33,7 +33,7 @@ pub fn getaddrinfo(
 
     let mut hints: addrinfo = unsafe { std::mem::zeroed() };
     hints.ai_family = family as c_int;
-    hints.ai_socktype = stype as c_int;
+    hints.ai_socktype = r#type as c_int;
     hints.ai_protocol = proto as c_int;
     hints.ai_flags = flags as c_int;
 
