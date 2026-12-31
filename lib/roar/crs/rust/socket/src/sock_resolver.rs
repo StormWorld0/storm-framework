@@ -12,7 +12,7 @@ use std::ptr;
 /// This function can return [(family, socktype, protocol, canonname (sockaddr))]
 /// It has arguments (host=None, serv=None, family=0, type=0, proto=0, flags=0).
 #[pyfunction]
-#[pyo3(signature = (host=None, serv=None, family=0, stype=0, proto=0, flags=0))]
+#[pyo3(signature = (host=None, serv=None, family=0, r#type=0, proto=0, flags=0))]
 pub fn getaddrinfo(
     py: Python<'_>,
     host: Option<&str>,
@@ -210,6 +210,7 @@ unsafe impl<T> Sync for ConstPtr<T> {}
 pub fn getnameinfo(
     _py: Python<'_>,
     address: &Bound<'_, PyTuple>,
+    flags: u32,
 ) -> PyResult<(String, String)> {
     let (host, port, flowinfo, scope_id) = parse_args_2(address);
 
