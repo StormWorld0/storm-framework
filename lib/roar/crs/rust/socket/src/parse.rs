@@ -145,3 +145,27 @@ pub fn parse_args(
 
     Ok((fhost, fport, flow, scope))
 }
+
+// Used by getnameinfo
+pub fn parse_args_2(addr: &Bound<'_, PyTuple>) -> PyResult<(String, u16, u32, u32)> {
+    let len = addr.len();
+    if len < 2 || len > 4 {
+        return Err(PyTypeError::new_err("address only supports 2 or 4 elements"));
+    }
+
+    let host: String = addr.get_item(0)?.extract()?;
+    let port: u16 = addr.get_item(1)?.extract()?;
+    
+    let flow: u32 = if len >= 3 {
+        addr.get_item(2)?.extract()?
+    } else {
+        0
+    };
+    let scope: u32 = if len >= 4 {
+        addr.get_item(3)?.extract()?
+    } else {
+        0
+    };
+    
+    Ok((host, port, flow, scope))
+}
