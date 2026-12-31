@@ -8,7 +8,6 @@ unsafe impl Send for SendPtr {}
 
 #[pymethods]
 impl Socket {
-
     /// Sendall -> Loops bytes until the end and returns the number of successfully sent bytes.
     /// This function has 2 arguments (data, flags=0).
     #[pyo3(signature = (data, flags=0))]
@@ -250,6 +249,82 @@ impl Socket {
         
         let n = n as usize;
         Ok(PyBytes::new(_py, &buf[..n]).unbind())
+    }
+
+    #[pyo3(signature = (buffer, ancdata=None, address=None, flags=0))]
+    pub fn sendmsg(
+        &self,
+        _py: Python<'_>,
+        buffer: Vec<Vec<u8>>,
+        ancdata: Option<&Bound<'_, PyAny>>,
+        address: Option<&Bound<'_, PyAny>>,
+        flags: u32,
+    ) -> PyResult<isize> {
+        if self.fd < 0 {
+            let msgs = format_errno(EBADF, "sendmsg".to_string());
+            return Err(PyOSError::new_err((EBADF, msgs)));
+        }
+
+        let addr: Option<SockAddr> = match address {
+            Some(tup) => {
+                let (host, port, flow, scope) = parse_args(_py, &tup, self)?;
+                let sock_addr = SockAddr::parse_v46(&host, port, flow, scope)
+                    .map_err(|errno| PyOSError::new_err((errno, "invalid socket address")))?;
+                Some(sock_addr)
+            }
+            None => None,   
+        };
+        let (addr_ptr, addr_len): (*mut c_void, socklen_t) = match addr.as_ref() {
+            Some(sa) => {
+                let (ptr, len) = sa.as_ptr_len();
+                (ptr as *mut c_void, len)
+            }
+            None => (std::ptr::null_mut(), 0),
+        };
+
+        let mut iovs: Vec<iovec> = buffer
+            .iter()
+            .map(|b| iovec {
+                iov_base: b.as_ptr() as *mut c_void,
+                iov_len: b.len(),
+            })
+            .collect();
+
+        let mut ctrl = pack_ancdata(_py, ancdata)?;
+        let (ctrl_ptr, ctrl_len) = match ctrl.as_mut() {
+            Some(b) => {
+                let (p, l) = b.as_mut_ptr_and_len();
+                (p, l as _)
+            }
+            None => (ptr::null_mut(), 0),
+        };
+        let mut msg: msghdr = unsafe { mem::zeroed() };
+        msg.msg_name = addr_ptr as *mut c_void;
+        msg.msg_namelen = addr_len;
+        msg.msg_iov = if iovs.is_empty() {
+            ptr::null_mut()
+        } else {
+            iovs.as_mut_ptr()
+        };
+        msg.msg_iovlen = iovs.len() as _;
+        msg.msg_control = ctrl_ptr;
+        msg.msg_controllen = ctrl_len;
+        msg.msg_flags = 0;
+
+        let fd = self.fd;
+        let sent = _py.detach(|| unsafe { sendmsg(fd, &msg, flags as c_int) });
+
+        drop(iovs);
+        drop(buffer);
+        drop(addr);
+        drop(ctrl);
+
+        if sent < 0 {
+            let errno = take_errno();
+            let msgs = format_errno(errno, "sendmsg".to_string());
+            return Err(PyOSError::new_err((errno, msgs)));
+        }
+        Ok(sent as isize)
     }
 
     /// Sendto -> Sends bytes and returns the number of bytes successfully sent!
