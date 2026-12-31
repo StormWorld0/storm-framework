@@ -1,4 +1,5 @@
 use crate::prelude::*;
+use libc::timeval;
 use std::mem::size_of;
 
 #[pyclass(subclass, module = "rustnet", name = "socket")]
