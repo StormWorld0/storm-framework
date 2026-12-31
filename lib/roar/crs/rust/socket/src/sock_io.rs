@@ -382,12 +382,17 @@ impl Socket {
         msg.msg_controllen = ctrl_len;
         msg.msg_flags = 0;
 
+        struct MsgPtr(*mut msghdr);
+        unsafe impl Send for MsgPtr {}
+
         if self.timeout.is_some() {
             self.setlimit_timeout(SO_RCVTIMEO)?;
         }
+        let msg_ptr = MsgPtr(&mut msg);
         let fd = self.fd;
-        let n = _py.detach(|| unsafe {
-            recvmsg(fd, &mut msg, flags as c_int) 
+        let n = _py.detach(move || unsafe {
+            let msg_ref = &mut *msg_ptr.0;
+            recvmsg(fd, msg_ref, flags as c_int) 
         });
         if self.timeout.is_some() {
             self.defer_timeout(SO_RCVTIMEO)?;
