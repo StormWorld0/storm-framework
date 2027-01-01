@@ -1,6 +1,6 @@
 import time
 import threading
-from lib import rustnet 
+from lib import rustnet
 
 metadata = {
     "Name": "Testing Listener Socket",
@@ -34,6 +34,7 @@ def execute(options, log):
         log.printi("Bound to Address =>", f"{host}:{port}")
 
         client_handler = []
+
         def accept_worker():
             conn, resp = srv_sock.accept()
             client_handler.append((conn, resp))
