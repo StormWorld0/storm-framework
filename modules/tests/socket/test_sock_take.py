@@ -17,7 +17,7 @@ REQUIRED_OPTIONS = {"HOST": "", "PORT": ""}
 
 def execute(options, log):
     host = options.get("HOST")
-    port = options.get("PORT")
+    port = int(options.get("PORT"))
 
     try:
         _sock = _socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -39,22 +39,20 @@ def execute(options, log):
             f"Host: {host}\r\n"
             f"Connection: close\r\n"
             f"\r\n"
-        )
+        ).encode()
 
         resp = sock.sendall(data)
         if not resp:
             log.printw("Failed to send data =>", resp)
             return
 
-        resp = sock.recv(1029)
-        if not resp.ok:
-            log.printw("Failed to receive data =>", resp.message)
+        resp = sock.recv(1024)
+        if not resp:
+            log.printw("Failed to receive data")
             return
 
-        log.prints("Int Bytes =>", resp.int_bytes)
-        log.prints("Hex Bytes =>", resp.hex_bytes)
-        log.prints("Raw Bytes =>", resp.raw_bytes)
+        log.prints("Raw Bytes =>", resp)
     except Exception as e:
         log.printw("Error =>", e)
     finally:
-        sock.close(sock.fileno())
+        sock.close()
