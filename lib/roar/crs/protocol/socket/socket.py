@@ -93,7 +93,7 @@ def getaddrinfo(
     sockaddr in the form of tuple ip, port, flowinfo, scope_id depends
     ipv4 or ipv6.
     """
-    if flags is not None:
+    if flags:
         flags = parse_hint(flags)
 
     return rustnet.getaddrinfo(address, service, family, type, proto, flags)
@@ -109,22 +109,12 @@ def getnameinfo(
 
     This function can return `tuple[str, str]`
     """
-    host, port, flow, scope = parse_addr(address)
-    if flags is not None:
+    if flags:
         flags = parse_hint(flags)
 
-    return rustnet.getnameinfo(host, port, flow, scope, flags)
+    return rustnet.getnameinfo(address, flags)
 
 
 def gethostname() -> str | None:
     """Retrieving local network hostname"""
-    return
-
-
-def getuname() -> tuple[str, str, str, str, str]:
-    """Retrieving Unix Name information.
-
-    Returns a tuple of 5 strings namely: sysname,
-    nodename, release, version, machine.
-    """
-    return
+    return rustnet.gethostname()
