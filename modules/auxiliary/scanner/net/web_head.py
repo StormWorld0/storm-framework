@@ -52,7 +52,9 @@ def execute(options):
                         server,
                     )
             else:
-                smf.printf(f"[✓]{CC.GREEN} Server header not found or hidden.{CC.RESET}")
+                smf.printf(
+                    f"[✓]{CC.GREEN} Server header not found or hidden.{CC.RESET}"
+                )
 
             # Check X-Powered-By to find out the backend server
             xpb = r.get_headers("X-Powered-By")

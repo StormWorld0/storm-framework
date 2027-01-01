@@ -85,7 +85,8 @@ class PluginAPI:
         # Inspection to find entry points
         if not callable(action := getattr(plugin, "execute", None)):
             smf.printd(
-                f"Plugin '{plugin_name}' has no callable 'execute()' method", level="WARN"
+                f"Plugin '{plugin_name}' has no callable 'execute()' method",
+                level="WARN",
             )
             return None
 

@@ -23,7 +23,9 @@ class StormSmartCache:
             self.cursor.execute("PRAGMA synchronous=NORMAL;")
             self._init_db()
         except Exception as e:
-            smf.printd("Failed to connect or configure SQLite database", e, level="ERROR")
+            smf.printd(
+                "Failed to connect or configure SQLite database", e, level="ERROR"
+            )
             raise
 
     def _init_db(self):
@@ -64,7 +66,9 @@ class StormSmartCache:
             self.cursor.execute(
                 "CREATE INDEX IF NOT EXISTS idx_default_action ON module_cache(default_action)"
             )
-            self.cursor.execute("CREATE INDEX IF NOT EXISTS idx_cve ON module_cache(cve)")
+            self.cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_cve ON module_cache(cve)"
+            )
             self.cursor.execute(
                 "CREATE INDEX IF NOT EXISTS idx_severity ON module_cache(severity)"
             )
@@ -119,7 +123,10 @@ class StormSmartCache:
                             current_disk_files.add(full_path)
                             mtime = entry.stat().st_mtime
 
-                            if full_path not in db_state or db_state[full_path] != mtime:
+                            if (
+                                full_path not in db_state
+                                or db_state[full_path] != mtime
+                            ):
                                 rel_path = os.path.relpath(full_path, self.modules_dir)
                                 module_path = rel_path.replace(os.sep, "/").replace(
                                     ".py", ""

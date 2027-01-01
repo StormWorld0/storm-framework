@@ -37,7 +37,9 @@ def resolve_path(options):
         EXTENSIONS = (".txt",)  # Pastikan tuple valid (memakai koma)
         for ext in EXTENSIONS:
             candidate_with_ext = candidate_base + ext
-            if os.path.exists(candidate_with_ext) and os.path.isfile(candidate_with_ext):
+            if os.path.exists(candidate_with_ext) and os.path.isfile(
+                candidate_with_ext
+            ):
                 return os.path.abspath(candidate_with_ext)
 
     # Search in Internal wordlist

@@ -47,7 +47,9 @@ class NormHttp:
         key = state.key
         if key is not None:
             if not isinstance(key, str):
-                raise TypeError(f"Option 'key' must be string, got {type(key).__name__}")
+                raise TypeError(
+                    f"Option 'key' must be string, got {type(key).__name__}"
+                )
 
         ca = state.ca
         if ca is not None:

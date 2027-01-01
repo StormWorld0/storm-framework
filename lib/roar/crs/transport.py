@@ -90,7 +90,9 @@ class CRSD:
         return fallback_name
 
     @classmethod
-    def _connect_abstract_uds(cls, sock_name: str, timeout: float = 5.0) -> socket.socket:
+    def _connect_abstract_uds(
+        cls, sock_name: str, timeout: float = 5.0
+    ) -> socket.socket:
         uds_addr = "\x00" + sock_name
         end_time = time.monotonic() + timeout
         last_err = None
@@ -107,7 +109,9 @@ class CRSD:
                 s.close()
                 time.sleep(0.02)
 
-        raise ConnectionError(f"Failed to connect abstract UDS '{sock_name}': {last_err}")
+        raise ConnectionError(
+            f"Failed to connect abstract UDS '{sock_name}': {last_err}"
+        )
 
     @classmethod
     def _close_slot(cls, slot: _UDSConnSlot):
@@ -242,7 +246,9 @@ class CRSD:
                     f"[!]{CC.YELLOW} Binary not found or not executable =>{CC.RESET}",
                     binary_path,
                 )
-                smf.printd("Binary missing or not executable", binary_path, level="WARN")
+                smf.printd(
+                    "Binary missing or not executable", binary_path, level="WARN"
+                )
                 return False
 
             desired_sock_name = f"crs_engine_{os.getpid()}_{uuid.uuid4().hex[:6]}"
@@ -374,7 +380,10 @@ class CRSD:
             cls._ensure_healthy_pool()
             slot = cls._pick_slot()
         if slot is None:
-            return {"status": "ERROR", "message": "No healthy UDS connection in pool"}, {}
+            return {
+                "status": "ERROR",
+                "message": "No healthy UDS connection in pool",
+            }, {}
 
         msg_id = uuid.uuid4().hex
         req_payload = dict(data)
@@ -445,7 +454,8 @@ class CRSD:
                 entry = cls._pending_requests.get(msg_id)
                 was_closed = bool(entry and entry["closed"])
                 res_dict = cls._responses.pop(
-                    msg_id, {"status": "ERROR", "message": "Response lost or engine died"}
+                    msg_id,
+                    {"status": "ERROR", "message": "Response lost or engine died"},
                 )
             if was_closed:
                 smf.printd(

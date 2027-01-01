@@ -48,9 +48,9 @@ def dump_log():
         for row in rows:
             ts, lvl, label, payload, caller, location, traceback = row
 
-            dt_str = datetime.datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M:%S.%f")[
-                :-3
-            ]
+            dt_str = datetime.datetime.fromtimestamp(ts).strftime(
+                "%Y-%m-%d %H:%M:%S.%f"
+            )[:-3]
 
             smf.printf(f"{CC.MAGENTA}-{CC.RESET}" * 60)
             smf.printf(f"[{CC.CYAN}{dt_str}{CC.RESET}] [{lvl}]")

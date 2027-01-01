@@ -61,7 +61,8 @@ class Plugin:
 
         try:
             raw_pubkey_bytes = self.private_key.public_key().public_bytes(
-                encoding=serialization.Encoding.Raw, format=serialization.PublicFormat.Raw
+                encoding=serialization.Encoding.Raw,
+                format=serialization.PublicFormat.Raw,
             )
             self.pubkey = base64.b64encode(raw_pubkey_bytes).decode("utf-8")
         except Exception as e:

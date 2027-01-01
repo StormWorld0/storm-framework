@@ -22,7 +22,9 @@ def execute(args, ctx):
     _net = ctx.net
 
     if not current_module:
-        smf.printf(f"[!] {CC.YELLOW}No modules selected. (use <module>) first.{CC.RESET}")
+        smf.printf(
+            f"[!] {CC.YELLOW}No modules selected. (use <module>) first.{CC.RESET}"
+        )
         return
 
     # Validate options

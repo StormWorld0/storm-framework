@@ -24,7 +24,9 @@ def execute(args, ctx):
     hosts_list = get_hosts(workspace_name=current_ws)
 
     if not hosts_list:
-        smf.printf(f"[*]{CC.YELLOW} No hosts found in workspace =>{CC.RESET}", current_ws)
+        smf.printf(
+            f"[*]{CC.YELLOW} No hosts found in workspace =>{CC.RESET}", current_ws
+        )
         return
 
     smf.printf(f"\nHosts ({current_ws})")

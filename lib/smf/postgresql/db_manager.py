@@ -71,7 +71,8 @@ class DBManager:
                 self.inp[k] for k in required_keys
             ):
                 smf.printd(
-                    "Invalid or missing keys in external configuration dict", level="WARN"
+                    "Invalid or missing keys in external configuration dict",
+                    level="WARN",
                 )
                 return None
 

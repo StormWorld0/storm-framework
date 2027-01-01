@@ -22,7 +22,9 @@ def execute(options, log):
         data = "testing"
 
         # Shoot POST with Body String
-        resp = http.request(url, method=http.POST, headers=headers, body=data, timeout=10)
+        resp = http.request(
+            url, method=http.POST, headers=headers, body=data, timeout=10
+        )
         if resp.ok:
             log.printf("Server =>", resp.get_headers("server", "UNKNOWN"))
             log.printf("Status =>", resp.status_code)

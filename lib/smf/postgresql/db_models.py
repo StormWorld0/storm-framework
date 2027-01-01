@@ -17,7 +17,9 @@ class Workspace(Base):
     updated = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relasi: 1 Workspace memiliki banyak Hosts
-    hosts = relationship("Host", back_populates="workspace", cascade="all, delete-orphan")
+    hosts = relationship(
+        "Host", back_populates="workspace", cascade="all, delete-orphan"
+    )
 
 
 class Host(Base):
@@ -71,7 +73,9 @@ class Service(Base):
     tls_info = relationship(
         "TLSInfo", back_populates="service", cascade="all, delete-orphan"
     )
-    logins = relationship("Login", back_populates="service", cascade="all, delete-orphan")
+    logins = relationship(
+        "Login", back_populates="service", cascade="all, delete-orphan"
+    )
 
 
 class TLSInfo(Base):

@@ -179,7 +179,10 @@ def get_services(workspace_name: str = None):
             return []
 
         services = (
-            db.session.query(Service).join(Host).filter(Host.workspace_id == ws.id).all()
+            db.session.query(Service)
+            .join(Host)
+            .filter(Host.workspace_id == ws.id)
+            .all()
         )
         return [
             {
@@ -207,7 +210,9 @@ def get_vulns(workspace_name: str = None):
             smf.printd(f"Workspace '{target_ws}' not found", level="WARN")
             return []
 
-        vulns = db.session.query(Vuln).join(Host).filter(Host.workspace_id == ws.id).all()
+        vulns = (
+            db.session.query(Vuln).join(Host).filter(Host.workspace_id == ws.id).all()
+        )
         return [
             {
                 "host": v.host.address if v.host else "",
@@ -388,7 +393,12 @@ def ingest_telemetry(data: Dict[str, Any], workspace: str = "default") -> bool:
 
         # 3. Service
         srv_data = data.get("service")
-        if srv_data and isinstance(srv_data, dict) and host_inst and srv_data.get("port"):
+        if (
+            srv_data
+            and isinstance(srv_data, dict)
+            and host_inst
+            and srv_data.get("port")
+        ):
             clean_srv = _clean_payload(Service, srv_data)
             proto = clean_srv.get("proto", "tcp")
 
@@ -437,7 +447,9 @@ def ingest_telemetry(data: Dict[str, Any], workspace: str = "default") -> bool:
 
             vuln_inst = (
                 session.query(Vuln)
-                .filter_by(host_id=host_inst.id, service_id=sid, name=clean_vuln["name"])
+                .filter_by(
+                    host_id=host_inst.id, service_id=sid, name=clean_vuln["name"]
+                )
                 .first()
             )
 

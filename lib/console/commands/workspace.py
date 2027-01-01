@@ -103,7 +103,9 @@ def execute(args, ctx):
         ws = db.session.query(Workspace).filter_by(name=target_name).first()
         if ws:
             set_workspace(target_name)
-            smf.printf(f"[*]{CC.YELLOW} Switched to workspace =>{CC.RESET}", target_name)
+            smf.printf(
+                f"[*]{CC.YELLOW} Switched to workspace =>{CC.RESET}", target_name
+            )
         else:
             smf.printf(
                 f"[-]{CC.YELLOW} Workspace => {CC.RESET}{target_name}{CC.YELLOW} > not found.{CC.RESET}"

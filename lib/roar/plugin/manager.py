@@ -55,7 +55,9 @@ class PluginManager:
     def purge_module_from_memory(self, plugin_name: str) -> None:
         """Hard Cleanup: Removes the main module AND all its submodules."""
         keys_to_remove = [
-            k for k in sys.modules if k == plugin_name or k.startswith(f"{plugin_name}.")
+            k
+            for k in sys.modules
+            if k == plugin_name or k.startswith(f"{plugin_name}.")
         ]
         for k in keys_to_remove:
             del sys.modules[k]
@@ -119,7 +121,8 @@ class PluginManager:
                         # menjalankan di luar supaya tidak deadlock
                         self.purge_module_from_memory(p_name)
                         smf.printd(
-                            f"Cleanup complete for crashed plugin: {p_name}", level="INFO"
+                            f"Cleanup complete for crashed plugin: {p_name}",
+                            level="INFO",
                         )
 
                 # --- ENTRY POINT LOGIC ---
@@ -143,7 +146,9 @@ class PluginManager:
                     start_routine = getattr(module, "execute", None)
                     if start_routine:
                         smf.printd(
-                            "Starting FUCNTIONAL Daemon for =>", plugin_name, level="INFO"
+                            "Starting FUCNTIONAL Daemon for =>",
+                            plugin_name,
+                            level="INFO",
                         )
 
                         runner = threading.Thread(
@@ -190,7 +195,8 @@ class LoadPlugin:
                 self._ACTIVE_PLUGINS.add(plugin_name)
                 self._store.add_plugin(plugin_name)
                 smf.printf(
-                    f"[✓]{CC.GREEN} Plugin loaded successfully =>{CC.RESET}", plugin_name
+                    f"[✓]{CC.GREEN} Plugin loaded successfully =>{CC.RESET}",
+                    plugin_name,
                 )
             return success
 
@@ -223,7 +229,8 @@ class LoadPlugin:
                 # Call the Garbage Collector
                 gc.collect()
                 smf.printf(
-                    f"[✓]{CC.GREEN} Plugin unloaded completely =>{CC.RESET}", plugin_name
+                    f"[✓]{CC.GREEN} Plugin unloaded completely =>{CC.RESET}",
+                    plugin_name,
                 )
                 return True
             except Exception as e:

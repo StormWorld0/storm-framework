@@ -113,7 +113,16 @@ class PostgresManager:
         smf.printd(f"Configuring password", config.DB_USER, level="INFO")
         sql = f"ALTER USER {config.DB_USER} WITH ENCRYPTED PASSWORD '{password}';"
         self._run_cmd(
-            [self.psql, "-p", config.DB_PORT, "-h", config.DB_HOST, "-c", sql, "postgres"]
+            [
+                self.psql,
+                "-p",
+                config.DB_PORT,
+                "-h",
+                config.DB_HOST,
+                "-c",
+                sql,
+                "postgres",
+            ]
         )
 
         smf.printd(f"Creating a database", config.DB_NAME, level="INFO")

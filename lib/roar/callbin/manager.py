@@ -30,7 +30,9 @@ class BinaryManager:
 
             self._init_db()
         except Exception as e:
-            smf.printd("Failed to connect or configure SQLite database", e, level="ERROR")
+            smf.printd(
+                "Failed to connect or configure SQLite database", e, level="ERROR"
+            )
             raise SMFConfigDatabaseError(
                 "Failed to connect or configure SQLite Database."
             ) from e

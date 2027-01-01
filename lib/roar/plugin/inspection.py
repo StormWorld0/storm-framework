@@ -64,7 +64,9 @@ def extract_plugin(module: Any, plugin_name: str) -> Tuple[Any, str]:
 
     # [VALIDATION 1] Check whether the Class is correct?
     if not inspect.isclass(plugin_class):
-        smf.printd(f"[{plugin_name}] The 'Plugin' attribute is not a Class", level="WARN")
+        smf.printd(
+            f"[{plugin_name}] The 'Plugin' attribute is not a Class", level="WARN"
+        )
         return NullPlugin(plugin_name), "INVALID"
 
     # [VALIDATION 2] Check entry point 'execute()'
