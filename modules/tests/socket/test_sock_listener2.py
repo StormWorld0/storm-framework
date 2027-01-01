@@ -1,5 +1,4 @@
 import time
-import smf
 import threading
 from lib import rustnet
 
