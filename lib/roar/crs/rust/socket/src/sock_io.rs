@@ -273,7 +273,7 @@ impl Socket {
         let addr: Option<SockAddr> = match address {
             Some(tup) => {
                 let (host, port, flow, scope) = parse_args(_py, tup, self)?;
-                let sock_addr = SockAddr::parse_v46(&host, port, flow, scope)
+                let sock_addr = SockAddr::parse_v46(host.as_str(), port, flow, scope)
                     .map_err(|errno| PyOSError::new_err((errno, "invalid socket address")))?;
                 Some(sock_addr)
             }
@@ -286,7 +286,6 @@ impl Socket {
             }
             None => (ptr::null_mut(), 0),
         };
-
         let mut iovs: Vec<iovec> = buffer
             .iter()
             .map(|b| iovec {
@@ -370,7 +369,6 @@ impl Socket {
         } else {
             None
         };
-
         let (ctrl_ptr, ctrl_len) = match ctrl.as_mut() {
             Some(buf) => {
                 let (p, l) = buf.as_mut_ptr_and_len();
@@ -413,7 +411,6 @@ impl Socket {
 
         let read_len = (n as usize).min(data_buf.len());
         let data_py = PyBytes::new(_py, &data_buf[..read_len]).unbind();
-
         let addr_py: Option<Py<PyTuple>> = if msg.msg_namelen > 0 {
             let (ip, port) = parse_sockaddr(&addr_storage, msg.msg_namelen)?;
             let tup = match addr_storage.ss_family as c_int {
@@ -444,7 +441,6 @@ impl Socket {
             None
         };
         let ancdata_py = unpack_ancdata(_py, &msg)?;
-        
         Ok((data_py, ancdata_py, msg.msg_flags, addr_py))
     }
 
