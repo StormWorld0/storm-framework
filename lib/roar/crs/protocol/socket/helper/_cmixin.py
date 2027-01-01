@@ -1,4 +1,4 @@
-from lib import rustnet 
+from lib import rustnet
 
 _SOCK_PREFIXED = (
     "AF_",
