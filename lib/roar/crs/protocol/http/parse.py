@@ -1,5 +1,5 @@
 import ipaddress
-from ..socket import socket
+from lib import rustnet
 from urllib.parse import urlparse
 
 
@@ -24,11 +24,9 @@ def parse_url(url):
 def domain_to_ip(domain):
     """Returning IPV4 and IPV6"""
     try:
-        resp = socket.getaddrinfo(domain, None, proto=socket.IPPROTO_TCP)
-
+        resp = rustnet.getaddrinfo(domain, None, proto=rustnet.IPPROTO_TCP)
         ipv4 = set()
         ipv6 = set()
-
         for result in resp:
             if len(result) < 5 or not result[4]:
                 continue
@@ -43,7 +41,6 @@ def domain_to_ip(domain):
                 ipv4.add(ip)
             elif addr.version == 6:
                 ipv6.add(ip)
-
         return {
             "ipv4": sorted(ipv4),
             "ipv6": sorted(ipv6),
