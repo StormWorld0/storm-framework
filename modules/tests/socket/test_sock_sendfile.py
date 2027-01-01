@@ -19,7 +19,7 @@ Testing Socket Sendfile
 def _setup_server():
     sock = rustnet.socket(rustnet.AF_INET, rustnet.SOCK_STREAM)
     sock.setsockopt(rustnet.SOL_SOCKET, rustnet.SO_REUSEADDR, 1)
-    sock.bind(("127.0.0.1", 0))
+    sock.bind((rustnet.gethostname(), 0))
     host, port = sock.getsockname()
     sock.listen(1)
     return host, port, sock, True
@@ -89,7 +89,7 @@ def execute(options, log):
         f_fd = os.open(tmp_path, os.O_RDONLY)
         f_size = os.fstat(f_fd).st_size
 
-        count = sockc.sendfile(f_fd, 0, f_size)
+        count = sockc.sendfileall(f_fd, 0, f_size)
         if count <= 0:
             raise RuntimeError(f"Unexpected sendfile count: {count}")
         log.printi("Bytes sent =>", count)
