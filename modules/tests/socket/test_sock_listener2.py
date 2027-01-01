@@ -27,13 +27,13 @@ def _setup_listener(log):
     log.printi("Server RawFD  =>", sock.fileno())
 
     sock.setsockopt(rustnet.SOL_SOCKET, rustnet.SO_REUSEADDR, 1)
-    sock.bind(("127.0.0.1", 0))
+    sock.bind((rustnet.gethostname(), 0))
 
     host, port = sock.getsockname()
     log.printi("Bound to Address =>", f"{host}:{port}")
 
     sock.listen(BACKLOG)
-    log.prints(f"Status Listen    => Success (Backlog: {BACKLOG})")
+    log.prints(f"Status Listen    => (Backlog: {BACKLOG})")
     return sock, host, port, True
 
 
@@ -43,7 +43,6 @@ def _accept_concurrent(sock, count=2, timeout=PING_PONG_TIMEOUT):
 
     def worker(idx):
         conn, addr = sock.accept()
-        smf.printf("Debug:", f"{conn} | {addr}")
         results.append((conn, addr))
 
     for idx in range(count):
@@ -54,7 +53,6 @@ def _accept_concurrent(sock, count=2, timeout=PING_PONG_TIMEOUT):
         t.join(timeout=timeout)
 
     accepted = []
-    smf.printf("Debug:", results)
     for idx, item in enumerate(results):
         if item is None:
             return None, f"Accept worker ({idx + 1}) timed out"
@@ -102,8 +100,7 @@ def _cleanup_sockets(log, sockets):
         if sock is None:
             continue
         try:
-            fd = sock.fileno()
-            if fd >= 0:
+            if sock.fileno() >= 0:
                 sock.close()
         except OSError as e:
             log.printw("Cleanup Close Warning =>", e)
