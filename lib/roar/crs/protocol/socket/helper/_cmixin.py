@@ -1,4 +1,4 @@
-import _socket
+from lib import rustnet 
 
 _SOCK_PREFIXED = (
     "AF_",
@@ -24,7 +24,7 @@ _SOCK_PREFIXED = (
 
 _CONSTANTS = {
     name: value
-    for name, value in vars(_socket).items()
+    for name, value in vars(rustnet).items()
     if (name.startswith(_SOCK_PREFIXED) and isinstance(value, int))
 }
 __all__ = list(_CONSTANTS)
