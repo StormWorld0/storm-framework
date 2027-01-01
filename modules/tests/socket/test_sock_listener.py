@@ -1,5 +1,6 @@
 import time
 import threading
+from lib import rustnet 
 
 metadata = {
     "Name": "Testing Listener Socket",
@@ -14,28 +15,25 @@ Testing Socket Listener
 }
 
 
-def execute(options, log, net):
-    srv_sock = net.Socket()
+def execute(options, log):
     clt_sock = None
     conn = None
     try:
         # Allocation
-        srv_sock.socket(srv_sock.AF_INET, srv_sock.SOCK_STREAM)
+        srv_sock = rustnet.socket(rustnet.AF_INET, rustnet.SOCK_STREAM)
         log.printi("Server RawFD  =>", srv_sock.fileno())
 
         # Allow Address Reuse (SO_REUSEADDR)
-        srv_sock.setsockopt(srv_sock.SOL_SOCKET, srv_sock.SO_REUSEADDR, 1)
+        srv_sock.setsockopt(rustnet.SOL_SOCKET, rustnet.SO_REUSEADDR, 1)
 
         # Bind ke Localhost port 0
-        srv_sock.bind(("127.0.0.1", 0))
-        srv_sock.listen(5)
+        srv_sock.bind((rustnet.gethostname(), 0))
+        srv_sock.listen(1)
 
         host, port = srv_sock.getsockname()
-
         log.printi("Bound to Address =>", f"{host}:{port}")
 
         client_handler = []
-
         def accept_worker():
             conn, resp = srv_sock.accept()
             client_handler.append((conn, resp))
@@ -46,8 +44,7 @@ def execute(options, log, net):
         time.sleep(0.1)
 
         # Client Simulator
-        clt_sock = net.Socket()
-        clt_sock.socket(clt_sock.AF_INET, clt_sock.SOCK_STREAM)
+        clt_sock = rustnet.socket(rustnet.AF_INET, rustnet.SOCK_STREAM)
         log.prints("Socket ClientFD =>", clt_sock.fileno())
 
         clt_sock.connect((host, port))
@@ -67,24 +64,24 @@ def execute(options, log, net):
         clt_sock.send(b"CLIENT_TEST_PING")
 
         # Server baca paket via ClientListener
-        data = conn.recv(1024)
-        log.prints("Server Received  =>", data.raw_bytes)
+        raw = conn.recv(1024)
+        log.prints("Server Received  =>", raw)
 
-        if data.raw_bytes == b"CLIENT_TEST_PING":
+        if raw == b"CLIENT_TEST_PING":
             # Server balas ke Client
             conn.send(b"SERVER_TEST_PONG")
 
             # Client terima balasan
             reply = clt_sock.recv(1024)
-            log.prints("Client Received  =>", reply.raw_bytes)
+            log.prints("Client Received  =>", reply)
             log.prints()
             log.printi("SERVER LIFECYCLE TEST PASSED PERFECTLY!")
     except Exception as e:
         log.printw("Test Exception =>", e)
     finally:
         if conn is not None:
-            conn.close(conn.fileno())
+            conn.close()
         if srv_sock is not None:
-            srv_sock.close(srv_sock.fileno())
+            srv_sock.close()
         if clt_sock is not None:
-            clt_sock.close(clt_sock.fileno())
+            clt_sock.close()
