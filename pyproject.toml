@@ -43,7 +43,6 @@ issues = "https://github.com/StormWorld0/storm-framework/issues"
 discussion = "https://github.com/orgs/StormWorld0/discussions"
 
 [tool.black]
-line-length = 90
 target-version = ['py313']
 exclude = '''
 /(
