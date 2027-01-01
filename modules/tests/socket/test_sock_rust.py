@@ -23,6 +23,8 @@ def execute(options, log):
         sock.listen(1)
         conn, addr = sock.accept()
         log.prints("Accept", f"{conn} | {addr}")
+    except Exception as e:
+        log.printw("error =>", e)
     finally:
         if conn is not None:
             conn.close()
