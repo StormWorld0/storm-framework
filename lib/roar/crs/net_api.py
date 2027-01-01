@@ -1,4 +1,4 @@
-from .protocol import HTTPClient as http, DNSResolver as dnsl
+from .protocol import HTTPClient as http
 
 # Define wrapper protocol
 # For registration on high level API calls
