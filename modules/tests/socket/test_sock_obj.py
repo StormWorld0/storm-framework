@@ -1,5 +1,5 @@
 import inspect
-from lib.proto import socket
+from lib import rustnet
 
 metadata = {
     "Name": "Testing TCP Socket",
@@ -15,7 +15,7 @@ Loop available socket object names
 
 
 def execute(options, log):
-    for name, method in inspect.getmembers(socket.socket, callable):
+    for name, method in inspect.getmembers(rustnet, callable):
         if name.startswith("_"):
             continue
         log.prints(name)
