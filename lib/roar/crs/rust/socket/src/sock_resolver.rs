@@ -18,10 +18,10 @@ pub fn getaddrinfo(
     _py: Python<'_>,
     host: Option<&str>,
     serv: Option<&str>,
-    family: u32,
-    r#type: u32,
-    proto: u32,
-    flags: u32,
+    family: i32,
+    r#type: i32,
+    proto: i32,
+    flags: i32,
 ) -> PyResult<Vec<Py<PyTuple>>> {
     let c_node = match host {
         Some("") | None => None,
@@ -211,10 +211,9 @@ unsafe impl<T> Sync for ConstPtr<T> {}
 pub fn getnameinfo(
     _py: Python<'_>,
     address: &Bound<'_, PyTuple>,
-    flags: u32,
+    flags: i32,
 ) -> PyResult<(String, String)> {
     let (host, port, flowinfo, scope_id) = parse_args_2(address)?;
-
     let mut storage: sockaddr_storage = unsafe { zeroed() };
     let salen: socklen_t;
 
