@@ -11,7 +11,7 @@ impl Socket {
     /// Sendall -> Loops bytes until the end and returns the number of successfully sent bytes.
     /// This function has 2 arguments (data, flags=0).
     #[pyo3(signature = (data, flags=0))]
-    pub fn sendall(&self, _py: Python<'_>, data: &[u8], flags: u32) -> PyResult<isize> {
+    pub fn sendall(&self, _py: Python<'_>, data: &[u8], flags: i32) -> PyResult<isize> {
         if self.fd < 0 {
             let msgs = format_errno(EBADF, "sendall".to_string());
             return Err(PyOSError::new_err((EBADF, msgs)));
@@ -184,7 +184,7 @@ impl Socket {
     /// Send -> Sends bytes and returns the number of bytes successfully sent!
     /// This function has 2 arguments (data, flags=0).
     #[pyo3(signature = (data, flags=0))]
-    pub fn send(&self, _py: Python<'_>, data: &[u8], flags: u32) -> PyResult<isize> {
+    pub fn send(&self, _py: Python<'_>, data: &[u8], flags: i32) -> PyResult<isize> {
         if self.fd < 0 {
             let msgs = format_errno(EBADF, "send".to_string());
             return Err(PyOSError::new_err((EBADF, msgs)));
@@ -220,7 +220,7 @@ impl Socket {
     /// Recv -> Performs a buffer read and returns the bytes successfully received!
     /// This function has 2 arguments (buffsize=4096, flags=0).
     #[pyo3(signature = (bufsize=4096, flags=0))]
-    pub fn recv(&self, _py: Python<'_>, bufsize: usize, flags: u32) -> PyResult<Py<PyBytes>> {
+    pub fn recv(&self, _py: Python<'_>, bufsize: usize, flags: i32) -> PyResult<Py<PyBytes>> {
         if self.fd < 0 {
             let msgs = format_errno(EBADF, "recv".to_string());
             return Err(PyOSError::new_err((EBADF, msgs)));
@@ -263,7 +263,7 @@ impl Socket {
         buffer: Vec<Vec<u8>>,
         ancdata: Option<&Bound<'_, PyAny>>,
         address: Option<&Bound<'_, PyTuple>>,
-        flags: u32,
+        flags: i32,
     ) -> PyResult<isize> {
         if self.fd < 0 {
             let msgs = format_errno(EBADF, "sendmsg".to_string());
@@ -346,7 +346,7 @@ impl Socket {
         _py: Python<'_>,
         bufsize: usize,
         ancbufsize: usize,
-        flags: u32,
+        flags: i32,
     ) -> PyResult<(Py<PyBytes>, Py<PyList>, c_int, Option<Py<PyTuple>>)> {
         if self.fd < 0 {
             let msgs = format_errno(EBADF, "recvmsg".to_string());
@@ -455,7 +455,7 @@ impl Socket {
         _py: Python<'_>,
         data: &[u8],
         address: &Bound<'_, PyTuple>,
-        flags: u32,
+        flags: i32,
     ) -> PyResult<isize> {
         if self.fd < 0 {
             let msgs = format_errno(EBADF, "sendto".to_string());
@@ -503,7 +503,7 @@ impl Socket {
     /// along with (ip, port) in tuple form!
     /// This function has 2 arguments (buffsize=4096, flags=0).
     #[pyo3(signature = (bufsize=4096, flags=0))]
-    pub fn recvfrom(&self, _py: Python<'_>, bufsize: usize, flags: u32) -> PyResult<(Py<PyBytes>, (String, u16))> {
+    pub fn recvfrom(&self, _py: Python<'_>, bufsize: usize, flags: i32) -> PyResult<(Py<PyBytes>, (String, u16))> {
         if self.fd < 0 {
             let msgs = format_errno(EBADF, "recvfrom".to_string());
             return Err(PyOSError::new_err((EBADF, msgs)));
