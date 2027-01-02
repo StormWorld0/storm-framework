@@ -6,7 +6,7 @@ use core::mem::{size_of, zeroed};
 impl Socket {
     #[new]
     #[pyo3(signature = (family=None, r#type=None, proto=None, fileno=None))]
-    pub fn new(family: Option<u32>, r#type: Option<u32>, proto: Option<u32>, fileno: Option<u32>) -> PyResult<Self> {
+    pub fn new(family: Option<i32>, r#type: Option<i32>, proto: Option<i32>, fileno: Option<u32>) -> PyResult<Self> {
         let family = family.unwrap_or(0) as c_int;
         let stype = r#type.unwrap_or(0) as c_int;
         let proto = proto.unwrap_or(0) as c_int;
