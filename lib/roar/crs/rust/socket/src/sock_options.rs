@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[pymethods]
 impl Socket {
     #[pyo3(signature = (level, name, value=0))]
-    pub fn setsockopt(&self, level: u32, name: u32, value: u32) -> PyResult<()> {
+    pub fn setsockopt(&self, level: i32, name: i32, value: u32) -> PyResult<()> {
         if self.fd < 0 {
             let msgs = format_errno(EBADF, "setsockopt".to_string());
             return Err(PyOSError::new_err((EBADF, msgs)));
@@ -23,7 +23,7 @@ impl Socket {
         Ok(())
     }
 
-    pub fn getsockopt(&self, level: u32, name: u32) -> PyResult<c_int> {
+    pub fn getsockopt(&self, level: i32, name: i32) -> PyResult<c_int> {
         if self.fd < 0 {
             let msgs = format_errno(EBADF, "getsockopt".to_string());
             return Err(PyOSError::new_err((EBADF, msgs)));
