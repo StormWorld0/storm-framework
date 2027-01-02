@@ -41,8 +41,7 @@ def _accept_concurrent(sock, count=2, timeout=PING_PONG_TIMEOUT):
     threads = []
 
     def worker(idx):
-        conn, addr = sock.accept()
-        results.append((conn, addr))
+        results[idx] = sock.accept()
 
     for idx in range(count):
         t = threading.Thread(target=worker, args=(idx,), daemon=True)
